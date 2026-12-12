@@ -180,16 +180,16 @@
     "isDynamicEntry": true
   },
   "../nanobot/channels/feishu/webui/FeishuAssistantsPanel.tsx": {
-    "file": "FeishuAssistantsPanel-Con-Pr4I.js",
+    "file": "FeishuAssistantsPanel-TwGJ3mW2.js",
     "name": "FeishuAssistantsPanel",
     "src": "../nanobot/channels/feishu/webui/FeishuAssistantsPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_ChannelInstancesPanel-DSJdZ6YA.js",
-      "_ChannelQrConnectFlow-DjtnbZ5C.js",
-      "_rotate-ccw-BtFYjp5j.js"
+      "_hosted-entry-CV591De-.js",
+      "_ChannelInstancesPanel-D2XEtiM9.js",
+      "_ChannelQrConnectFlow-CSutNivo.js",
+      "_rotate-ccw-D5BPnEyU.js"
     ]
   },
   "../nanobot/channels/feishu/webui/locales/en.json": {
@@ -853,25 +853,25 @@
     "isDynamicEntry": true
   },
   "../nanobot/channels/weixin/webui/WeixinConnectFlow.tsx": {
-    "file": "WeixinConnectFlow-6LXPTR3i.js",
+    "file": "WeixinConnectFlow--JLWcvKB.js",
     "name": "WeixinConnectFlow",
     "src": "../nanobot/channels/weixin/webui/WeixinConnectFlow.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_ChannelQrConnectFlow-DjtnbZ5C.js"
+      "_hosted-entry-CV591De-.js",
+      "_ChannelQrConnectFlow-CSutNivo.js"
     ]
   },
   "../nanobot/channels/weixin/webui/WeixinPanel.tsx": {
-    "file": "WeixinPanel-zFFTzeAi.js",
+    "file": "WeixinPanel-BiGXJa0k.js",
     "name": "WeixinPanel",
     "src": "../nanobot/channels/weixin/webui/WeixinPanel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_CredentialForm-BtPPyOG2.js",
+      "_hosted-entry-CV591De-.js",
+      "_CredentialForm-C2db6vLs.js",
       "../nanobot/channels/weixin/webui/WeixinConnectFlow.tsx"
     ]
   },
@@ -995,30 +995,30 @@
     "src": "../nanobot/channels/whatsapp/webui/locales/zh-TW.json",
     "isDynamicEntry": true
   },
-  "_ChannelInstancesPanel-DSJdZ6YA.js": {
-    "file": "ChannelInstancesPanel-DSJdZ6YA.js",
+  "_ChannelInstancesPanel-D2XEtiM9.js": {
+    "file": "ChannelInstancesPanel-D2XEtiM9.js",
     "name": "ChannelInstancesPanel",
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_CredentialForm-BtPPyOG2.js"
+      "_hosted-entry-CV591De-.js",
+      "_CredentialForm-C2db6vLs.js"
     ]
   },
-  "_ChannelQrConnectFlow-DjtnbZ5C.js": {
-    "file": "ChannelQrConnectFlow-DjtnbZ5C.js",
+  "_ChannelQrConnectFlow-CSutNivo.js": {
+    "file": "ChannelQrConnectFlow-CSutNivo.js",
     "name": "ChannelQrConnectFlow",
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_rotate-ccw-BtFYjp5j.js"
+      "_hosted-entry-CV591De-.js",
+      "_rotate-ccw-D5BPnEyU.js"
     ]
   },
-  "_CredentialForm-BtPPyOG2.js": {
-    "file": "CredentialForm-BtPPyOG2.js",
+  "_CredentialForm-C2db6vLs.js": {
+    "file": "CredentialForm-C2db6vLs.js",
     "name": "CredentialForm",
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "_abap-Dt-ZkZ8d.js": {
@@ -1069,12 +1069,12 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_alert-dialog-CfCoRZqX.js": {
-    "file": "alert-dialog-CfCoRZqX.js",
+  "_alert-dialog-B8QCjN0K.js": {
+    "file": "alert-dialog-B8QCjN0K.js",
     "name": "alert-dialog",
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "_antlr4-QDNUPOWd.js": {
@@ -1493,12 +1493,12 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_dialog-rx9XBEgS.js": {
-    "file": "dialog-rx9XBEgS.js",
+  "_dialog-DLWW7-5e.js": {
+    "file": "dialog-DLWW7-5e.js",
     "name": "dialog",
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "_diff-CyXopcXO.js": {
@@ -1848,8 +1848,8 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_hosted-entry-Dbp-ZpRx.js": {
-    "file": "hosted-entry-Dbp-ZpRx.js",
+  "_hosted-entry-CV591De-.js": {
+    "file": "hosted-entry-CV591De-.js",
     "name": "hosted-entry",
     "imports": [
       "_react-vendor-ASUsaCHq.js"
@@ -2031,7 +2031,7 @@
       "_syntax-highlight-DFizKUc1.js",
       "_syntax-highlight-DFizKUc1.js",
       "_syntax-highlight-DFizKUc1.js",
-      "_mermaid-GHXKKRXX-rNthMGvM.js",
+      "_mermaid-GHXKKRXX-Be_gVq3x.js",
       "_syntax-highlight-DFizKUc1.js",
       "_syntax-highlight-DFizKUc1.js",
       "_syntax-highlight-DFizKUc1.js",
@@ -2441,8 +2441,8 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_markdown-vendor-CoGhf-6M.js": {
-    "file": "markdown-vendor-CoGhf-6M.js",
+  "_markdown-vendor-CdFgFh2w.js": {
+    "file": "markdown-vendor-CdFgFh2w.js",
     "name": "markdown-vendor",
     "imports": [
       "_syntax-highlight-DFizKUc1.js",
@@ -2451,7 +2451,7 @@
     ],
     "dynamicImports": [
       "node_modules/streamdown/dist/highlighted-body-OFNGDK62.js",
-      "_mermaid-GHXKKRXX-rNthMGvM.js"
+      "_mermaid-GHXKKRXX-Be_gVq3x.js"
     ]
   },
   "_markup-templating-B7dfCu7L.js": {
@@ -2494,14 +2494,14 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_mermaid-GHXKKRXX-rNthMGvM.js": {
-    "file": "mermaid-GHXKKRXX-rNthMGvM.js",
+  "_mermaid-GHXKKRXX-Be_gVq3x.js": {
+    "file": "mermaid-GHXKKRXX-Be_gVq3x.js",
     "name": "mermaid-GHXKKRXX",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_markdown-vendor-CoGhf-6M.js",
-      "_hosted-entry-Dbp-ZpRx.js",
+      "_markdown-vendor-CdFgFh2w.js",
+      "_hosted-entry-CV591De-.js",
       "_katex-Jmetl6nx.js"
     ]
   },
@@ -2990,11 +2990,11 @@
       "_react-vendor-ASUsaCHq.js"
     ]
   },
-  "_rotate-ccw-BtFYjp5j.js": {
-    "file": "rotate-ccw-BtFYjp5j.js",
+  "_rotate-ccw-D5BPnEyU.js": {
+    "file": "rotate-ccw-D5BPnEyU.js",
     "name": "rotate-ccw",
     "imports": [
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "_ruby-g5ZPYV15.js": {
@@ -3792,61 +3792,61 @@
     ]
   },
   "node_modules/streamdown/dist/highlighted-body-OFNGDK62.js": {
-    "file": "highlighted-body-OFNGDK62-CmPGmjPk.js",
+    "file": "highlighted-body-OFNGDK62-Bt_-h0UC.js",
     "name": "highlighted-body-OFNGDK62",
     "src": "node_modules/streamdown/dist/highlighted-body-OFNGDK62.js",
     "isDynamicEntry": true,
     "imports": [
-      "_markdown-vendor-CoGhf-6M.js",
+      "_markdown-vendor-CdFgFh2w.js",
       "_react-vendor-ASUsaCHq.js"
     ]
   },
   "src/components/DeleteConfirm.tsx": {
-    "file": "DeleteConfirm-CZj4Y0oD.js",
+    "file": "DeleteConfirm-CDds26ch.js",
     "name": "DeleteConfirm",
     "src": "src/components/DeleteConfirm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_alert-dialog-CfCoRZqX.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_alert-dialog-B8QCjN0K.js",
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "src/components/RenameChatDialog.tsx": {
-    "file": "RenameChatDialog-gkU6qRV6.js",
+    "file": "RenameChatDialog-hiO_XnwJ.js",
     "name": "RenameChatDialog",
     "src": "src/components/RenameChatDialog.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_dialog-rx9XBEgS.js"
+      "_hosted-entry-CV591De-.js",
+      "_dialog-DLWW7-5e.js"
     ]
   },
   "src/components/SessionSearchDialog.tsx": {
-    "file": "SessionSearchDialog-DlIR6dXr.js",
+    "file": "SessionSearchDialog-Bs4oiwZb.js",
     "name": "SessionSearchDialog",
     "src": "src/components/SessionSearchDialog.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_dialog-rx9XBEgS.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_dialog-DLWW7-5e.js",
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "src/components/settings/SettingsView.tsx": {
-    "file": "SettingsView-D7ZxfVne.js",
+    "file": "SettingsView-DsMNVkQI.js",
     "name": "SettingsView",
     "src": "src/components/settings/SettingsView.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_alert-dialog-CfCoRZqX.js",
-      "_hosted-entry-Dbp-ZpRx.js",
-      "_dialog-rx9XBEgS.js",
-      "_rotate-ccw-BtFYjp5j.js",
-      "_CredentialForm-BtPPyOG2.js",
-      "_ChannelInstancesPanel-DSJdZ6YA.js"
+      "_alert-dialog-B8QCjN0K.js",
+      "_hosted-entry-CV591De-.js",
+      "_dialog-DLWW7-5e.js",
+      "_rotate-ccw-D5BPnEyU.js",
+      "_CredentialForm-C2db6vLs.js",
+      "_ChannelInstancesPanel-D2XEtiM9.js"
     ]
   },
   "src/hosted-entry.tsx": {
@@ -3856,11 +3856,11 @@
     "isEntry": true,
     "imports": [
       "_react-vendor-ASUsaCHq.js",
-      "_hosted-entry-Dbp-ZpRx.js"
+      "_hosted-entry-CV591De-.js"
     ]
   },
   "src/i18n/locales/en/common.json": {
-    "file": "common-UoWjyo6C.js",
+    "file": "common-COQleXkw.js",
     "name": "common",
     "src": "src/i18n/locales/en/common.json",
     "isDynamicEntry": true
@@ -3908,7 +3908,7 @@
     "isDynamicEntry": true
   },
   "src/i18n/locales/zh-CN/common.json": {
-    "file": "common-DQcDNbNR.js",
+    "file": "common-Cf4nTTM6.js",
     "name": "common",
     "src": "src/i18n/locales/zh-CN/common.json",
     "isDynamicEntry": true

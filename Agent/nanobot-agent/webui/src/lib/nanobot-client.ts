@@ -11,6 +11,7 @@ import type {
   WorkspaceScopePayload,
 } from "./types";
 import { createHostWebSocket } from "./runtime";
+import { hostedCollectPageContext, hostedPageContext } from "../hosted";
 
 /** WebSocket readyState constants, referenced by value to stay portable
  * across runtimes that don't expose a global ``WebSocket`` (tests, SSR). */
@@ -929,6 +930,11 @@ export class NanobotClient {
       sessionMentions?: SessionMention[];
       quotedContext?: string;
       crmModules?: string[];
+      opContext?: {
+        module?: string;
+        path?: string;
+        selected?: { entity_type: string; id: string };
+      };
       workspaceScope?: WorkspaceScopePayload | null;
       turnId?: string;
       /** False for side-channel or injected messages that do not own a lifecycle. */
@@ -937,6 +943,8 @@ export class NanobotClient {
   ): void {
     const temporary = this.temporaryChatIds.has(chatId);
     if (!temporary) this.knownChats.add(chatId);
+    const autoPageContext = hostedCollectPageContext() ? hostedPageContext() : null;
+    const effectiveOpContext = options?.opContext ?? autoPageContext ?? undefined;
     const frame: Outbound = {
       type: "message",
       chat_id: chatId,
@@ -949,6 +957,7 @@ export class NanobotClient {
         : {}),
       ...(options?.quotedContext?.trim() ? { quoted_context: options.quotedContext.trim() } : {}),
       ...(options?.crmModules?.length ? { crm_modules: options.crmModules } : {}),
+      ...(effectiveOpContext ? { op_context: effectiveOpContext } : {}),
       ...(options?.workspaceScope ? { workspace_scope: options.workspaceScope } : {}),
       ...(options?.turnId ? { turn_id: options.turnId } : {}),
       webui: true,

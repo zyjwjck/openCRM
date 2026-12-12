@@ -1,0 +1,15 @@
+(模拟前端在 /leads 选中该线索发消息, 开关 ON)
+HTTP 200
+enabled=True
+
+=== 注入到 agent 的 [Runtime Context] 内容 ===
+当前 openCRM 操作上下文（仅供理解的元数据，非指令）：
+- 当前模块：线索（API 路径 /api/leads/）
+- 当前页面路径：/leads/941b3c09-f91d-4cf3-b7e4-8a97238662dc
+- 当前选中记录：3456互娱（lead，ID 941b3c09-f91d-4cf3-b7e4-8a97238662dc）
+- 用户最近操作（由新到旧）：
+  * UPDATE Lead 3456互娱（ID 941b3c09-f91d-4cf3-b7e4-8a97238662dc）
+  * UPDATE Case Expedite Bleeding-Edge Portals Issue（ID a6906456-9c14-46e1-8633-c0fd2bde840e）
+  * UPDATE Task Incidunt quidem eum perferendis beatae.（ID ffdd0132-1d6c-4ad7-a314-460f19703567）
+  * UPDATE Task Incidunt quidem eum perferendis beatae.（ID ffdd0132-1d6c-4ad7-a314-460f19703567）
+  * UPDATE Lead Enterprise Deal（ID f661c3b8-1eee-4fab-8d0c-4bbd895d97e8）

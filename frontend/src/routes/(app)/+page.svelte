@@ -224,5 +224,5 @@
   </div>
 
   <!-- 自动刷新组件 -->
-  <AutoRefresh interval={3000} enabled={true} />
+  <AutoRefresh interval={30000} enabled={true} />
 </div>

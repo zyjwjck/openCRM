@@ -61,6 +61,7 @@ import {
   hostedCredential,
   hostedInitialCrmModules,
   hostedInitialSessionHash,
+  isHosted,
   notifyHostedError,
   notifyHostedRoute,
 } from "@/hosted";
@@ -1108,8 +1109,11 @@ function Shell({
   const [temporaryChatEnabled, setTemporaryChatEnabled] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] =
     useState<SettingsSectionKey>(initialRouteRef.current.settingsSection);
-  const [hostSidebarOpen, setHostSidebarOpen] =
-    useState<boolean>(readSidebarOpen);
+  const [hostSidebarOpen, setHostSidebarOpen] = useState<boolean>(() =>
+    // Embedded in the CRM starts collapsed; the header toggle expands the
+    // in-flow sidebar. Native/standalone keeps the persisted/previous state.
+    isHosted() ? false : readSidebarOpen(),
+  );
   const [hostSidebarPreviewOpen, setHostSidebarPreviewOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sessionSearchOpen, setSessionSearchOpen] = useState(false);
@@ -1178,6 +1182,10 @@ function Shell({
   const effectiveRuntimeSurface =
     settingsSnapshot?.surface ?? settingsSnapshot?.runtime_surface ?? runtimeSurface;
   const showHostChrome = effectiveRuntimeSurface === "native";
+  // Embedded in the CRM: the mount container can be narrower than the `lg`
+  // breakpoint, so `lg:block` (a container query here) would hide the flow
+  // sidebar entirely. Keep it visible and let hostSidebarOpen drive its width.
+  const embeddedHosted = isHosted();
   const showMainSidebar = view !== "settings";
   const activeTemporarySession = activeKey ? temporarySessions[activeKey] ?? null : null;
   const temporaryChatId = activeTemporarySession?.chatId ?? null;
@@ -1583,15 +1591,13 @@ function Shell({
   }, []);
 
   const toggleSidebar = useCallback(() => {
-    const isNativeHost =
-      typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 1024px)").matches;
-    if (isNativeHost) {
-      closeHostSidebarPreview();
-      setHostSidebarOpen((v) => !v);
-    } else {
-      setMobileSidebarOpen((v) => !v);
-    }
+    // Expand/collapse the in-flow navigation sidebar in place (never the modal
+    // mobile sheet, which shows a dimmed overlay). In hosted mode the toggle is
+    // visible via a container query while the aside's `lg:block` is also a
+    // container query, so the old viewport matchMedia check toggled the wrong
+    // state and clicks appeared to do nothing.
+    closeHostSidebarPreview();
+    setHostSidebarOpen((v) => !v);
   }, [closeHostSidebarPreview]);
 
   const applyWorkspaceScope = useCallback(
@@ -2680,8 +2686,15 @@ function Shell({
             <aside
               data-testid="host-sidebar-flow"
               className={cn(
-                "relative z-20 hidden shrink-0 overflow-hidden lg:block",
-                "transition-[width] duration-300 ease-out",
+                "relative z-20 shrink-0 overflow-hidden transition-[width] duration-300 ease-out",
+                // Embedded in the CRM: the mount container may be narrower than
+                // `lg`, so `lg:block` (a container query) would keep the aside
+                // hidden no matter what. Drive visibility from hostSidebarOpen
+                // instead: collapsed by default, shown when the header toggle
+                // is clicked. Native/standalone keep the original behaviour.
+                embeddedHosted
+                  ? (hostSidebarOpen ? "block" : "hidden")
+                  : "hidden lg:block",
               )}
               style={{
                 width: hostSidebarFlowWidth,

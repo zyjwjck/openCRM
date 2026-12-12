@@ -440,8 +440,8 @@ const translations = {
     commission: 'Commission',
     support: 'Support',
     helpDesk: 'Help Desk',
-    collapse: 'Collapse sidebar',
-    collapseSidebar: 'Collapse sidebar',
+    collapse: 'sidebar',
+    collapseSidebar: 'sidebar',
     expandSidebar: 'Expand sidebar',
     
     // Sidebar Groups
@@ -860,6 +860,7 @@ const translations = {
     sourcePartner: 'Partner',
     sourcePublicRelations: 'Public Relations',
     sourceCampaign: 'Campaign',
+    sourceWebsiteForm: 'Website Form',
     sourceOther: 'Other',
     // List / table view
     empty: 'Empty',
@@ -1066,7 +1067,35 @@ const translations = {
     itemCount: '{count} items',
     columnAriaLabel: '{name} column with {count} items',
     failedToMoveItem: 'Failed to move item',
-    hotLeadsCount: 'High Value Leads'
+    hotLeadsCount: 'High Value Leads',
+
+    // Website Lead Capture demo
+    wlcBadge: 'AI Lead Capture Demo',
+    wlcTitle: 'Tell us what you need',
+    wlcSubtitle: 'Leave your contact details and our AI assistant will create a lead instantly.',
+    wlcName: 'Your name',
+    wlcNamePlaceholder: 'e.g. Zhang San',
+    wlcPhone: 'Phone',
+    wlcPhonePlaceholder: 'e.g. +86 138 0000 0000',
+    wlcEmail: 'Email',
+    wlcEmailPlaceholder: 'e.g. you@company.com',
+    wlcCompany: 'Company',
+    wlcCompanyPlaceholder: 'e.g. Acme Inc.',
+    wlcMessage: 'How can we help?',
+    wlcMessagePlaceholder: 'Briefly describe your needs...',
+    wlcSubmit: 'Submit inquiry',
+    wlcSubmitting: 'Creating your lead with AI...',
+    wlcRequired: 'This field is required',
+    wlcInvalidEmail: 'Enter a valid email address',
+    wlcInvalidPhone: 'Enter a valid phone number (7-25 characters)',
+    wlcSuccessTitle: 'Thanks! Your lead is in the system.',
+    wlcSuccessByAi: 'Created by AI via the CRM agent.',
+    wlcSuccessByFallback: 'Created by the CRM (AI service unavailable).',
+    wlcLeadId: 'Lead ID',
+    wlcErrorTitle: 'Something went wrong',
+    wlcErrorGeneric: 'We could not create your lead. Please try again.',
+    wlcReset: 'Submit another inquiry',
+    wlcDemoNote: 'Demo page — submissions create a real lead in this organization.'
   },
   zh: {
     // Common
@@ -1503,8 +1532,8 @@ const translations = {
     commission: '提成',
     support: '支持',
     helpDesk: '帮助中心',
-    collapse: '收起侧边栏',
-    collapseSidebar: '收起侧边栏',
+    collapse: '侧边栏',
+    collapseSidebar: '侧边栏',
     expandSidebar: '展开侧边栏',
     
     // Sidebar groups
@@ -1927,6 +1956,7 @@ const translations = {
     sourcePartner: '合作伙伴',
     sourcePublicRelations: '公关',
     sourceCampaign: '营销活动',
+    sourceWebsiteForm: '官网留资',
     sourceOther: '其他',
     // 列表 / 表格视图
     empty: '空',
@@ -2133,7 +2163,35 @@ const translations = {
     itemCount: '{count} 个条目',
     columnAriaLabel: '{name} 列，共 {count} 个条目',
     failedToMoveItem: '移动条目失败',
-    hotLeadsCount: '高价值线索'
+    hotLeadsCount: '高价值线索',
+
+    // 官网留资 Demo
+    wlcBadge: 'AI 自动留资演示',
+    wlcTitle: '告诉我们您的需求',
+    wlcSubtitle: '留下联系方式，AI 助手将立即为您创建线索。',
+    wlcName: '您的姓名',
+    wlcNamePlaceholder: '例如：张三',
+    wlcPhone: '电话',
+    wlcPhonePlaceholder: '例如：138 0000 0000',
+    wlcEmail: '邮箱',
+    wlcEmailPlaceholder: '例如：you@company.com',
+    wlcCompany: '公司',
+    wlcCompanyPlaceholder: '例如：某某科技',
+    wlcMessage: '咨询内容',
+    wlcMessagePlaceholder: '简单描述您的需求...',
+    wlcSubmit: '提交咨询',
+    wlcSubmitting: '正在通过 AI 创建线索...',
+    wlcRequired: '此项为必填',
+    wlcInvalidEmail: '请输入有效的邮箱地址',
+    wlcInvalidPhone: '请输入有效的电话号码（7-25 位）',
+    wlcSuccessTitle: '提交成功！线索已录入系统。',
+    wlcSuccessByAi: '由 CRM 智能体通过 AI 创建。',
+    wlcSuccessByFallback: '由 CRM 直接创建（AI 服务暂不可用）。',
+    wlcLeadId: '线索编号',
+    wlcErrorTitle: '出错了',
+    wlcErrorGeneric: '创建线索失败，请稍后重试。',
+    wlcReset: '再提交一条咨询',
+    wlcDemoNote: '演示页面 — 提交将在本组织中创建一条真实线索。'
   }
 };
 

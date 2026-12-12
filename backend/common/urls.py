@@ -1,7 +1,12 @@
 from django.urls import path
 from rest_framework_simplejwt import views as jwt_views
 
-from common.views.agent_views import McpTokenExchangeView, NanobotCredentialView
+from common.views.agent_views import (
+    McpTokenExchangeView,
+    NanobotCredentialView,
+    OperationContextView,
+    WebsiteLeadCaptureView,
+)
 from common.views.auth_views import (
     LoginView,
     MeView,
@@ -45,6 +50,8 @@ urlpatterns = [
     path("auth/me/", MeView.as_view(), name="me"),
     path("agent/nanobot-credential/", NanobotCredentialView.as_view(), name="nanobot_credential"),
     path("agent/mcp-token/", McpTokenExchangeView.as_view(), name="mcp_token_exchange"),
+    path("agent/website-lead/", WebsiteLeadCaptureView.as_view(), name="website_lead_capture"),
+    path("agent/operation-context/", OperationContextView.as_view(), name="operation_context"),
     path("auth/profile/", ProfileDetailView.as_view(), name="profile_detail"),
     path("auth/switch-org/", OrgSwitchView.as_view(), name="switch_org"),
 

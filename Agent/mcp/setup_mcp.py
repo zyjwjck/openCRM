@@ -30,7 +30,7 @@ MCP_ENTRY = {
     "args": [],
     "env": {},
     "cwd": "",
-    "url": "http://127.0.0.1:8100/mcp",
+    "url": "http://127.0.0.1:8101/mcp",
     "headers": {},
     "toolTimeout": 30,
     "enabledTools": ["*"],
@@ -62,7 +62,7 @@ def ensure_config(path):
     mcp["openCRM-MCP"] = MCP_ENTRY
 
     # nanobot's SSRF guard blocks loopback/private addresses by default, which
-    # would make the local openCRM MCP (http://127.0.0.1:8100/mcp) fail to
+    # would make the local openCRM MCP (http://127.0.0.1:8101/mcp) fail to
     # connect with "Connection failed". Whitelist the loopback range so the
     # MCP panel can reach it. Loopback cannot reach real LAN/metadata endpoints.
     ssrf = tools.setdefault("ssrfWhitelist", [])
@@ -95,7 +95,7 @@ def main():
     ensure_config(project_nanobot_cfg) # used by start-all.bat (-c)
 
     print(f"\nWorkspace : {WORKSPACE}")
-    print("MCP URL    : http://127.0.0.1:8100/mcp")
+    print("MCP URL    : http://127.0.0.1:8101/mcp")
     print("Done. Launch the stack with start-all.bat (it also starts the MCP server).")
 
 

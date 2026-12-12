@@ -230,6 +230,11 @@
       color: 'bg-[var(--stage-qualified)]/10 text-[var(--stage-qualified)] dark:bg-[var(--stage-qualified)]/15'
     },
     {
+      value: 'website form',
+      label: tr('sourceWebsiteForm'),
+      color: 'bg-[var(--color-primary-light)] text-[var(--color-primary-default)] dark:bg-[var(--color-primary-default)]/15'
+    },
+    {
       value: 'other',
       label: tr('sourceOther'),
       color: 'bg-[var(--surface-sunken)] text-[var(--text-secondary)] dark:bg-[var(--surface-sunken)]'
@@ -683,6 +688,15 @@
 
   // Current drawer data (either selected lead or create form data)
   const currentDrawerData = $derived(drawerMode === 'create' ? createFormData : drawerData);
+
+  // Lightweight page/entity identifiers for the embedded agent's operation context.
+  const agentPageContext = $derived({
+    module: 'leads',
+    path: $page.url.pathname,
+    ...(drawerMode !== 'create' && drawerData?.id
+      ? { selected: { entity_type: 'lead', id: String(drawerData.id) } }
+      : {}),
+  });
 
   // Drawer columns with dynamic options for multi-selects
   const drawerColumnsWithOptions = $derived(
@@ -1832,7 +1846,7 @@
         </button>
       </div>
       <div class="min-h-0 flex-1">
-        <NanobotFrame initialCrmModules={['leads']} />
+        <NanobotFrame initialCrmModules={['leads']} collectPageContext={true} pageContext={agentPageContext} />
       </div>
     </aside>
   {/if}

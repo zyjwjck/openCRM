@@ -58,7 +58,7 @@ const e = {
   closeAction: "关闭临时聊天：{{title}}"
 }, a = {
   navigation: "侧边栏导航",
-  collapse: "收起侧边栏",
+  collapse: "侧边栏",
   newChat: "新建话题",
   searchAria: "搜索",
   searchPlaceholder: "搜索",

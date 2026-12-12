@@ -1058,7 +1058,8 @@ class EstimateListView(APIView, LimitOffsetPagination):
 
         if role != "ADMIN" and not self.request.user.is_superuser:
             queryset = queryset.filter(
-                Q(created_by=self.request.profile) | Q(assigned_to=self.request.profile)
+                Q(created_by=self.request.profile.user)
+                | Q(assigned_to=self.request.profile)
             ).distinct()
 
         return queryset

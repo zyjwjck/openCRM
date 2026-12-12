@@ -1,23 +1,23 @@
 # openCRM
 
-一个现代化的、**AI 智能体驱动**的 CRM 平台，基于 Django REST Framework 和 SvelteKit 构建，无缝集成 nanobot 智能体为客户关系管理注入 AI 能力。
+面向团队的 **AI 原生 CRM 工作空间**：内置智能体与 MCP 工具，让团队用自然语言在 CRM 内直接查找、整理、更新客户信息并推动下一步动作。
 
 [![Language Switch](https://img.shields.io/badge/README-EN%20%F0%9F%87%AC%F0%9F%87%A2-blueviolet.svg)](#language-switch) [English Version](README.md)
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.12+-green.svg)
-![Django](https://img.shields.io/badge/django-5.x-green.svg)
-![SvelteKit](https://img.shields.io/badge/sveltekit-2.x-orange.svg)
-![Svelte](https://img.shields.io/badge/svelte-5-orange.svg)
-![AI](https://img.shields.io/badge/AI-powered-blueviolet.svg)
+![AI Copilot](https://img.shields.io/badge/AI-copilot-blueviolet.svg)
+![MCP + Agent](https://img.shields.io/badge/MCP%20%2B%20Agent-integration-blue.svg)
+![SaaS-ready](https://img.shields.io/badge/SaaS-ready-team%20collaboration-green.svg)
 
 ---
 
 ## 项目概述
 
-openCRM 是一个功能齐全的客户关系管理系统，专为初创企业和小型企业设计，**核心特色是内置 AI 智能体**。它结合了强大的 Django REST API 后端和现代化的 SvelteKit 前端，采用多租户架构和 PostgreSQL 行级安全性 (RLS) 实现企业级数据隔离，并将 [nanobot](https://github.com/HKUDS/nanobot) 智能体原生嵌入到 CRM 侧边栏的 `/agent` 路由，实现自动化工作流程和智能辅助决策。
+openCRM 是面向初创团队、成长型团队和中小型企业的 **AI 原生 CRM**。它将完整易用的 CRM 工作空间——线索、客户、联系人、商机、工单、任务、产品与票据——与深度内嵌的 AI 智能体和 **模型上下文协议（MCP）** 工具层结合在一起。团队无需在 CRM 和通用聊天机器人之间来回切换，直接在 openCRM 中用自然语言让智能体查找、更新和整理客户信息。
 
-**适用商业场景：** openCRM 广泛适用于各类商业业态——包括 **OPC**、**跨境电商**、**外贸**、**B2B** 及其他类似商业模式——在需要规范的线索/商机管理、多租户数据隔离以及 AI 辅助销售流程的场景中，都能直接创造价值。
+借鉴业界 AI SaaS 产品的功能与交互设计，openCRM 更关注实际业务结果而非底层实现：智能体能够理解 CRM 上下文，生成跟进建议、总结客户历史、评估并排序线索、提示风险与下一步动作，并帮助保持记录完整、及时、干净。共享记录、评论、附件、任务和活动历史让团队保持一致，而智能体把这些上下文转化为摘要、跟进草稿和可执行的建议。通过 MCP，智能体还能在用户相同的身份、权限与组织范围内调用 openCRM 工具和外部系统，让 AI 真正参与日常 CRM 维护与团队协作，而不只是回答问题。
+
+**适用商业场景：** openCRM 广泛适用于 **OPC**、**跨境电商**、**外贸**、**B2B**、SaaS 及各类中小企业服务团队——凡是需要规范的线索/商机管理、多租户数据隔离，并希望 AI 主动帮忙打理 CRM 信息、支撑团队协作的业务场景，都能直接创造价值。
 
 ## 界面预览
 
@@ -37,11 +37,12 @@ openCRM 是一个功能齐全的客户关系管理系统，专为初创企业和
 
 ## AI 智能体集成（核心特色）
 
-openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— 一个超轻量级（约 4,000 行）的个人 AI 智能体框架。集成方式极简而强大：
+openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— 一个超轻量级（约 4,000 行）的个人 AI 智能体框架 —— 并结合 openCRM MCP Server，将 CRM 数据与操作暴露为工具。集成方式极简而强大：
 
 - **原生微前端嵌入**：nanobot 的 React + TypeScript WebUI 被构建为可挂载模块，**直接运行在 CRM 页面内（无 iframe）**，位于 `/agent` 路由和线索 AI 抽屉中。网关的 HTTP/WS 流量经同源代理（`/nanobot-api`、`/nanobot-ws`）转发到 `8765` 端口的网关
 - **按用户签名鉴权**：`/agent` 从 CRM 后端获取短期签名凭证（含 `user_id` / `org_id` / 管理员标记）并以编程方式传给挂载的智能体——会话按用户与组织隔离
 - **完整能力继承**：CRM 内嵌的 nanobot 保留全部功能——会话管理、长期记忆、MCP 工具、自动化、语音转录、多渠道网关（Telegram / Discord / 飞书等）
+- **MCP 与 CRM 深度打通**：CRM 记录与操作以 MCP 工具形式开放，智能体可在当前登录用户的身份、权限与组织范围内查询和更新线索、客户、联系人、商机、任务与票据
 - **多 LLM 灵活切换**：在 nanobot 自身的设置面板中配置 OpenAI、Anthropic、Google、vLLM 等模型提供商，无需 CRM 侧重复维护
 
 **架构示意：**
@@ -79,7 +80,9 @@ openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— �
 - **任务管理** - 带有日历和看板视图的任务管理
 - **产品与票据** - 产品管理、发票/票据开具与报表分析
 
-### AI 驱动功能（由 nanobot 提供）
+### AI 驱动的 CRM 助手（MCP + Agent）
+- **CRM 信息打理** - 通过自然语言查找、更新、去重和补全 CRM 记录
+- **MCP 工具编排** - 在用户权限范围内调用 MCP 工具读写 CRM 数据并连接外部系统
 - **智能线索评分** - AI 驱动的线索资格认证和优先级排序
 - **自动跟进** - 智能提醒和个性化外展建议
 - **预测分析** - 销售和客户行为的预测和趋势分析
@@ -195,7 +198,7 @@ python -m pip install -e .
 nanobot onboard
 
 # 将 openCRM-MCP 服务注册到 nanobot（幂等、可移植）。
-# 该命令会把预置的 `openCRM-MCP` 条目（http://127.0.0.1:8100/mcp）
+# 该命令会把预置的 `openCRM-MCP` 条目（http://127.0.0.1:8101/mcp）
 # 同时写入全局 ~/.nanobot/config.json 与项目配置，使 CRM 的 AI 智能体
 # 开箱即可使用客户/线索/商机类工具——无需在新机器上手动配置 MCP。
 python Agent/mcp/setup_mcp.py
@@ -223,7 +226,7 @@ nanobot gateway stop
 
 **在 CRM 中使用**：侧边栏 → AI → Agent（或直接访问 `/agent`）。模型 / 提供商的配置都在 nanobot 自身的**设置**面板中完成。
 
-> **MCP 已预配置。** openCRM 自带 `openCRM-MCP` 服务（`Agent/mcp/opencrm_server.py`，以 streamable-HTTP 运行在 `:8100`）。它由 `python Agent/mcp/setup_mcp.py` 自动注册、并由 `start-all.bat` 为你启动。如果你手动启动 nanobot（例如 `nanobot webui`），请先运行 `start-mcp.bat` 以启用 MCP 工具；否则 nanobot 的 MCP 面板会显示 *Connection failed*。
+> **MCP 已预配置。** openCRM 自带 `openCRM-MCP` 服务（`Agent/mcp/opencrm_server.py`，以 streamable-HTTP 运行在 `:8101`）。它由 `python Agent/mcp/setup_mcp.py` 自动注册、并由 `start-all.bat` 为你启动。如果你手动启动 nanobot（例如 `nanobot webui`），请先运行 `start-mcp.bat` 以启用 MCP 工具；否则 nanobot 的 MCP 面板会显示 *Connection failed*。
 
 ### 访问应用
 - **前端**：http://localhost:5173

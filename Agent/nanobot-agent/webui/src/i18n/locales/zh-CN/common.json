@@ -59,9 +59,36 @@
     "sectionTitle": "临时聊天",
     "closeAction": "关闭临时聊天：{{title}}"
   },
+  "crmModules": {
+    "title": "CRM 模块范围",
+    "description": "不选表示不限；本次会话仅在你选中的模块内行动",
+    "clear": "不选代表全部",
+    "all": "全部模块",
+    "selectAria": "选择 CRM 模块范围",
+    "groups": {
+      "crm": "客户关系管理",
+      "sales": "销售"
+    },
+    "modules": {
+      "dashboard": "仪表盘",
+      "leads": "线索",
+      "contacts": "联系人",
+      "accounts": "客户",
+      "opportunities": "商机",
+      "cases": "工单",
+      "tasks": "任务",
+      "invoices": "所有发票",
+      "estimates": "报价单",
+      "products": "产品",
+      "recurring": "循环发票",
+      "templates": "模板",
+      "reports": "报表",
+      "commission": "提成"
+    }
+  },
   "sidebar": {
     "navigation": "侧边栏导航",
-    "collapse": "收起侧边栏",
+    "collapse": "侧边栏",
     "newChat": "新建话题",
     "searchAria": "历史记录",
     "searchPlaceholder": "搜索",

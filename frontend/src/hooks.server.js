@@ -74,7 +74,7 @@ function verifyTokenLocally(accessToken) {
   return payload;
 }
 
-const TOKEN_VERIFICATION_TTL = 5 * 60 * 1000;
+const TOKEN_VERIFICATION_TTL = 15 * 60 * 1000;
 /** @type {Map<string, number>} */
 const verifiedTokens = new Map();
 

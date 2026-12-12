@@ -1422,6 +1422,13 @@ export type Outbound =
       quoted_context?: string;
       /** CRM modules this chat is scoped to (prompt-level guidance). Empty = unrestricted. */
       crm_modules?: string[];
+      /** Lightweight page/entity identifiers supplied by the host. The backend
+       *  resolves names/activities under the caller identity. */
+      op_context?: {
+        module?: string;
+        path?: string;
+        selected?: { entity_type: string; id: string };
+      };
       workspace_scope?: WorkspaceScopePayload;
       turn_id?: string;
       /** Marks messages sent by the embedded WebUI, without changing the

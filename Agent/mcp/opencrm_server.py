@@ -80,9 +80,9 @@ except ImportError:  # pragma: no cover - tolerate SDK layouts without it
 # ============================================================
 
 # 默认 host/port — HTTP 模式时生效，stdio 模式时被忽略
-# 端口由 DEFAULT_PORT 控制（当前 8100，HTTP 模式生效）；启动: python opencrm_server.py --http
+# 端口由 DEFAULT_PORT 控制（当前 8101，HTTP 模式生效）；启动: python opencrm_server.py --http
 DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 8100
+DEFAULT_PORT = 8101
 
 mcp = FastMCP(
     "openCRM-MCP",
@@ -98,7 +98,8 @@ mcp = FastMCP(
         "用 crm_api 直接调用任意 REST 端点，路径形如 /api/contacts/、/api/accounts/、"
         "/api/opportunities/、/api/invoices/ 等。"
         "所有写入与管理操作会按当前登录用户的权限(管理员/销售/营销)做预检，"
-        "权限不足会返回明确错误，最终鉴权仍由后端兜底。"
+        "权限不足会返回明确错误，最终鉴权仍由后端兜底。CRM系统的数据非常重要，不能随意更改或测试。除了管理员，一般用户不应该看到其他用户的数据。"
+        "客户和线索对于普通用户来说会有公海私海的差别，一般用户说我的XXX就是指归属其本人名下的信息。"
     ),
     host=DEFAULT_HOST,
     port=DEFAULT_PORT,
@@ -121,7 +122,7 @@ CONFIG_EXAMPLE = {
     "access_token": None,
     "org_name": None,  # 可选: 指定切换到哪个组织
     # 生产模式: 强制每个工具调用携带会话凭证, 并按调用方身份访问 CRM。
-    # 关闭时回退到上面的静态账号 (仅用于本地开发/依赖直连 8100 的脚本)。
+    # 关闭时回退到上面的静态账号 (仅用于本地开发/依赖直连 8101 的脚本)。
     "identity_enforcement": True,
 }
 

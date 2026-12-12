@@ -56,9 +56,9 @@ start "openCRM - Backend (Django :8099)" cmd /k "color 1F && cd /d ""%~dp0backen
 timeout /t 2 /nobreak >nul
 
 REM ---------- 2. openCRM MCP Server (teal window) ----------
-REM HTTP mode on :8100; nanobot connects via streamableHTTP
-echo [2/4] Starting openCRM MCP Server on port 8100...
-start "openCRM - MCP Server (:8100)" cmd /k "color 3B && cd /d ""%~dp0Agent\mcp"" && if exist ""%VENV_PYTHON%"" ( echo MCP endpoint: http://127.0.0.1:8100/mcp & echo Tools: 20 tools (Lead CRUD + Kanban + Pipeline + Auth) & ""%VENV_PYTHON%"" opencrm_server.py --http ) else ( echo ERROR: venv not found. & pause )"
+REM HTTP mode on :8101; nanobot connects via streamableHTTP
+echo [2/4] Starting openCRM MCP Server on port 8101...
+start "openCRM - MCP Server (:8101)" cmd /k "color 3B && cd /d ""%~dp0Agent\mcp"" && if exist ""%VENV_PYTHON%"" ( echo MCP endpoint: http://127.0.0.1:8101/mcp & echo Tools: 20 tools (Lead CRUD + Kanban + Pipeline + Auth) & ""%VENV_PYTHON%"" opencrm_server.py --http ) else ( echo ERROR: venv not found. & pause )"
 
 timeout /t 2 /nobreak >nul
 
@@ -75,17 +75,17 @@ start "openCRM - Frontend (SvelteKit :5173)" cmd /k "color 2F && cd /d ""%~dp0fr
 timeout /t 2 /nobreak >nul
 
 REM ---------- wait for MCP server to be ready (prevents "Connection failed") ----------
-echo Waiting for openCRM MCP Server on :8100 ...
+echo Waiting for openCRM MCP Server on :8101 ...
 set "MCP_READY=0"
 for /L %%i in (1,1,40) do (
-  powershell -NoProfile -Command "try { (New-Object System.Net.Sockets.TcpClient).Connect('127.0.0.1', 8100); exit 0 } catch { exit 1 }" >nul 2>&1
+  powershell -NoProfile -Command "try { (New-Object System.Net.Sockets.TcpClient).Connect('127.0.0.1', 8101); exit 0 } catch { exit 1 }" >nul 2>&1
   if !ERRORLEVEL! EQU 0 (
     set "MCP_READY=1"
     goto :mcp_ready
   )
   timeout /t 1 /nobreak >nul
 )
-echo   WARNING: MCP server not reachable on :8100 after 40s. nanobot may show "Connection failed".
+echo   WARNING: MCP server not reachable on :8101 after 40s. nanobot may show "Connection failed".
 :mcp_ready
 if !MCP_READY! EQU 1 echo   MCP server is up - nanobot will connect.
 
@@ -93,7 +93,7 @@ REM ---------- 4. nanobot AI Agent (purple window) ----------
 REM Uses project config .nanobot\nanobot.config.json (openCRM MCP + SSRF allowlist preset)
 REM NANOBOT_WORKSPACE is set explicitly so the workspace path is portable (no hardcoded drive).
 echo [4/4] Starting nanobot AI Agent (gateway) on port 8765...
-start "openCRM - AI Agent (nanobot :8765)" cmd /k "color 5F && set "NANOBOT_HOME=%~dp0.nanobot" && set "NANOBOT_WORKSPACE=%~dp0.nanobot\workspace" && cd /d ""%~dp0Agent\nanobot-agent"" && if exist ""%~dp0.openCRM-venv\Scripts\nanobot.exe"" ( echo NANOBOT_HOME: %~dp0.nanobot & echo Config: %~dp0.nanobot\nanobot.config.json & echo openCRM MCP: http://127.0.0.1:8100/mcp & ""%~dp0.openCRM-venv\Scripts\nanobot.exe"" gateway -c ""%~dp0.nanobot\nanobot.config.json"" ) else ( echo ERROR: nanobot not installed. & echo Run: cd Agent\nanobot-agent & echo Then: %~dp0.openCRM-venv\Scripts\python.exe -m pip install -e . & pause )"
+start "openCRM - AI Agent (nanobot :8765)" cmd /k "color 5F && set "NANOBOT_HOME=%~dp0.nanobot" && set "NANOBOT_WORKSPACE=%~dp0.nanobot\workspace" && cd /d ""%~dp0Agent\nanobot-agent"" && if exist ""%~dp0.openCRM-venv\Scripts\nanobot.exe"" ( echo NANOBOT_HOME: %~dp0.nanobot & echo Config: %~dp0.nanobot\nanobot.config.json & echo openCRM MCP: http://127.0.0.1:8101/mcp & ""%~dp0.openCRM-venv\Scripts\nanobot.exe"" gateway -c ""%~dp0.nanobot\nanobot.config.json"" ) else ( echo ERROR: nanobot not installed. & echo Run: cd Agent\nanobot-agent & echo Then: %~dp0.openCRM-venv\Scripts\python.exe -m pip install -e . & pause )"
 
 echo.
 echo ============================================
@@ -105,7 +105,7 @@ echo   CRM + AI          http://localhost:5173/agent
 echo   Django API        http://localhost:8099/swagger-ui/
 echo   Django Admin      http://localhost:8099/admin/
 echo   nanobot UI        http://127.0.0.1:8765
-echo   openCRM MCP       http://127.0.0.1:8100/mcp
+echo   openCRM MCP       http://127.0.0.1:8101/mcp
 echo.
 echo   Login: admin@example.com  /  testpass123
 echo.

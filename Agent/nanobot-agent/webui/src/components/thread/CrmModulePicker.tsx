@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Check, ChevronDown, Layers } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,6 @@ import {
   CRM_MODULE_GROUPS,
   groupFullySelected,
   groupPartiallySelected,
-  selectedModuleLabels,
   toggleGroup,
   toggleModule,
   type CrmModuleGroup,
@@ -48,6 +48,7 @@ function GroupRow({
   onToggleGroup: (group: CrmModuleGroup) => void;
   onToggleModule: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const fully = groupFullySelected(group, selected);
   const partially = !fully && groupPartiallySelected(group, selected);
   return (
@@ -63,7 +64,7 @@ function GroupRow({
       >
         <ModuleCheck checked={fully} partial={partially} />
         <span className="flex-1 truncate text-[13px] font-semibold text-foreground">
-          {group.label}
+          {t(`crmModules.groups.${group.id}`, { defaultValue: group.label })}
         </span>
         <span className="text-[11px] text-muted-foreground">
           {group.children.filter((child) => selected.includes(child.id)).length}/
@@ -86,7 +87,7 @@ function GroupRow({
             >
               <ModuleCheck checked={checked} />
               <span className="flex-1 truncate text-[12.5px] text-foreground/90">
-                {child.label}
+                {t(`crmModules.modules.${child.id}`, { defaultValue: child.label })}
               </span>
             </button>
           );
@@ -107,14 +108,16 @@ export function CrmModulePicker({
   selected: string[];
   onChange?: (modules: string[]) => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const count = selected.length;
-  const label = count === 0
-    ? "全部模块"
-    : count === ALL_CRM_MODULE_IDS.length
-      ? "全部模块"
-      : selectedModuleLabels(selected).join("、");
+  const allLabel = t("crmModules.all", { defaultValue: "全部模块" });
+  const label = count === 0 || count === ALL_CRM_MODULE_IDS.length
+    ? allLabel
+    : selected
+        .map((id) => t(`crmModules.modules.${id}`, { defaultValue: id }))
+        .join(i18n.language?.toLowerCase().startsWith("zh") ? "、" : ", ");
 
   const handleToggleGroup = useCallback(
     (group: CrmModuleGroup) => {
@@ -144,7 +147,7 @@ export function CrmModulePicker({
             ref={triggerRef}
             type="button"
             disabled={disabled}
-            aria-label="选择 CRM 模块范围"
+            aria-label={t("crmModules.selectAria", { defaultValue: "选择 CRM 模块范围" })}
             title={label}
             className={cn(
               compact
@@ -169,9 +172,13 @@ export function CrmModulePicker({
         >
           <div className="flex items-center justify-between gap-2 px-2 pb-1.5 pt-1">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-foreground">CRM 模块范围</p>
+              <p className="text-[13px] font-semibold text-foreground">
+                {t("crmModules.title", { defaultValue: "CRM 模块范围" })}
+              </p>
               <p className="text-[11px] text-muted-foreground">
-                不选表示不限；本次会话仅在你选中的模块内行动
+                {t("crmModules.description", {
+                  defaultValue: "不选表示不限；本次会话仅在你选中的模块内行动",
+                })}
               </p>
             </div>
             <Button
@@ -182,7 +189,7 @@ export function CrmModulePicker({
               disabled={count === 0}
               className="h-7 shrink-0 rounded-full px-2 text-[11.5px]"
             >
-              不选代表全部
+              {t("crmModules.clear", { defaultValue: "不选代表全部" })}
             </Button>
           </div>
           <div className="my-1 h-px bg-border/45" />

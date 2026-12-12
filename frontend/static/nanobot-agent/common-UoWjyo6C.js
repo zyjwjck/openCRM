@@ -58,7 +58,7 @@ const e = {
   closeAction: "Close temporary chat: {{title}}"
 }, a = {
   navigation: "Sidebar navigation",
-  collapse: "Collapse sidebar",
+  collapse: "sidebar",
   newChat: "New topic",
   searchAria: "Search",
   searchPlaceholder: "Search",

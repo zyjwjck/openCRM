@@ -290,6 +290,7 @@ export async function load({ url, cookies, locals }) {
           { value: 'partner', label: 'Partner', labelKey: 'sourcePartner' },
           { value: 'public relations', label: 'Public Relations', labelKey: 'sourcePublicRelations' },
           { value: 'campaign', label: 'Campaign', labelKey: 'sourceCampaign' },
+          { value: 'website form', label: 'Website Form', labelKey: 'sourceWebsiteForm' },
           { value: 'other', label: 'Other', labelKey: 'sourceOther' }
         ],
         ratings: [

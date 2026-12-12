@@ -14,10 +14,12 @@
   let {
     class: className = '',
     initialCrmModules = [],
+    collectPageContext = false,
+    pageContext = null,
   } = $props();
 
   const HASH_STORAGE_KEY = 'nanobot.webui.lastHash';
-  const MODULE_URL = '/nanobot-agent/agent.js?v=2';
+  const MODULE_URL = '/nanobot-agent/agent.js?v=8';
   // Version query busts the browser cache when the hosted CSS is rebuilt.
   // Increment V when the WebUI CSS content changes.
   const CSS_URL = '/nanobot-agent/style.css?v=4';
@@ -87,6 +89,8 @@
         theme: getCurrentTheme(),
         initialSessionHash: getSavedHash(),
         initialCrmModules: Array.isArray(initialCrmModules) ? [...initialCrmModules] : [],
+        collectPageContext: collectPageContext === true,
+        pageContext: pageContext ?? null,
         onRouteChange: (hash) => {
           try {
             if (hash && hash !== '#/new' && hash !== '#/') {

@@ -347,3 +347,15 @@ DOMAIN_NAME = os.environ["DOMAIN_NAME"]
 SWAGGER_ROOT_URL = os.environ["SWAGGER_ROOT_URL"]
 
 
+
+# --- Agent operation context (see Agent/crm-context) ----------------------
+# Off by default; enable to inject user-scoped CRM page/activity context into
+# the embedded agent. Values here are the backend source of truth; the WebUI
+# mount option `collectPageContext` separately controls identifier reporting.
+AGENT_OP_CONTEXT_ENABLED = os.environ.get("AGENT_OP_CONTEXT_ENABLED", "false").lower() in ("1", "true", "yes")
+AGENT_OP_CONTEXT_RECENT_N = os.environ.get("AGENT_OP_CONTEXT_RECENT_N", "5")
+AGENT_OP_CONTEXT_FIELDS = [
+    f.strip()
+    for f in os.environ.get("AGENT_OP_CONTEXT_FIELDS", "module,path,selected,recent").split(",")
+    if f.strip()
+]

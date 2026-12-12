@@ -9,7 +9,7 @@ import ReactDOM, { type Root } from "react-dom/client";
 
 import App from "./App";
 import "./hosted.css";
-import { initializeI18n } from "./i18n";
+import { initializeI18n, setAppLanguage } from "./i18n";
 import { normalizeLocale } from "./i18n/config";
 import { LOCALE_STORAGE_KEY } from "./i18n/config";
 import { initializeLoopbackRuntimeHost } from "./lib/runtime";
@@ -69,8 +69,9 @@ export async function mountAgent(
   container.style.minHeight = "0";
   container.style.overflow = "hidden";
 
-  if (options.language) {
-    writeStorage(LOCALE_STORAGE_KEY, normalizeLocale(options.language));
+  const hostedLocale = options.language ? normalizeLocale(options.language) : null;
+  if (hostedLocale) {
+    writeStorage(LOCALE_STORAGE_KEY, hostedLocale);
   }
   const theme = options.theme ?? "light";
   writeStorage(THEME_STORAGE_KEY, theme);
@@ -90,6 +91,12 @@ export async function mountAgent(
 
   initializeLoopbackRuntimeHost();
   await initializeI18n();
+  // initializeI18n() is a no-op after the first mount. When the host switches
+  // language (e.g. CRM language toggle) and remounts, explicitly apply the
+  // host-supplied locale so i18next actually changes language.
+  if (hostedLocale) {
+    await setAppLanguage(hostedLocale);
+  }
 
   let root: Root | null = ReactDOM.createRoot(container);
   root.render(<App />);

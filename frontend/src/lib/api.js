@@ -130,6 +130,11 @@ async function refreshAccessToken() {
     if (response.ok) {
       const data = await response.json();
       setInStorage(STORAGE_KEYS.ACCESS_TOKEN, data.access);
+      // The backend rotates refresh tokens; keep the new one in sync so the
+      // next refresh does not invalidate the local session.
+      if (data.refresh) {
+        setInStorage(STORAGE_KEYS.REFRESH_TOKEN, data.refresh);
+      }
       return data.access;
     }
 

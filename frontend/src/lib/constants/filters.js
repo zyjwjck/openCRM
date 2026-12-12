@@ -24,6 +24,7 @@ export const LEAD_SOURCES = [
   { value: 'partner', label: 'Partner' },
   { value: 'public relations', label: 'Public Relations' },
   { value: 'compaign', label: 'Campaign' },
+  { value: 'website form', label: 'Website Form' },
   { value: 'other', label: 'Other' }
 ];
 

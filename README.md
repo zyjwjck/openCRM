@@ -1,23 +1,24 @@
 # openCRM
 
-A modern, **AI-agent-driven** CRM platform built with Django REST Framework and SvelteKit, seamlessly integrating the nanobot agent to bring AI capabilities into customer relationship management.
+An **AI-native CRM workspace** where an embedded intelligent agent and MCP tools help your team capture, organize, update and act on customer data — in natural language, right inside the CRM.
 
 [![Language Switch](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87%20%F0%9F%87%A8%F0%9F%87%B3-blueviolet.svg)](#language-switch) [中文版本](README_zh.md)
 
+
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.12+-green.svg)
-![Django](https://img.shields.io/badge/django-5.x-green.svg)
-![SvelteKit](https://img.shields.io/badge/sveltekit-2.x-orange.svg)
-![Svelte](https://img.shields.io/badge/svelte-5-orange.svg)
-![AI](https://img.shields.io/badge/AI-powered-blueviolet.svg)
+![AI Copilot](https://img.shields.io/badge/AI-copilot-blueviolet.svg)
+![MCP + Agent](https://img.shields.io/badge/MCP%20%2B%20Agent-integration-blue.svg)
+![SaaS-ready](https://img.shields.io/badge/SaaS-ready-team%20collaboration-green.svg)
 
 ---
 
 ## Overview
 
-openCRM is a full-featured Customer Relationship Management system designed for startups and small businesses, whose **defining feature is a built-in AI agent**. It combines a powerful Django REST API backend with a modern SvelteKit frontend, featuring multi-tenant architecture with PostgreSQL Row-Level Security (RLS) for enterprise-grade data isolation. The [nanobot](https://github.com/HKUDS/nanobot) agent is natively embedded into the CRM sidebar at the `/agent` route for automated workflows and intelligent decision support.
+openCRM is an **AI-native CRM** for startups, growing teams and small-to-medium enterprises. It pairs a complete, familiar CRM workspace — leads, accounts, contacts, opportunities, cases, tasks, products and invoices — with a deeply embedded AI agent and a **Model Context Protocol (MCP)** tool layer. Instead of switching between a CRM and a generic chatbot, your team can ask the agent inside openCRM to find, update and organize CRM information in natural language.
 
-**Applicable business scenarios:** openCRM is well suited to a broad range of commercial use cases — including **OPC**, **cross-border e-commerce**, **foreign trade**, **B2B**, and similar business models — where structured lead/opportunity management, multi-tenant data isolation, and AI-assisted sales workflows deliver direct value.
+Designed after modern AI SaaS products, openCRM focuses on outcomes rather than infrastructure: the agent understands your CRM context, drafts follow-ups, summarizes customer history, qualifies and prioritizes leads, surfaces risks and next steps, and helps keep records clean and current. Shared records, comments, attachments, tasks and activity history keep everyone aligned, while the agent turns that context into summaries, follow-up drafts and actionable suggestions. Through MCP, the agent can use openCRM tools and connect external systems under the same identity, permissions and organization scope as your users — so AI can assist with daily CRM work and team collaboration, not just answer questions.
+
+**Applicable business scenarios:** openCRM is well suited to **OPC**, **cross-border e-commerce**, **foreign trade**, **B2B**, SaaS and other SME service teams — anywhere a team needs structured lead/opportunity management, multi-tenant data isolation, and an AI copilot that can actively help maintain CRM information and support collaboration.
 
 ## Screenshots
 
@@ -37,11 +38,12 @@ A quick look at openCRM's interface and its built-in AI agent in action:
 
 ## AI Agent Integration (Core Feature)
 
-openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) — an ultra-lightweight (~4,000 lines) personal AI agent framework. The integration is minimal yet powerful:
+openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) — an ultra-lightweight (~4,000 lines) personal AI agent framework — combined with an openCRM MCP server that exposes CRM data and actions as tools. The integration is minimal yet powerful:
 
 - **Native micro-frontend embed**: nanobot's React + TypeScript WebUI is built as a mountable module and runs **inside the CRM's own page** (no iframe) at the `/agent` route and the leads AI drawer — same document, shared look and feel, full agent experience out of the box. Gateway HTTP/WS traffic goes through same-origin proxies (`/nanobot-api`, `/nanobot-ws`) to the gateway on port `8765`.
 - **Signed per-user auth**: `/agent` obtains a short-lived, signed credential from the CRM backend (carrying `user_id` / `org_id` / admin flag) and passes it to the mounted agent programmatically — sessions are isolated per user and organization.
 - **Full capability inheritance**: the embedded nanobot retains everything — sessions, long-term memory, MCP tools, automations, voice transcription, multi-channel gateways (Telegram / Discord / Feishu / ...)
+- **Deep MCP + CRM integration**: CRM records and actions are exposed as MCP tools, so the agent can query and update leads, accounts, contacts, opportunities, tasks and invoices with the same permissions as the signed-in user
 - **Flexible LLM switching**: configure OpenAI, Anthropic, Google, vLLM, and other providers inside nanobot's own Settings panel — no duplicate CRM-side config
 
 **Architecture:**
@@ -79,7 +81,9 @@ openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) 
 - **Tasks** — Task management with calendar and Kanban board views
 - **Products & Invoices** — Manage products, create invoices/bills, and analyze reports
 
-### AI-Powered Features (provided by nanobot)
+### AI-Powered CRM Copilot (MCP + Agent)
+- **CRM Data Stewardship** — Find, update, deduplicate and enrich CRM records through natural-language requests
+- **MCP Tool Orchestration** — Use MCP tools to read/write CRM data and connect external systems within the user's permissions
 - **Intelligent Lead Scoring** — AI-driven lead qualification and prioritization
 - **Automated Follow-up** — Smart reminders and personalized outreach suggestions
 - **Predictive Analytics** — Forecasting and trend analysis for sales and customer behavior
@@ -195,7 +199,7 @@ python -m pip install -e .
 nanobot onboard
 
 # Register the openCRM-MCP server into nanobot (idempotent, portable).
-# This adds the preconfigured `openCRM-MCP` entry (http://127.0.0.1:8100/mcp)
+# This adds the preconfigured `openCRM-MCP` entry (http://127.0.0.1:8101/mcp)
 # to BOTH your global ~/.nanobot/config.json and the project config, so the
 # CRM's AI agent has customer/lead/opportunity tools out of the box — no manual
 # MCP setup required on a new machine.
@@ -224,7 +228,7 @@ nanobot gateway stop
 
 **Inside the CRM**: sidebar → AI → Agent (or visit `/agent` directly). Model / Provider configuration happens inside nanobot's own **Settings** panel.
 
-> **MCP is preconfigured.** openCRM ships with an `openCRM-MCP` server (`Agent/mcp/opencrm_server.py`, streamable-HTTP on `:8100`). It is registered automatically by `python Agent/mcp/setup_mcp.py` and started for you by `start-all.bat`. If you launch nanobot manually (e.g. `nanobot webui`), run `start-mcp.bat` first so the MCP tools are available; otherwise nanobot's MCP panel will show *Connection failed*.
+> **MCP is preconfigured.** openCRM ships with an `openCRM-MCP` server (`Agent/mcp/opencrm_server.py`, streamable-HTTP on `:8101`). It is registered automatically by `python Agent/mcp/setup_mcp.py` and started for you by `start-all.bat`. If you launch nanobot manually (e.g. `nanobot webui`), run `start-mcp.bat` first so the MCP tools are available; otherwise nanobot's MCP panel will show *Connection failed*.
 
 ### Access the Application
 - **Frontend**: http://localhost:5173
@@ -352,10 +356,7 @@ GET/POST       /api/<module>/attachment/<pk>/ # Attachments
 
 Interactive API docs at `/swagger-ui/` when running the backend.
 
-## Language Switch
 
-- [English README](README.md)
-- [中文 README](README_zh.md)
 
 ## Contributing
 
@@ -367,11 +368,6 @@ We welcome contributions!
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## Community
-
-- **openCRM Issues**: [GitHub Issues](https://github.com/zyjwjck/openCRM/issues)
-- **Original CRM Project Issues**: [Django-CRM Issues](https://github.com/MicroPyramid/Django-CRM/issues)
-- **AI Agent Issues**: [nanobot Issues](https://github.com/HKUDS/nanobot/issues)
 
 ## License
 
@@ -379,8 +375,8 @@ MIT License — see [LICENSE](LICENSE) file for details.
 
 ## Acknowledgements
 
-- **Django-CRM** by [MicroPyramid](https://github.com/MicroPyramid/Django-CRM.git) — CRM platform foundation
-- **nanobot** by [HKUDS](https://github.com/HKUDS/nanobot) — AI agent framework
+- [**Django-CRM**](https://github.com/MicroPyramid/Django-CRM.git) — CRM platform foundation
+- [**nanobot**](https://github.com/HKUDS/nanobot) — AI agent framework
 
 ## Contributors
 
