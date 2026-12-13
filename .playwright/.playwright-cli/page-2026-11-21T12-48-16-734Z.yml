@@ -1,0 +1,281 @@
+- generic [ref=f29e2]:
+  - generic [ref=f29e3]:
+    - generic [ref=f29e6]:
+      - list [ref=f29e8]:
+        - listitem [ref=f29e9]:
+          - link "Logo AICRM openCRM" [ref=f29e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f29e12]
+            - generic [ref=f29e13]:
+              - generic [ref=f29e14]: AICRM
+              - generic [ref=f29e15]: openCRM
+      - generic [ref=f29e16]:
+        - generic [ref=f29e17]:
+          - generic [ref=f29e18]: AI
+          - list [ref=f29e20]:
+            - listitem [ref=f29e21]:
+              - link "Agent" [ref=f29e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f29e28]:
+          - generic [ref=f29e29]: CRM
+          - list [ref=f29e31]:
+            - listitem [ref=f29e32]:
+              - link "Dashboard" [ref=f29e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f29e39]:
+              - link "Leads" [ref=f29e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f29e47]:
+              - link "Contacts" [ref=f29e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f29e56]:
+              - link "Accounts" [ref=f29e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f29e63]:
+              - link "Deals" [ref=f29e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f29e70]:
+              - link "Tickets" [ref=f29e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f29e77]:
+              - link "Tasks" [ref=f29e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f29e84]:
+          - generic [ref=f29e85]: Sales
+          - list [ref=f29e87]:
+            - listitem [ref=f29e88]:
+              - link "All Invoices" [ref=f29e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f29e95]:
+              - link "Estimates" [ref=f29e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f29e103]:
+              - link "Products" [ref=f29e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f29e111]:
+              - link "Recurring" [ref=f29e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f29e120]:
+              - link "Templates" [ref=f29e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f29e129]:
+              - link "Reports" [ref=f29e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f29e135]:
+              - link "Commission" [ref=f29e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f29e143]:
+        - listitem [ref=f29e144]:
+          - button "Collapse sidebar" [ref=f29e145]
+        - listitem [ref=f29e150]:
+          - button "AD admin admin@example.com" [ref=f29e151]:
+            - generic [ref=f29e152]: AD
+            - generic [ref=f29e155]:
+              - generic [ref=f29e156]: admin
+              - generic [ref=f29e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f29e161]
+    - main [ref=f29e162]:
+      - main [ref=f29e163]:
+        - generic [ref=f29e165]:
+          - generic [ref=f29e167]:
+            - heading "Leads" [level=1] [ref=f29e168]
+            - paragraph [ref=f29e171]: 10 of 21 Leads
+          - generic [ref=f29e173]:
+            - group "View mode toggle" [ref=f29e174]:
+              - button "Table view" [pressed] [ref=f29e175]:
+                - generic [ref=f29e178]: Table
+              - button "Kanban view" [ref=f29e179]:
+                - generic [ref=f29e185]: Kanban
+            - generic [ref=f29e187]:
+              - button "All 21" [ref=f29e188]:
+                - text: All
+                - generic [ref=f29e189]: "21"
+              - button "Open 9" [ref=f29e190]:
+                - text: Open
+                - generic [ref=f29e191]: "9"
+              - button "Lost 1" [ref=f29e192]:
+                - text: Lost
+                - generic [ref=f29e193]: "1"
+            - button "Filters" [ref=f29e195]
+            - button "Columns 7/12" [ref=f29e196]:
+              - text: Columns
+              - generic [ref=f29e197]: 7/12
+            - button "AI Assistant" [ref=f29e198]
+            - button "New Lead" [ref=f29e199]
+        - generic [ref=f29e202]:
+          - table [ref=f29e204]:
+            - rowgroup [ref=f29e205]:
+              - row [ref=f29e206]:
+                - columnheader [ref=f29e207]
+                - columnheader "Title" [ref=f29e208]
+                - columnheader "Name" [ref=f29e209]
+                - columnheader "Company" [ref=f29e210]
+                - columnheader "Email" [ref=f29e211]
+                - columnheader "Status" [ref=f29e212]
+                - columnheader "Rating" [ref=f29e213]
+                - columnheader "Created" [ref=f29e214]
+            - rowgroup [ref=f29e215]:
+              - row [ref=f29e216] [cursor=pointer]:
+                - cell [ref=f29e217]:
+                  - button [ref=f29e218]
+                - cell [ref=f29e228]:
+                  - button "微软体育" [ref=f29e229]
+                - cell "123 11" [ref=f29e230]
+                - cell [ref=f29e232]:
+                  - button "-" [ref=f29e233]
+                - cell [ref=f29e234]:
+                  - button "11@11.com" [ref=f29e235]
+                - cell [ref=f29e236]:
+                  - button "Assigned" [ref=f29e237]
+                - cell [ref=f29e240]:
+                  - button [ref=f29e241]
+                - cell "Mar 1, 2026" [ref=f29e244]
+              - row [ref=f29e246] [cursor=pointer]:
+                - cell [ref=f29e247]:
+                  - button [ref=f29e248]
+                - cell [ref=f29e258]:
+                  - button "Enterprise Deal" [ref=f29e259]
+                - cell "Joseph Ford" [ref=f29e260]
+                - cell [ref=f29e262]:
+                  - button "Johnson, Williams and Cox" [ref=f29e263]
+                - cell [ref=f29e270]:
+                  - button "hallcurtis@morrison.net" [ref=f29e271]
+                - cell [ref=f29e272]:
+                  - button "In Process" [ref=f29e273]
+                - cell [ref=f29e276]:
+                  - button "D - Low Value" [ref=f29e277]
+                - cell "Feb 7, 2026" [ref=f29e280]
+              - row [ref=f29e282] [cursor=pointer]:
+                - cell [ref=f29e283]:
+                  - button [ref=f29e284]
+                - cell [ref=f29e294]:
+                  - button "qqq11133" [ref=f29e295]
+                - cell "Empty" [ref=f29e296]
+                - cell [ref=f29e298]:
+                  - button "-" [ref=f29e299]
+                - cell [ref=f29e300]:
+                  - button "Empty" [ref=f29e301]
+                - cell [ref=f29e302]:
+                  - button "Assigned" [ref=f29e303]
+                - cell [ref=f29e306]:
+                  - button [ref=f29e307]
+                - cell "Feb 28, 2026" [ref=f29e310]
+              - row [ref=f29e312] [cursor=pointer]:
+                - cell [ref=f29e313]:
+                  - button [ref=f29e314]
+                - cell [ref=f29e324]:
+                  - button "Trade Show Contact" [ref=f29e325]
+                - cell "Russell Lopez" [ref=f29e326]
+                - cell [ref=f29e328]:
+                  - button "Green, Chapman and Finch" [ref=f29e329]
+                - cell [ref=f29e336]:
+                  - button "bryan78@frost.com.au" [ref=f29e337]
+                - cell [ref=f29e338]:
+                  - button "Recycled" [ref=f29e339]
+                - cell [ref=f29e342]:
+                  - button "B - Potential" [ref=f29e343]
+                - cell "Feb 7, 2026" [ref=f29e346]
+              - row [ref=f29e348] [cursor=pointer]:
+                - cell [ref=f29e349]:
+                  - button [ref=f29e350]
+                - cell [ref=f29e360]:
+                  - button "Expansion Deal" [ref=f29e361]
+                - cell "Isabel Jordan" [ref=f29e362]
+                - cell [ref=f29e364]:
+                  - button "Ramirez LLC" [ref=f29e365]
+                - cell [ref=f29e372]:
+                  - button "christopher35@west-jacobs.net.au" [ref=f29e373]
+                - cell [ref=f29e374]:
+                  - button "Assigned" [ref=f29e375]
+                - cell [ref=f29e378]:
+                  - button "D - Low Value" [ref=f29e379]
+                - cell "Feb 7, 2026" [ref=f29e382]
+              - row [ref=f29e384] [cursor=pointer]:
+                - cell [ref=f29e385]:
+                  - button [ref=f29e386]
+                - cell [ref=f29e396]:
+                  - button "看见你。m/" [ref=f29e397]
+                - cell "Empty" [ref=f29e398]
+                - cell [ref=f29e400]:
+                  - button "-" [ref=f29e401]
+                - cell [ref=f29e402]:
+                  - button "Empty" [ref=f29e403]
+                - cell [ref=f29e404]:
+                  - button "Assigned" [ref=f29e405]
+                - cell [ref=f29e408]:
+                  - button [ref=f29e409]
+                - cell "Mar 1, 2026" [ref=f29e412]
+              - row [ref=f29e414] [cursor=pointer]:
+                - cell [ref=f29e415]:
+                  - button [ref=f29e416]
+                - cell [ref=f29e426]:
+                  - button "34567i" [ref=f29e427]
+                - cell "Empty" [ref=f29e428]
+                - cell [ref=f29e430]:
+                  - button "-" [ref=f29e431]
+                - cell [ref=f29e432]:
+                  - button "Empty" [ref=f29e433]
+                - cell [ref=f29e434]:
+                  - button "Assigned" [ref=f29e435]
+                - cell [ref=f29e438]:
+                  - button [ref=f29e439]
+                - cell "Mar 1, 2026" [ref=f29e442]
+              - row [ref=f29e444] [cursor=pointer]:
+                - cell [ref=f29e445]:
+                  - button [ref=f29e446]
+                - cell [ref=f29e456]:
+                  - button "Sharable modular groupware Opportunity" [ref=f29e457]
+                - cell "Diane Carpenter" [ref=f29e458]
+                - cell [ref=f29e460]:
+                  - button "Hussain, Wall and Jones" [ref=f29e461]
+                - cell [ref=f29e468]:
+                  - button "omcfarland@alvarado.com" [ref=f29e469]
+                - cell [ref=f29e470]:
+                  - button "Assigned" [ref=f29e471]
+                - cell [ref=f29e474]:
+                  - button "D - Low Value" [ref=f29e475]
+                - cell "Feb 7, 2026" [ref=f29e478]
+              - row [ref=f29e480] [cursor=pointer]:
+                - cell [ref=f29e481]:
+                  - button [ref=f29e482]
+                - cell [ref=f29e492]:
+                  - button "New Business Inquiry" [ref=f29e493]
+                - cell "Angela Barnes" [ref=f29e494]
+                - cell [ref=f29e496]:
+                  - button "Rivera-Sanders" [ref=f29e497]
+                - cell [ref=f29e504]:
+                  - button "todd23@jordan.biz" [ref=f29e505]
+                - cell [ref=f29e506]:
+                  - button "Assigned" [ref=f29e507]
+                - cell [ref=f29e510]:
+                  - button "B - Potential" [ref=f29e511]
+                - cell "Feb 7, 2026" [ref=f29e514]
+              - row [ref=f29e516] [cursor=pointer]:
+                - cell [ref=f29e517]:
+                  - button [ref=f29e518]
+                - cell [ref=f29e528]:
+                  - button "34567i" [ref=f29e529]
+                - cell "Empty" [ref=f29e530]
+                - cell [ref=f29e532]:
+                  - button "-" [ref=f29e533]
+                - cell [ref=f29e534]:
+                  - button "Empty" [ref=f29e535]
+                - cell [ref=f29e536]:
+                  - button "Assigned" [ref=f29e537]
+                - cell [ref=f29e540]:
+                  - button [ref=f29e541]
+                - cell "Mar 1, 2026" [ref=f29e544]
+          - generic [ref=f29e546]:
+            - paragraph [ref=f29e548]: Showing 1–10 of 21 results
+            - generic [ref=f29e549]:
+              - generic [ref=f29e550]:
+                - generic [ref=f29e551]: Rows
+                - button "10" [ref=f29e552]
+              - generic [ref=f29e558]:
+                - button "Previous" [disabled]
+                - generic [ref=f29e559]:
+                  - generic [ref=f29e560]: "1"
+                  - generic [ref=f29e561]: /
+                  - generic [ref=f29e562]: "3"
+                - button "Next" [ref=f29e563]
+  - region "Notifications alt+T"

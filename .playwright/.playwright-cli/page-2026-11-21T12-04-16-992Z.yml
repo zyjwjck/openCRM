@@ -1,0 +1,247 @@
+- generic [ref=f9e2]:
+  - generic [ref=f9e3]:
+    - generic [ref=f9e6]:
+      - list [ref=f9e8]:
+        - listitem [ref=f9e9]:
+          - link "Logo AICRM openCRM" [ref=f9e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f9e12]
+            - generic [ref=f9e13]:
+              - generic [ref=f9e14]: AICRM
+              - generic [ref=f9e15]: openCRM
+      - generic [ref=f9e16]:
+        - generic [ref=f9e17]:
+          - generic [ref=f9e18]: AI
+          - list [ref=f9e20]:
+            - listitem [ref=f9e21]:
+              - link "Agent" [ref=f9e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f9e28]:
+          - generic [ref=f9e29]: CRM
+          - list [ref=f9e31]:
+            - listitem [ref=f9e32]:
+              - link "Dashboard" [ref=f9e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f9e39]:
+              - link "Leads" [ref=f9e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f9e47]:
+              - link "Contacts" [ref=f9e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f9e56]:
+              - link "Accounts" [ref=f9e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f9e63]:
+              - link "Deals" [ref=f9e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f9e70]:
+              - link "Tickets" [ref=f9e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f9e77]:
+              - link "Tasks" [ref=f9e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f9e84]:
+          - generic [ref=f9e85]: Sales
+          - list [ref=f9e87]:
+            - listitem [ref=f9e88]:
+              - link "All Invoices" [ref=f9e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f9e95]:
+              - link "Estimates" [ref=f9e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f9e103]:
+              - link "Products" [ref=f9e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f9e111]:
+              - link "Recurring" [ref=f9e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f9e120]:
+              - link "Templates" [ref=f9e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f9e129]:
+              - link "Reports" [ref=f9e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f9e135]:
+              - link "Commission" [ref=f9e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f9e143]:
+        - listitem [ref=f9e144]:
+          - button "Collapse sidebar" [ref=f9e145]
+        - listitem [ref=f9e150]:
+          - button "AD admin admin@example.com" [ref=f9e151]:
+            - generic [ref=f9e152]: AD
+            - generic [ref=f9e155]:
+              - generic [ref=f9e156]: admin
+              - generic [ref=f9e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f9e161]
+    - main [ref=f9e162]:
+      - main [ref=f9e163]:
+        - generic [ref=f9e165]:
+          - generic [ref=f9e167]:
+            - heading "Recent Opportunities" [level=1] [ref=f9e168]
+            - paragraph [ref=f9e171]: "Pipeline: $1,916,309.00"
+          - generic [ref=f9e173]:
+            - generic [ref=f9e174]:
+              - button "All 8" [ref=f9e175]:
+                - text: All
+                - generic [ref=f9e176]: "8"
+              - button "Open 5" [ref=f9e177]:
+                - text: Open
+                - generic [ref=f9e178]: "5"
+              - button "Won 0" [ref=f9e179]:
+                - text: Won
+                - generic [ref=f9e180]: "0"
+              - button "Lost 3" [ref=f9e181]:
+                - text: Lost
+                - generic [ref=f9e182]: "3"
+            - button "Filters" [ref=f9e184]
+            - button "Columns 6/8" [ref=f9e185]:
+              - text: Columns
+              - generic [ref=f9e186]: 6/8
+            - button "New" [ref=f9e187]
+        - generic [ref=f9e189]:
+          - table [ref=f9e190]:
+            - rowgroup [ref=f9e191]:
+              - row [ref=f9e192]:
+                - columnheader [ref=f9e193]
+                - columnheader "Opportunity" [ref=f9e194]
+                - columnheader "Account" [ref=f9e195]
+                - columnheader "Amount" [ref=f9e196]
+                - columnheader "Stage" [ref=f9e197]
+                - columnheader "Close Date" [ref=f9e198]
+                - columnheader "Assigned To" [ref=f9e199]
+            - rowgroup [ref=f9e200]:
+              - row [ref=f9e201] [cursor=pointer]:
+                - cell [ref=f9e202]:
+                  - button [ref=f9e203]
+                - cell [ref=f9e213]:
+                  - button "Sharable composite capability Deal" [ref=f9e214]
+                - cell [ref=f9e215]:
+                  - button "Pearce LLC" [ref=f9e216]
+                - cell [ref=f9e223]:
+                  - button "CA$980,323.00" [ref=f9e224]
+                - cell [ref=f9e225]:
+                  - button "Lost" [ref=f9e226]
+                - cell [ref=f9e229]:
+                  - button "Nov 13, 2028" [ref=f9e230]
+                - cell [ref=f9e231]:
+                  - button "user3@example.com +1" [ref=f9e232]
+              - row [ref=f9e238] [cursor=pointer]:
+                - cell [ref=f9e239]:
+                  - button [ref=f9e240]
+                - cell [ref=f9e250]:
+                  - button "Enhanced value-added emulation Deal" [ref=f9e251]
+                - cell [ref=f9e252]:
+                  - button "Walker-Martin" [ref=f9e253]
+                - cell [ref=f9e260]:
+                  - button "CA$36,960.00" [ref=f9e261]
+                - cell [ref=f9e262]:
+                  - button "Prospecting" [ref=f9e263]
+                - cell [ref=f9e266]:
+                  - button "May 3, 2026" [ref=f9e267]
+                - cell [ref=f9e268]:
+                  - button "user1@example.com" [ref=f9e269]
+              - row [ref=f9e275] [cursor=pointer]:
+                - cell [ref=f9e276]:
+                  - button [ref=f9e277]
+                - cell [ref=f9e287]:
+                  - button "Innovative transitional product Deal" [ref=f9e288]
+                - cell [ref=f9e289]:
+                  - button "Fitzgerald-Griffith" [ref=f9e290]
+                - cell [ref=f9e297]:
+                  - button "CA$565,419.00" [ref=f9e298]
+                - cell [ref=f9e299]:
+                  - button "Prospecting" [ref=f9e300]
+                - cell [ref=f9e303]:
+                  - button "Mar 26, 2026" [ref=f9e304]
+                - cell [ref=f9e305]:
+                  - button "user3@example.com" [ref=f9e306]
+              - row [ref=f9e312] [cursor=pointer]:
+                - cell [ref=f9e313]:
+                  - button [ref=f9e314]
+                - cell [ref=f9e324]:
+                  - button "Multi-lateral interactive benchmark Deal" [ref=f9e325]
+                - cell [ref=f9e326]:
+                  - button "Ward-Leach" [ref=f9e327]
+                - cell [ref=f9e334]:
+                  - button "CA$214,029.00" [ref=f9e335]
+                - cell [ref=f9e336]:
+                  - button "Qualification" [ref=f9e337]
+                - cell [ref=f9e340]:
+                  - button "Apr 26, 2026" [ref=f9e341]
+                - cell [ref=f9e342]:
+                  - button "user4@example.com +1" [ref=f9e343]
+              - row [ref=f9e349] [cursor=pointer]:
+                - cell [ref=f9e350]:
+                  - button [ref=f9e351]
+                - cell [ref=f9e361]:
+                  - button "Cloned scalable monitoring Deal" [ref=f9e362]
+                - cell [ref=f9e363]:
+                  - button "Pearce LLC" [ref=f9e364]
+                - cell [ref=f9e371]:
+                  - button "CA$121,650.00" [ref=f9e372]
+                - cell [ref=f9e373]:
+                  - button "Lost" [ref=f9e374]
+                - cell [ref=f9e377]:
+                  - button "Jan 29, 2026" [ref=f9e378]
+                - cell [ref=f9e379]:
+                  - button "user1@example.com +1" [ref=f9e380]
+              - row [ref=f9e386] [cursor=pointer]:
+                - cell [ref=f9e387]:
+                  - button [ref=f9e388]
+                - cell [ref=f9e398]:
+                  - button "Grass-roots static attitude Deal" [ref=f9e399]
+                - cell [ref=f9e400]:
+                  - button "Walker-Martin" [ref=f9e401]
+                - cell [ref=f9e408]:
+                  - button "CA$711,290.00" [ref=f9e409]
+                - cell [ref=f9e410]:
+                  - button "Proposal" [ref=f9e411]
+                - cell [ref=f9e414]:
+                  - button "Mar 28, 2026" [ref=f9e415]
+                - cell [ref=f9e416]:
+                  - button "user1@example.com" [ref=f9e417]
+              - row [ref=f9e423] [cursor=pointer]:
+                - cell [ref=f9e424]:
+                  - button [ref=f9e425]
+                - cell [ref=f9e435]:
+                  - button "Distributed scalable approach Deal" [ref=f9e436]
+                - cell [ref=f9e437]:
+                  - button "Gay Ltd" [ref=f9e438]
+                - cell [ref=f9e445]:
+                  - button "CA$388,611.00" [ref=f9e446]
+                - cell [ref=f9e447]:
+                  - button "Qualification" [ref=f9e448]
+                - cell [ref=f9e451]:
+                  - button "Mar 7, 2026" [ref=f9e452]
+                - cell [ref=f9e453]:
+                  - button "user4@example.com" [ref=f9e454]
+              - row [ref=f9e460] [cursor=pointer]:
+                - cell [ref=f9e461]:
+                  - button [ref=f9e462]
+                - cell [ref=f9e472]:
+                  - button "Integrated national encryption Deal" [ref=f9e473]
+                - cell [ref=f9e474]:
+                  - button "Gay Ltd" [ref=f9e475]
+                - cell [ref=f9e482]:
+                  - button "CA$333,417.00" [ref=f9e483]
+                - cell [ref=f9e484]:
+                  - button "Lost" [ref=f9e485]
+                - cell [ref=f9e488]:
+                  - button "Jan 17, 2026" [ref=f9e489]
+                - cell [ref=f9e490]:
+                  - button "user1@example.com" [ref=f9e491]
+          - generic [ref=f9e497]:
+            - paragraph [ref=f9e499]: Showing 1–8 of 8 results
+            - generic [ref=f9e500]:
+              - generic [ref=f9e501]:
+                - generic [ref=f9e502]: Rows
+                - button "10" [ref=f9e503]
+              - generic [ref=f9e509]:
+                - button "Previous" [disabled]
+                - generic [ref=f9e510]:
+                  - generic [ref=f9e511]: "1"
+                  - generic [ref=f9e512]: /
+                  - generic [ref=f9e513]: "1"
+                - button "Next" [disabled]
+  - region "Notifications alt+T"

@@ -670,6 +670,7 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="NANOBOT_",
         env_nested_delimiter="__",
+        extra="ignore",  # tolerate config keys from newer upstream releases (e.g. "network")
     )
 
 

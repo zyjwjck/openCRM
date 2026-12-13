@@ -36,6 +36,7 @@ import type { CanonicalRunSnapshot, StreamError } from "@/lib/nanobot-client";
 import { inferProviderFromModelName, providerDisplayLabel } from "@/lib/provider-brand";
 import type {
   ChatSummary,
+  CrmOperationPermissions,
   SettingsPayload,
   SlashCommand,
   SkillSummary,
@@ -330,6 +331,9 @@ interface ThreadShellProps {
   workspaceScopeDisabled?: boolean;
   workspaceError?: string | null;
   onWorkspaceScopeChange?: (scope: WorkspaceScopePayload) => void;
+  /** CRM operation permissions for this chat. */
+  crmPermissions?: CrmOperationPermissions;
+  onCrmPermissionsChange?: (permissions: CrmOperationPermissions) => void;
   /** CRM module scope for this chat (prompt-level). Empty = unrestricted. */
   crmModules?: string[];
   onCrmModulesChange?: (modules: string[]) => void;
@@ -629,6 +633,8 @@ export function ThreadShell({
   workspaceScopeDisabled = false,
   workspaceError = null,
   onWorkspaceScopeChange,
+  crmPermissions,
+  onCrmPermissionsChange,
   crmModules = [],
   onCrmModulesChange,
   settingsSnapshot = null,
@@ -927,9 +933,10 @@ export function ThreadShell({
       const next: SendOptions = { ...base };
       if (workspaceScope) next.workspaceScope = workspaceScope;
       if (crmModules.length > 0) next.crmModules = crmModules;
+      if (crmPermissions) next.crmOperationPermissions = crmPermissions;
       return Object.keys(next).length > 0 ? next : options;
     },
-    [workspaceScope, crmModules],
+    [workspaceScope, crmModules, crmPermissions],
   );
 
   const refreshModelSettings = useCallback(async () => {
@@ -1482,6 +1489,8 @@ export function ThreadShell({
             workspaceControls?.can_pick_folder ? pickWorkspaceFolder : undefined
           }
           onWorkspaceScopeChange={onWorkspaceScopeChange}
+          crmPermissions={crmPermissions}
+          onCrmPermissionsChange={onCrmPermissionsChange}
           crmModules={crmModules}
           onCrmModulesChange={onCrmModulesChange}
           pendingQueueKey={temporary ? null : chatId}
@@ -1531,6 +1540,8 @@ export function ThreadShell({
             workspaceControls?.can_pick_folder ? pickWorkspaceFolder : undefined
           }
           onWorkspaceScopeChange={onWorkspaceScopeChange}
+          crmPermissions={crmPermissions}
+          onCrmPermissionsChange={onCrmPermissionsChange}
           crmModules={crmModules}
           onCrmModulesChange={onCrmModulesChange}
           transcriptionProvider={settingsSnapshot?.transcription?.provider}

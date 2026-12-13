@@ -1,0 +1,10 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "executablePath": "C:\\QQBrowser\\QQBrowser.exe",
+      "headless": true
+    }
+  },
+  "outputDir": ".playwright-cli"
+}

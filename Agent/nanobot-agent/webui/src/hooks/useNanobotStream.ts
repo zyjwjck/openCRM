@@ -29,6 +29,7 @@ import {
 import type { UIMessageTurnFields } from "@/lib/thread-event-projection";
 import { formatQuotedUserMessage } from "@/lib/user-message-quote";
 import type {
+  CrmOperationPermissions,
   InboundEvent,
   OutboundCliAppMention,
   OutboundMcpPresetMention,
@@ -171,6 +172,7 @@ export interface SendOptions {
   sessionMentions?: SessionMention[];
   quotedContext?: string;
   crmModules?: string[];
+  crmOperationPermissions?: CrmOperationPermissions;
   workspaceScope?: WorkspaceScopePayload | null;
   sideChannel?: boolean;
   finalizeActiveTurn?: boolean;

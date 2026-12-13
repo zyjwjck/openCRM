@@ -1,0 +1,174 @@
+- generic [ref=f21e2]:
+  - generic [ref=f21e3]:
+    - generic [ref=f21e6]:
+      - list [ref=f21e8]:
+        - listitem [ref=f21e9]:
+          - link "Logo AICRM openCRM" [ref=f21e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f21e12]
+            - generic [ref=f21e13]:
+              - generic [ref=f21e14]: AICRM
+              - generic [ref=f21e15]: openCRM
+      - generic [ref=f21e16]:
+        - generic [ref=f21e17]:
+          - generic [ref=f21e18]: AI
+          - list [ref=f21e20]:
+            - listitem [ref=f21e21]:
+              - link "Agent" [ref=f21e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f21e28]:
+          - generic [ref=f21e29]: CRM
+          - list [ref=f21e31]:
+            - listitem [ref=f21e32]:
+              - link "Dashboard" [ref=f21e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f21e39]:
+              - link "Leads" [ref=f21e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f21e47]:
+              - link "Contacts" [ref=f21e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f21e56]:
+              - link "Accounts" [ref=f21e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f21e63]:
+              - link "Deals" [ref=f21e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f21e70]:
+              - link "Tickets" [ref=f21e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f21e77]:
+              - link "Tasks" [ref=f21e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f21e84]:
+          - generic [ref=f21e85]: Sales
+          - list [ref=f21e87]:
+            - listitem [ref=f21e88]:
+              - link "All Invoices" [ref=f21e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f21e95]:
+              - link "Estimates" [ref=f21e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f21e103]:
+              - link "Products" [ref=f21e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f21e111]:
+              - link "Recurring" [ref=f21e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f21e120]:
+              - link "Templates" [ref=f21e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f21e129]:
+              - link "Reports" [ref=f21e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f21e135]:
+              - link "Commission" [ref=f21e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f21e143]:
+        - listitem [ref=f21e144]:
+          - button "Collapse sidebar" [ref=f21e145]
+        - listitem [ref=f21e150]:
+          - button "AD admin admin@example.com" [ref=f21e151]:
+            - generic [ref=f21e152]: AD
+            - generic [ref=f21e155]:
+              - generic [ref=f21e156]: admin
+              - generic [ref=f21e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f21e161]
+    - main [ref=f21e162]:
+      - main [ref=f21e163]:
+        - generic [ref=f21e165]:
+          - generic [ref=f21e167]:
+            - heading "Cases" [level=1] [ref=f21e168]
+            - paragraph [ref=f21e171]: 3 of 3 Cases
+          - generic [ref=f21e173]:
+            - generic [ref=f21e174]:
+              - button "All 3" [ref=f21e175]:
+                - text: All
+                - generic [ref=f21e176]: "3"
+              - button "Open 3" [ref=f21e177]:
+                - text: Open
+                - generic [ref=f21e178]: "3"
+              - button "Closed 0" [ref=f21e179]:
+                - text: Closed
+                - generic [ref=f21e180]: "0"
+            - generic [ref=f21e182]:
+              - button "List" [ref=f21e183]
+              - button "Board" [ref=f21e184]
+            - button "Filters" [ref=f21e186]
+            - button "Columns" [ref=f21e187]
+            - button "New Case" [ref=f21e188]
+        - generic [ref=f21e190]:
+          - table [ref=f21e191]:
+            - rowgroup [ref=f21e192]:
+              - row [ref=f21e193]:
+                - columnheader [ref=f21e194]
+                - columnheader "Case" [ref=f21e195]
+                - columnheader "Account" [ref=f21e196]
+                - columnheader "Priority" [ref=f21e197]
+                - columnheader "Status" [ref=f21e198]
+                - columnheader "Type" [ref=f21e199]
+                - columnheader "Assigned To" [ref=f21e200]
+                - columnheader "Created" [ref=f21e201]
+            - rowgroup [ref=f21e202]:
+              - row [ref=f21e203] [cursor=pointer]:
+                - cell [ref=f21e204]:
+                  - button [ref=f21e205]
+                - cell [ref=f21e215]:
+                  - button "Expedite Bleeding-Edge Portals Issue" [ref=f21e216]
+                - cell [ref=f21e217]:
+                  - button "Gay Ltd" [ref=f21e218]
+                - cell [ref=f21e225]:
+                  - button "High" [ref=f21e226]
+                - cell [ref=f21e229]:
+                  - button "Pending" [ref=f21e230]
+                - cell [ref=f21e233]:
+                  - button "Problem" [ref=f21e234]
+                - cell [ref=f21e237]:
+                  - button "user3@example.com" [ref=f21e238]
+                - cell "Feb 7, 2026" [ref=f21e244]
+              - row [ref=f21e246] [cursor=pointer]:
+                - cell [ref=f21e247]:
+                  - button [ref=f21e248]
+                - cell [ref=f21e258]:
+                  - button "Architect Sticky Applications Issue" [ref=f21e259]
+                - cell [ref=f21e260]:
+                  - button "Gay Ltd" [ref=f21e261]
+                - cell [ref=f21e268]:
+                  - button "Low" [ref=f21e269]
+                - cell [ref=f21e272]:
+                  - button "Pending" [ref=f21e273]
+                - cell [ref=f21e276]:
+                  - button "Question" [ref=f21e277]
+                - cell [ref=f21e280]:
+                  - button "user3@example.com" [ref=f21e281]
+                - cell "Feb 7, 2026" [ref=f21e287]
+              - row [ref=f21e289] [cursor=pointer]:
+                - cell [ref=f21e290]:
+                  - button [ref=f21e291]
+                - cell [ref=f21e301]:
+                  - button "Seize Virtual Bandwidth Issue" [ref=f21e302]
+                - cell [ref=f21e303]:
+                  - button "Paul Ltd" [ref=f21e304]
+                - cell [ref=f21e311]:
+                  - button "High" [ref=f21e312]
+                - cell [ref=f21e315]:
+                  - button "New" [ref=f21e316]
+                - cell [ref=f21e319]:
+                  - button "Incident" [ref=f21e320]
+                - cell [ref=f21e323]:
+                  - button "user3@example.com" [ref=f21e324]
+                - cell "Feb 7, 2026" [ref=f21e330]
+          - generic [ref=f21e332]:
+            - paragraph [ref=f21e334]: Showing 1–3 of 3 results
+            - generic [ref=f21e335]:
+              - generic [ref=f21e336]:
+                - generic [ref=f21e337]: Rows
+                - button "10" [ref=f21e338]
+              - generic [ref=f21e344]:
+                - button "Previous" [disabled]
+                - generic [ref=f21e345]:
+                  - generic [ref=f21e346]: "1"
+                  - generic [ref=f21e347]: /
+                  - generic [ref=f21e348]: "1"
+                - button "Next" [disabled]
+  - region "Notifications alt+T"

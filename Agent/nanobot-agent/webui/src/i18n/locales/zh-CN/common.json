@@ -1380,6 +1380,12 @@
         "fullShort": "完全"
       }
     },
+    "crmPermission": {
+      "title": "CRM操作权限",
+      "read": "读取（始终开启）",
+      "write": "修改",
+      "delete": "删除"
+    },
     "scrollToBottom": "滚动到底部",
     "loadEarlier": "加载更早消息",
     "forkedFromHistory": "从历史消息分叉",

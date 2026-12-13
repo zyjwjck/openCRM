@@ -1,0 +1,59 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+context: |
+  openCRM is a modern, AI-agent-driven CRM platform built with Django REST Framework and SvelteKit,
+  seamlessly integrating the nanobot agent to bring AI capabilities into customer relationship management.
+  Multi-tenant architecture with PostgreSQL Row-Level Security (RLS) for enterprise-grade data isolation.
+  Current modules include leads, accounts, contacts, opportunities, cases, tasks,
+  products & invoices, commission (commission policies, tiered commission rates,
+  recalculation, two-stage accrual, credit entries, credit reversal), and users/teams.
+  Tech stack:
+    - Backend: Django 5.x, DRF, PostgreSQL RLS, Redis, Celery, JWT auth, AWS S3/SES
+    - Frontend: SvelteKit 2.x, Svelte 5 (runes), TailwindCSS 4, shadcn-svelte, Zod, Axios
+    - AI: nanobot (iframe embed, ~4000 lines, full capability inheritance)
+    - i18n: Chinese (zh) and English (en), cookie-based SSR language injection
+  Versioning: releases on branch v0.0x with matching v0.0x tags (e.g. v0.07)
+  All mutating API endpoints have server-side permission checks (e.g. admin-only for
+  commission policy mutations and password changes).
+
+# Per-artifact rules (optional)
+rules:
+  proposal:
+    - Summarize what is out of scope before any change
+    - Reference relevant issue numbers when applicable
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - Each task must produce a test or verification step
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Cover both positive and negative cases
+  design:
+    - Include sequence diagrams for complex flows (e.g. commission recalculation,
+      password change, user status toggle)
+  code:
+    - New views must be registered in the correct URL namespace (common/urls.py)
+    - i18n keys must be added to both en and zh dictionaries with no duplicate keys
+    - Tests must cover permission/authorization (e.g. non-admin forbidden from
+      creating policies, admin-only password change)
+  commit:
+    - Prefix messages with version tag when on a release branch (e.g. v0.07:)
+
+# Per-operation guidance (optional)
+operations:
+  apply:
+    guidance:
+      - Verify test coverage before requesting a review
+      - Run svelte-check for frontend and py_compile for backend
+      - Confirm the new port (8099) is used in config and docs
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing
+      - Update release notes if applicable
+  explore:
+    guidance:
+      - Read existing specs and code structure before making changes
+      - Use LSP-style semantic search for symbol lookup, not just text grep

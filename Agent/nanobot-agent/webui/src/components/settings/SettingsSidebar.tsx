@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   Globe2,
   ImageIcon,
-  LogOut,
   MessageCircle,
   Mic,
   Palette,
@@ -22,7 +21,6 @@ import {
   SidebarSelectionHighlight,
 } from "@/components/SidebarSelectionHighlight";
 import type { SettingsSectionKey } from "@/components/settings/contracts";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,12 +52,12 @@ export function SettingsSidebar({
   activeSection,
   onSelectSection,
   onBackToChat,
-  onLogout,
   hostChromeInset,
 }: {
   activeSection: SettingsSectionKey;
   onSelectSection: (section: SettingsSectionKey) => void;
   onBackToChat: () => void;
+  /** @deprecated — logout button removed; prop retained for call-site compatibility */
   onLogout?: () => void;
   hostChromeInset?: boolean;
 }) {
@@ -170,19 +168,7 @@ export function SettingsSidebar({
         </SidebarSelectionHighlight>
       </nav>
 
-      <div className="hidden lg:mt-auto lg:block lg:pt-4">
-        {onLogout && !hostChromeInset ? (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onLogout}
-            className="h-9 w-full justify-start gap-2 rounded-control px-2.5 text-[13px] font-medium text-muted-foreground hover:bg-destructive/8 hover:text-destructive"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            {t("app.account.logout")}
-          </Button>
-        ) : null}
-      </div>
+      {/* HIDDEN — logout button removed for CRM embedded agent. The host CRM app provides its own logout. */}
     </aside>
   );
 }

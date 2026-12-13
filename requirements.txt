@@ -57,7 +57,13 @@ Pillow>=10.0.0
 # These all ship compiled wheels; make sure pip resolves the wheel for the
 # active Python rather than a stale cp312 build copied from another env.
 mcp>=1.0.0
-nanobot-ai>=0.3.0
+# nanobot MUST be the in-repo SOURCE version (editable), never the PyPI one:
+# the upstream release (0.5.x) lacks our WebUI-credential -> MCP injection and
+# makes every CRM MCP tool fail with 401. This line pins the local project so
+# `pip install -r requirements.txt` can never install the wrong version.
+# Relative path resolves against this file's directory; run pip from the repo
+# root or use the absolute path. Do NOT replace it with `nanobot-ai` from PyPI.
+-e Agent/nanobot-agent
 websockets>=15.0,<17.0
 rpds-py>=0.20.0
 charset-normalizer>=3.3.0

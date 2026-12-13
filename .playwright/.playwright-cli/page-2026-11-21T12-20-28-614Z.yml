@@ -1,0 +1,120 @@
+- generic [ref=f20e2]:
+  - generic [ref=f20e3]:
+    - generic [ref=f20e6]:
+      - list [ref=f20e8]:
+        - listitem [ref=f20e9]:
+          - link "Logo AICRM openCRM" [ref=f20e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f20e12]
+            - generic [ref=f20e13]:
+              - generic [ref=f20e14]: AICRM
+              - generic [ref=f20e15]: openCRM
+      - generic [ref=f20e16]:
+        - generic [ref=f20e17]:
+          - generic [ref=f20e18]: AI
+          - list [ref=f20e20]:
+            - listitem [ref=f20e21]:
+              - link "Agent" [ref=f20e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f20e28]:
+          - generic [ref=f20e29]: CRM
+          - list [ref=f20e31]:
+            - listitem [ref=f20e32]:
+              - link "Dashboard" [ref=f20e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f20e39]:
+              - link "Leads" [ref=f20e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f20e47]:
+              - link "Contacts" [ref=f20e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f20e56]:
+              - link "Accounts" [ref=f20e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f20e63]:
+              - link "Deals" [ref=f20e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f20e70]:
+              - link "Tickets" [ref=f20e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f20e77]:
+              - link "Tasks" [ref=f20e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f20e84]:
+          - generic [ref=f20e85]: Sales
+          - list [ref=f20e87]:
+            - listitem [ref=f20e88]:
+              - link "All Invoices" [ref=f20e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f20e95]:
+              - link "Estimates" [ref=f20e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f20e103]:
+              - link "Products" [ref=f20e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f20e111]:
+              - link "Recurring" [ref=f20e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f20e120]:
+              - link "Templates" [ref=f20e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f20e129]:
+              - link "Reports" [ref=f20e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f20e135]:
+              - link "Commission" [ref=f20e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f20e143]:
+        - listitem [ref=f20e144]:
+          - button "Collapse sidebar" [ref=f20e145]
+        - listitem [ref=f20e150]:
+          - button "AD admin admin@example.com" [ref=f20e151]:
+            - generic [ref=f20e152]: AD
+            - generic [ref=f20e155]:
+              - generic [ref=f20e156]: admin
+              - generic [ref=f20e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f20e161]
+    - main [ref=f20e162]:
+      - main [ref=f20e163]:
+        - generic [ref=f20e165]:
+          - generic [ref=f20e167]:
+            - heading "Recent Tasks" [level=1] [ref=f20e168]
+            - paragraph [ref=f20e171]: 10 of 10 Recent Tasks
+          - generic [ref=f20e173]:
+            - generic [ref=f20e174]:
+              - button "All 10" [ref=f20e175]:
+                - text: All
+                - generic [ref=f20e176]: "10"
+              - button "Active 7" [ref=f20e177]:
+                - text: Active
+                - generic [ref=f20e178]: "7"
+              - button "Completed 3" [ref=f20e179]:
+                - text: Completed
+                - generic [ref=f20e180]: "3"
+            - generic [ref=f20e182]:
+              - button "List" [ref=f20e183]
+              - button "Board" [ref=f20e184]
+              - button "Calendar" [ref=f20e185]
+            - button "Filters" [ref=f20e186]
+            - button "Columns 6/10" [ref=f20e187]:
+              - text: Columns
+              - generic [ref=f20e188]: 6/10
+            - button "New Task" [ref=f20e189]
+        - generic [ref=f20e191]:
+          - generic [ref=f20e192]:
+            - heading "No tasks found" [level=3] [ref=f20e197]
+            - paragraph [ref=f20e198]: Try adjusting your filters or create a new account
+          - generic [ref=f20e199]:
+            - paragraph [ref=f20e201]: Showing 1–10 of 10 results
+            - generic [ref=f20e202]:
+              - generic [ref=f20e203]:
+                - generic [ref=f20e204]: Rows
+                - button "10" [ref=f20e205]
+              - generic [ref=f20e211]:
+                - button "Previous" [disabled]
+                - generic [ref=f20e212]:
+                  - generic [ref=f20e213]: "1"
+                  - generic [ref=f20e214]: /
+                  - generic [ref=f20e215]: "1"
+                - button "Next" [disabled]
+  - region "Notifications alt+T"

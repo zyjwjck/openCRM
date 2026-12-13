@@ -10,6 +10,7 @@ Covers OpenSpec tasks 3.1-3.3:
 import base64
 import json
 import os
+import re
 import time
 import unittest
 from unittest.mock import patch
@@ -284,6 +285,165 @@ class ConfigurationTests(unittest.TestCase):
             client = srv._get_client()
         self.assertEqual(client.email, "static@example.com")
         self.assertIsNone(client.identity)
+
+
+class OperationPermissionTests(unittest.TestCase):
+    """Operation-type permission pre-check (read/write/delete)."""
+
+    def _bind_with_allowed_ops(self, allowed_ops):
+        """Bind an identity with the given allowed_ops via a signed credential."""
+        payload = _valid_payload(allowed_ops=allowed_ops)
+        cred = _credential(payload)
+        with patch.dict(os.environ, {"NANOBOT_IDENTITY_SECRET": SECRET}), \
+             patch.object(srv, "_credential_from_request", return_value=cred):
+            tok = srv._bind_call_identity()
+            self.assertIsNotNone(tok)
+            return tok
+
+    def _run_tool_check(self, operation, allowed_ops):
+        """Bind identity, run _check_operation_permission, clean up."""
+        tok = self._bind_with_allowed_ops(allowed_ops)
+        try:
+            return srv._check_operation_permission(operation)
+        finally:
+            srv._current_identity.reset(tok)
+
+    def test_read_always_allowed(self):
+        result = self._run_tool_check("read", {"read": True, "write": False, "delete": False})
+        self.assertIsNone(result)
+
+    def test_write_denied_when_not_allowed(self):
+        result = self._run_tool_check("write", {"read": True, "write": False, "delete": False})
+        self.assertTrue(result["__error__"])
+        self.assertEqual(result["status_code"], 403)
+        self.assertIn("write", result["message"])
+
+    def test_write_allowed_when_granted(self):
+        result = self._run_tool_check("write", {"read": True, "write": True, "delete": False})
+        self.assertIsNone(result)
+
+    def test_delete_denied_by_default(self):
+        result = self._run_tool_check("delete", {"read": True, "write": True, "delete": False})
+        self.assertTrue(result["__error__"])
+        self.assertEqual(result["status_code"], 403)
+        self.assertIn("delete", result["message"])
+
+    def test_delete_allowed_when_granted(self):
+        result = self._run_tool_check("delete", {"read": True, "write": True, "delete": True})
+        self.assertIsNone(result)
+
+    def test_legacy_credential_downgrade_to_readonly(self):
+        """Credential without allowed_ops → degrade to read-only."""
+        payload = _valid_payload()  # no allowed_ops field
+        cred = _credential(payload)
+        with patch.dict(os.environ, {"NANOBOT_IDENTITY_SECRET": SECRET}), \
+             patch.object(srv, "_credential_from_request", return_value=cred):
+            tok = srv._bind_call_identity()
+            try:
+                identity = srv._current_identity.get()
+                self.assertIsNone(identity.get("allowed_ops"))
+                # write should be denied
+                denied = srv._check_operation_permission("write")
+                self.assertTrue(denied["__error__"])
+                self.assertEqual(denied["status_code"], 403)
+                # read should pass
+                self.assertIsNone(srv._check_operation_permission("read"))
+            finally:
+                srv._current_identity.reset(tok)
+
+    def test_tool_operations_table_covers_all_tools(self):
+        """Every named tool in opencrm_server must be in _TOOL_OPERATIONS.
+        crm_api is handled dynamically via _crm_api_operation, so skip it."""
+        import inspect
+        source = inspect.getsource(srv)
+        tools = re.findall(r'@mcp\.tool\(\)\s*\n@safe_call\s*\n(?:@mcp\.tool\(\)\s*\n)?def (\w+)', source)
+        for t in tools:
+            if t == "crm_api":
+                continue  # handled dynamically
+            self.assertIn(t, srv._TOOL_OPERATIONS,
+                          f"Tool '{t}' is not classified in _TOOL_OPERATIONS")
+
+    def test_crm_api_operation_mapping(self):
+        self.assertEqual(srv._crm_api_operation("GET"), "read")
+        self.assertEqual(srv._crm_api_operation("POST"), "write")
+        self.assertEqual(srv._crm_api_operation("PUT"), "write")
+        self.assertEqual(srv._crm_api_operation("PATCH"), "write")
+        self.assertEqual(srv._crm_api_operation("DELETE"), "delete")
+
+    def test_decode_credential_with_allowed_ops(self):
+        """allowed_ops is a pass-through payload field."""
+        allowed = {"read": True, "write": True, "delete": False}
+        payload = _valid_payload(allowed_ops=allowed)
+        decoded = srv._decode_credential(_credential(payload), SECRET)
+        self.assertIsNotNone(decoded)
+        self.assertEqual(decoded["allowed_ops"], allowed)
+
+
+class EndToEndOperationPermissionTests(unittest.TestCase):
+    """Credential → bind identity → safe_call tool → pre-check result."""
+
+    def _make_tool(self, name, op_hint=None):
+        # Define the function with the target name BEFORE decorating so
+        # safe_call captures the correct tool name in its closure.
+        def make():
+            def tool(**kwargs):
+                return {"__error__": False, "ran": True, "op": op_hint}
+            tool.__name__ = name
+            tool.__qualname__ = name
+            return tool
+        return srv.safe_call(make())
+
+    def _call_with_ops(self, tool, allowed_ops, **kwargs):
+        payload = _valid_payload(allowed_ops=allowed_ops)
+        cred = _credential(payload)
+        with patch.dict(os.environ, {"NANOBOT_IDENTITY_SECRET": SECRET}), \
+             patch.object(srv, "_credential_from_request", return_value=cred):
+            return tool(**kwargs)
+
+    def test_readonly_credential_runs_read_tool(self):
+        tool = self._make_tool("lead_list", "read")
+        result = self._call_with_ops(tool, {"read": True, "write": False, "delete": False})
+        self.assertFalse(result.get("__error__"))
+        self.assertTrue(result["ran"])
+
+    def test_readonly_credential_blocks_write_tool(self):
+        tool = self._make_tool("lead_create", "write")
+        result = self._call_with_ops(tool, {"read": True, "write": False, "delete": False})
+        self.assertTrue(result["__error__"])
+        self.assertEqual(result["status_code"], 403)
+        self.assertNotIn("ran", result)
+
+    def test_readonly_credential_blocks_delete_tool(self):
+        tool = self._make_tool("lead_delete", "delete")
+        result = self._call_with_ops(tool, {"read": True, "write": True, "delete": False})
+        self.assertTrue(result["__error__"])
+        self.assertEqual(result["status_code"], 403)
+        self.assertNotIn("ran", result)
+
+    def test_full_credential_runs_delete_tool(self):
+        tool = self._make_tool("lead_delete", "delete")
+        result = self._call_with_ops(tool, {"read": True, "write": True, "delete": True})
+        self.assertFalse(result.get("__error__"))
+        self.assertTrue(result["ran"])
+
+    def test_crm_api_delete_blocked_without_delete_permission(self):
+        tool = self._make_tool("crm_api", "delete")
+        result = self._call_with_ops(
+            tool, {"read": True, "write": True, "delete": False},
+            method="DELETE", path="/api/leads/x/",
+        )
+        self.assertTrue(result["__error__"])
+        self.assertEqual(result["status_code"], 403)
+        self.assertNotIn("ran", result)
+
+    def test_crm_api_get_allowed_with_readonly(self):
+        tool = self._make_tool("crm_api", "read")
+        result = self._call_with_ops(
+            tool, {"read": True, "write": False, "delete": False},
+            method="GET", path="/api/leads/",
+        )
+        self.assertFalse(result.get("__error__"))
+        self.assertTrue(result["ran"])
 
 
 if __name__ == "__main__":

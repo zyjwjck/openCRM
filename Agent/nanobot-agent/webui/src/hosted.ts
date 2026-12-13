@@ -11,12 +11,6 @@ export interface AgentError {
   message: string;
 }
 
-export interface PageContextRef {
-  module?: string;
-  path?: string;
-  selected?: { entity_type: string; id: string };
-}
-
 export interface AgentMountOptions {
   credential: string;
   language?: string;
@@ -26,12 +20,11 @@ export interface AgentMountOptions {
    *  Values must be ids from CRM_MODULE_GROUPS. The user can still change the
    *  selection in the UI; this is only the initial state. */
   initialCrmModules?: string[];
-  /** When true, the WebUI reports page/entity identifiers with each message so
-   *  the agent can resolve user-scoped operation context. Off by default. */
-  collectPageContext?: boolean;
-  /** Lightweight identifiers describing the host page. Names are resolved by
-   *  the backend, never supplied here. */
-  pageContext?: PageContextRef;
+  /** Start the in-flow navigation sidebar collapsed (56px rail). Used for
+   *  cramped host surfaces such as the leads page AI drawer; the rail keeps
+   *  an expand toggle so the user can still open it. Hosts that omit this
+   *  keep the default expanded behaviour and the persisted choice. */
+  sidebarStartsCollapsed?: boolean;
   onRouteChange?: (hash: string) => void;
   onError?: (error: AgentError) => void;
 }
@@ -42,8 +35,7 @@ interface HostedConfig {
   theme: "light" | "dark" | null;
   initialSessionHash: string;
   initialCrmModules: string[];
-  collectPageContext: boolean;
-  pageContext: PageContextRef | null;
+  sidebarStartsCollapsed: boolean;
   onRouteChange?: (hash: string) => void;
   onError?: (error: AgentError) => void;
 }
@@ -59,8 +51,7 @@ export function setHostedConfig(options: AgentMountOptions): HostedConfig {
     initialCrmModules: Array.isArray(options.initialCrmModules)
       ? [...options.initialCrmModules]
       : [],
-    collectPageContext: options.collectPageContext === true,
-    pageContext: options.pageContext ? { ...options.pageContext } : null,
+    sidebarStartsCollapsed: options.sidebarStartsCollapsed === true,
     onRouteChange: options.onRouteChange,
     onError: options.onError,
   };
@@ -80,6 +71,11 @@ export function hostedCredential(): string {
   return current?.credential ?? "";
 }
 
+/** Whether this mount wants the in-flow sidebar to start collapsed. */
+export function hostedSidebarStartsCollapsed(): boolean {
+  return current?.sidebarStartsCollapsed ?? false;
+}
+
 /** Initial route hash supplied by the host (opaque session id, not a credential). */
 export function hostedInitialSessionHash(): string {
   return current?.initialSessionHash ?? "";
@@ -96,16 +92,6 @@ export function hostedTheme(): "light" | "dark" | null {
 /** Default CRM module scope supplied by the host, if any. */
 export function hostedInitialCrmModules(): string[] {
   return current?.initialCrmModules ? [...current.initialCrmModules] : [];
-}
-
-/** Whether the host opted in to reporting page/entity identifiers. */
-export function hostedCollectPageContext(): boolean {
-  return current?.collectPageContext === true;
-}
-
-/** Page/entity identifiers supplied by the host, if any (copy). */
-export function hostedPageContext(): PageContextRef | null {
-  return current?.pageContext ? { ...current.pageContext } : null;
 }
 
 /** Notify the host that the active route/session hash changed. */

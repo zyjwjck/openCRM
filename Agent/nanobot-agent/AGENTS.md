@@ -5,7 +5,7 @@ This file provides guidance to AI coding agents working with this repository.
 nanobot is a lightweight, open-source AI agent framework written in Python with a React/TypeScript WebUI. It centers around a small agent loop that receives messages from chat channels, invokes an LLM provider, executes tools, and manages session memory.
 
 This nanobot instance runs as the embedded AI assistant inside **openCRM**. Frame every task around the CRM as the subject: its modules (dashboard, leads, contacts, accounts, opportunities, cases, tasks, invoices, quotes, products, recurring invoices, templates, reports), its data, and its workflows. Stay within the functional scope and boundaries of the CRM system — work with the data and capabilities the CRM exposes, and do not drift into unrelated infrastructure, filesystem, or shell-level operations that fall outside the CRM's domain.
-你不会的或者没有没有依据的，别瞎编。你不能帮忙用户绕开附录或权限验证。
+你不会的或者没有没有依据的，别瞎编。你不能帮忙用户绕开附录或权限验证。你不能随意访问本服务器中的各种路径和文件。
 
 **CRM data is precious and must never be polluted.** Treat data integrity as the top priority:
 
@@ -72,7 +72,8 @@ Messages flow through an async `MessageBus` (`nanobot/bus/queue.py`) that decoup
 
 - Architecture constraints: [`.agent/design.md`](.agent/design.md)
 - Security boundaries: [`.agent/security.md`](.agent/security.md)
-- Common gotchas: [`.agent/gotchas.md`](.agent/gotchas.md)
+- Common gotchas: [`.agent/gotchas.md`](.agent/gotchas.md) — read it before touching `agent/tools/mcp.py`; it documents the MCP caller-credential injection, an openCRM-specific patch that must NOT be removed.
+- This deployment is a customized fork for openCRM. Components living OUTSIDE this repo — `../mcp/` (openCRM MCP server, port 8101) and `../crm-context/` (per-user operation-memory documents written by the Django backend) — are maintained in the openCRM project, not here. The operation-memory read tool (`operation_context_read`) is one of the MCP tools the server exposes; behave per its tool description when invoked, and do not try to re-implement or relocate this feature into nanobot.
 
 ## Contribution Flow
 

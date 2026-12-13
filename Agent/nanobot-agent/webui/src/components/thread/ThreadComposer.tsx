@@ -62,7 +62,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { WorkspaceAccessMenu } from "@/components/thread/WorkspaceControls";
+import { CrmPermissionControls } from "@/components/thread/CrmPermissionControls";
 import { CrmModulePicker } from "@/components/thread/CrmModulePicker";
 import {
   ModelPresetBadge,
@@ -85,6 +85,7 @@ import { useVoiceRecorder, type VoiceRecorderErrorKey } from "@/hooks/useVoiceRe
 import type {
   CliAppInfo,
   ChatSummary,
+  CrmOperationPermissions,
   GoalStateWsPayload,
   McpPresetInfo,
   OutboundCliAppMention,
@@ -214,6 +215,9 @@ interface ThreadComposerProps {
   workspaceError?: string | null;
   onPickWorkspaceFolder?: () => Promise<string | null>;
   onWorkspaceScopeChange?: (scope: WorkspaceScopePayload) => void;
+  /** CRM operation permissions for this chat (read/write/delete). */
+  crmPermissions?: CrmOperationPermissions;
+  onCrmPermissionsChange?: (permissions: CrmOperationPermissions) => void;
   /** CRM module scope for this chat (prompt-level). Empty = unrestricted. */
   crmModules?: string[];
   onCrmModulesChange?: (modules: string[]) => void;
@@ -928,10 +932,12 @@ export function ThreadComposer({
   goalState,
   workspaceScope = null,
   workspaceControlsHidden = false,
-  workspaceControls = null,
-  workspaceScopeDisabled = false,
   workspaceError = null,
-  onWorkspaceScopeChange,
+  // HIDDEN: workspaceControls / workspaceScopeDisabled / onWorkspaceScopeChange
+  // were used by the now-hidden WorkspaceAccessMenu. Kept in the props interface
+  // for compatibility but intentionally not consumed.
+  crmPermissions,
+  onCrmPermissionsChange,
   crmModules = [],
   onCrmModulesChange,
   pendingQueueKey = null,
@@ -2433,12 +2439,10 @@ export function ThreadComposer({
                 levels={voiceRecorder.levels}
               />
             ) : workspaceScope && !workspaceControlsHidden ? (
-              <WorkspaceAccessMenu
-                scope={workspaceScope}
-                disabled={interactionDisabled || workspaceScopeDisabled}
-                canUseFullAccess={workspaceControls?.can_use_full_access !== false}
-                isHero={isHero}
-                onChange={onWorkspaceScopeChange}
+              <CrmPermissionControls
+                permissions={crmPermissions ?? { read: true, write: true, delete: false }}
+                disabled={interactionDisabled}
+                onChange={onCrmPermissionsChange}
               />
             ) : null}
           </div>

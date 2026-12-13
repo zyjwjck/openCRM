@@ -1,0 +1,211 @@
+- generic [ref=f8e2]:
+  - generic [ref=f8e3]:
+    - generic [ref=f8e6]:
+      - list [ref=f8e8]:
+        - listitem [ref=f8e9]:
+          - link "Logo AICRM openCRM" [ref=f8e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f8e12]
+            - generic [ref=f8e13]:
+              - generic [ref=f8e14]: AICRM
+              - generic [ref=f8e15]: openCRM
+      - generic [ref=f8e16]:
+        - generic [ref=f8e17]:
+          - generic [ref=f8e18]: AI
+          - list [ref=f8e20]:
+            - listitem [ref=f8e21]:
+              - link "Agent" [ref=f8e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f8e28]:
+          - generic [ref=f8e29]: CRM
+          - list [ref=f8e31]:
+            - listitem [ref=f8e32]:
+              - link "Dashboard" [ref=f8e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f8e39]:
+              - link "Leads" [ref=f8e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f8e47]:
+              - link "Contacts" [ref=f8e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f8e56]:
+              - link "Accounts" [ref=f8e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f8e63]:
+              - link "Deals" [ref=f8e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f8e70]:
+              - link "Tickets" [ref=f8e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f8e77]:
+              - link "Tasks" [ref=f8e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f8e84]:
+          - generic [ref=f8e85]: Sales
+          - list [ref=f8e87]:
+            - listitem [ref=f8e88]:
+              - link "All Invoices" [ref=f8e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f8e95]:
+              - link "Estimates" [ref=f8e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f8e103]:
+              - link "Products" [ref=f8e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f8e111]:
+              - link "Recurring" [ref=f8e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f8e120]:
+              - link "Templates" [ref=f8e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f8e129]:
+              - link "Reports" [ref=f8e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f8e135]:
+              - link "Commission" [ref=f8e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f8e143]:
+        - listitem [ref=f8e144]:
+          - button "Collapse sidebar" [ref=f8e145]
+        - listitem [ref=f8e150]:
+          - button "AD admin admin@example.com" [ref=f8e151]:
+            - generic [ref=f8e152]: AD
+            - generic [ref=f8e155]:
+              - generic [ref=f8e156]: admin
+              - generic [ref=f8e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f8e161]
+    - main [ref=f8e162]:
+      - main [ref=f8e163]:
+        - generic [ref=f8e165]:
+          - generic [ref=f8e167]:
+            - heading "Accounts" [level=1] [ref=f8e168]
+            - paragraph [ref=f8e171]: 11 of 11 Accounts
+          - generic [ref=f8e173]:
+            - generic [ref=f8e174]:
+              - button "All 11" [ref=f8e175]:
+                - text: All
+                - generic [ref=f8e176]: "11"
+              - button "Active 10" [ref=f8e177]:
+                - text: Active
+                - generic [ref=f8e178]: "10"
+              - button "Closed 1" [ref=f8e179]:
+                - text: Closed
+                - generic [ref=f8e180]: "1"
+            - button "Filters" [ref=f8e182]
+            - button "Columns 5/6" [ref=f8e183]:
+              - text: Columns
+              - generic [ref=f8e184]: 5/6
+            - button "New Account" [ref=f8e185]
+        - generic [ref=f8e187]:
+          - table [ref=f8e189]:
+            - rowgroup [ref=f8e190]:
+              - row [ref=f8e191]:
+                - columnheader [ref=f8e192]
+                - columnheader "Account" [ref=f8e193]
+                - columnheader "Industry" [ref=f8e194]
+                - columnheader "Revenue" [ref=f8e195]
+                - columnheader "Phone" [ref=f8e196]
+                - columnheader "Created" [ref=f8e197]
+            - rowgroup [ref=f8e198]:
+              - row [ref=f8e199] [cursor=pointer]:
+                - cell [ref=f8e200]:
+                  - button [ref=f8e201]
+                - cell "Paul Ltd" [ref=f8e211]
+                - cell "Agriculture" [ref=f8e213]
+                - cell "CA$5.9M" [ref=f8e215]
+                - cell "+44116496971" [ref=f8e217]
+                - cell "Feb 7, 2026" [ref=f8e219]
+              - row [ref=f8e221] [cursor=pointer]:
+                - cell [ref=f8e222]:
+                  - button [ref=f8e223]
+                - cell "123公司" [ref=f8e233]
+                - cell "Empty" [ref=f8e235]
+                - cell "Empty" [ref=f8e237]
+                - cell "Empty" [ref=f8e239]
+                - cell "Feb 26, 2026" [ref=f8e241]
+              - row [ref=f8e243] [cursor=pointer]:
+                - cell [ref=f8e244]:
+                  - button [ref=f8e245]
+                - cell "Ward-Leach" [ref=f8e255]
+                - cell "Chemical" [ref=f8e257]
+                - cell "CA$2.3M" [ref=f8e259]
+                - cell "+441154960226" [ref=f8e261]
+                - cell "Feb 7, 2026" [ref=f8e263]
+              - row [ref=f8e265] [cursor=pointer]:
+                - cell [ref=f8e266]:
+                  - button [ref=f8e267]
+                - cell "123456" [ref=f8e277]
+                - cell "Empty" [ref=f8e279]
+                - cell "Empty" [ref=f8e281]
+                - cell "Empty" [ref=f8e283]
+                - cell "Feb 26, 2026" [ref=f8e285]
+              - row [ref=f8e287] [cursor=pointer]:
+                - cell [ref=f8e288]:
+                  - button [ref=f8e289]
+                - cell "创建11" [ref=f8e299]
+                - cell "Empty" [ref=f8e301]
+                - cell "Empty" [ref=f8e303]
+                - cell "Empty" [ref=f8e305]
+                - cell "Feb 26, 2026" [ref=f8e307]
+              - row [ref=f8e309] [cursor=pointer]:
+                - cell [ref=f8e310]:
+                  - button [ref=f8e311]
+                - cell "111" [ref=f8e321]
+                - cell "Empty" [ref=f8e323]
+                - cell "Empty" [ref=f8e325]
+                - cell "Empty" [ref=f8e327]
+                - cell "Feb 26, 2026" [ref=f8e329]
+              - row [ref=f8e331] [cursor=pointer]:
+                - cell [ref=f8e332]:
+                  - button [ref=f8e333]
+                - cell "Walker-Martin" [ref=f8e343]
+                - cell "Legal" [ref=f8e345]
+                - cell "CA$8.8M" [ref=f8e347]
+                - cell "635-486-5183x013" [ref=f8e349]
+                - cell "Feb 7, 2026" [ref=f8e351]
+              - row [ref=f8e353] [cursor=pointer]:
+                - cell [ref=f8e354]:
+                  - button [ref=f8e355]
+                - cell "Ryan-Stewart" [ref=f8e365]
+                - cell "Manufacturing" [ref=f8e367]
+                - cell "CA$2.2M" [ref=f8e369]
+                - cell "(728)951-8804" [ref=f8e371]
+                - cell "Feb 7, 2026" [ref=f8e373]
+              - row [ref=f8e375] [cursor=pointer]:
+                - cell [ref=f8e376]:
+                  - button [ref=f8e377]
+                - cell "Smith, Howell and Mason" [ref=f8e387]
+                - cell "Service" [ref=f8e389]
+                - cell "CA$3.8M" [ref=f8e391]
+                - cell "+44(0)289018188" [ref=f8e393]
+                - cell "Feb 7, 2026" [ref=f8e395]
+              - row [ref=f8e397] [cursor=pointer]:
+                - cell [ref=f8e398]:
+                  - button [ref=f8e399]
+                - cell "Gay Ltd" [ref=f8e409]
+                - cell "Chemical" [ref=f8e411]
+                - cell "CA$5M" [ref=f8e413]
+                - cell "950-699-5950" [ref=f8e415]
+                - cell "Feb 7, 2026" [ref=f8e417]
+              - row [ref=f8e419] [cursor=pointer]:
+                - cell [ref=f8e420]:
+                  - button [ref=f8e421]
+                - cell "None None" [ref=f8e431]
+                - cell "Empty" [ref=f8e433]
+                - cell "Empty" [ref=f8e435]
+                - cell "Empty" [ref=f8e437]
+                - cell "Feb 7, 2026" [ref=f8e439]
+          - generic [ref=f8e441]:
+            - paragraph [ref=f8e443]: Showing 1–10 of 21 results
+            - generic [ref=f8e444]:
+              - generic [ref=f8e445]:
+                - generic [ref=f8e446]: Rows
+                - button "10" [ref=f8e447]
+              - generic [ref=f8e453]:
+                - button "Previous" [disabled]
+                - generic [ref=f8e454]:
+                  - generic [ref=f8e455]: "1"
+                  - generic [ref=f8e456]: /
+                  - generic [ref=f8e457]: "3"
+                - button "Next" [ref=f8e458]
+  - region "Notifications alt+T"

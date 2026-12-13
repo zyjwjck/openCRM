@@ -37,6 +37,36 @@ _CATALOG_SOURCES = (
     ("extensions", NANOBOT_EXTENSION_REGISTRY_URL, NANOBOT_EXTENSION_RAW_BASE, False),
 )
 
+# Registry entries hidden from the Apps catalog (case-insensitive match on app name).
+_HIDDEN_CATALOG_NAMES = frozenset(
+    {
+        "android-cli",
+        "1password-cli",
+        "audacity",
+        "blender",
+        "cc-switch",
+        "contentful",
+        "deployhq",
+        "dify-workflow",
+        "drawio",
+        "elevenlabs",
+        "eth2-quickstart",
+        "firefly-iii",
+        "freecad",
+        "minimax",
+        "minimax-cli",
+        "mubu",
+        "musescore",
+        "n8n",
+        "ollama",
+        "sbox",
+        "safari",
+        "ueatelier",
+        "unimol_tools",
+        "zotero",
+    }
+)
+
 _MAX_TOOL_OUTPUT_CHARS = 12_000
 _MAX_ARTIFACT_SCAN_PATHS = 4_000
 _MAX_ARTIFACT_REPORT = 12
@@ -589,7 +619,12 @@ class CliAppManager:
                     apps_by_name[key] = {**previous, **entry, "_source": merged_source}
                 else:
                     apps_by_name[key] = entry
-        return list(apps_by_name.values()), max(updated_values) if updated_values else None
+        apps = [
+            app
+            for app in apps_by_name.values()
+            if str(app.get("name", "")).lower() not in _HIDDEN_CATALOG_NAMES
+        ]
+        return apps, max(updated_values) if updated_values else None
 
     def catalog_cache_fresh(self, *, include_optional: bool = False) -> bool:
         for source, _url, _raw_base, required in _CATALOG_SOURCES:

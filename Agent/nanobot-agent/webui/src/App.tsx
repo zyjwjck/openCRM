@@ -61,6 +61,7 @@ import {
   hostedCredential,
   hostedInitialCrmModules,
   hostedInitialSessionHash,
+  hostedSidebarStartsCollapsed,
   isHosted,
   notifyHostedError,
   notifyHostedRoute,
@@ -71,6 +72,7 @@ import { ClientProvider, useClient } from "@/providers/ClientProvider";
 import type {
   BootstrapResponse,
   ChatSummary,
+  CrmOperationPermissions,
   RuntimeSurface,
   PairingRequestInfo,
   SessionAutomationJob,
@@ -117,7 +119,6 @@ const RESTART_STARTED_KEY = "nanobot-webui.restartStartedAt";
 const RESTART_ROUTE_KEY = "nanobot-webui.restartRoute";
 const RESTART_ROUTE_TTL_MS = 5 * 60 * 1000;
 const SIDEBAR_WIDTH = 272;
-const SIDEBAR_RAIL_WIDTH = 56;
 const MOBILE_SIDEBAR_WIDTH = `min(${SIDEBAR_WIDTH}px, calc(100vw - 0.75rem))`;
 const TOKEN_REFRESH_MARGIN_MS = 30_000;
 const TOKEN_REFRESH_MIN_DELAY_MS = 5_000;
@@ -1109,11 +1110,14 @@ function Shell({
   const [temporaryChatEnabled, setTemporaryChatEnabled] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] =
     useState<SettingsSectionKey>(initialRouteRef.current.settingsSection);
-  const [hostSidebarOpen, setHostSidebarOpen] = useState<boolean>(() =>
-    // Embedded in the CRM starts collapsed; the header toggle expands the
-    // in-flow sidebar. Native/standalone keeps the persisted/previous state.
-    isHosted() ? false : readSidebarOpen(),
-  );
+  const [hostSidebarOpen, setHostSidebarOpen] = useState<boolean>(() => {
+    // Standalone/native shell: honour the user's persisted choice (default expanded).
+    if (!isHosted()) return readSidebarOpen();
+    // Hosted mounts: never read localStorage — each mount decides its own default.
+    //   /leads drawer  → sidebarStartsCollapsed=true → start collapsed (zero width)
+    //   /agent page    → sidebarStartsCollapsed=false → start expanded
+    return !hostedSidebarStartsCollapsed();
+  });
   const [hostSidebarPreviewOpen, setHostSidebarPreviewOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sessionSearchOpen, setSessionSearchOpen] = useState(false);
@@ -1173,6 +1177,13 @@ function Shell({
   const [crmModules, setCrmModules] = useState<string[]>(() => {
     const allowed = new Set(ALL_CRM_MODULE_IDS);
     return hostedInitialCrmModules().filter((id) => allowed.has(id));
+  });
+  // CRM operation permissions for AI agent tool calls. Defaults: read+write on,
+  // delete off. Passed to the gateway so MCP call credentials carry allowed_ops.
+  const [crmPermissions, setCrmPermissions] = useState<CrmOperationPermissions>({
+    read: true,
+    write: true,
+    delete: false,
   });
   const runningChatIdsRef = useRef<Set<string>>(new Set());
   const activeChatIdRef = useRef<string | null>(null);
@@ -1260,6 +1271,10 @@ function Shell({
   }, [getToken]);
 
   useEffect(() => {
+    // Only the standalone/native shell persists the sidebar choice; a hosted
+    // mount (e.g. the leads drawer) keeps its own per-mount default so a
+    // drawer visit can never overwrite the user's standalone preference.
+    if (isHosted()) return;
     try {
       window.localStorage.setItem(
         SIDEBAR_STORAGE_KEY,
@@ -2630,9 +2645,10 @@ function Shell({
   const hostSidebarCollapsed = showHostChrome && !hostSidebarOpen;
   const showHostSidebarPreview =
     showMainSidebar && hostSidebarCollapsed && hostSidebarPreviewOpen;
-  const hostSidebarFlowWidth = showHostChrome
-    ? (hostSidebarOpen ? SIDEBAR_WIDTH : 0)
-    : (hostSidebarOpen ? SIDEBAR_WIDTH : SIDEBAR_RAIL_WIDTH);
+  // Both shells collapse to zero width: a hidden sidebar frees the full chat
+  // area. The native shell exposes its HostChrome toggle; embedded mounts get
+  // a floating expand button rendered alongside this aside while collapsed.
+  const hostSidebarFlowWidth = hostSidebarOpen ? SIDEBAR_WIDTH : 0;
   const renderHostSidebarFlowContent = !showHostChrome || hostSidebarOpen;
 
   useEffect(() => {
@@ -2688,12 +2704,12 @@ function Shell({
               className={cn(
                 "relative z-20 shrink-0 overflow-hidden transition-[width] duration-300 ease-out",
                 // Embedded in the CRM: the mount container may be narrower than
-                // `lg`, so `lg:block` (a container query) would keep the aside
-                // hidden no matter what. Drive visibility from hostSidebarOpen
-                // instead: collapsed by default, shown when the header toggle
-                // is clicked. Native/standalone keep the original behaviour.
+                // `lg`, so `lg:block` would hide the aside entirely. Keep it in
+                // flow and let hostSidebarOpen drive its width: collapsed means
+                // zero width (sidebar fully hidden). The floating expand button
+                // rendered after this aside is the way back in embedded mode.
                 embeddedHosted
-                  ? (hostSidebarOpen ? "block" : "hidden")
+                  ? "block"
                   : "hidden lg:block",
               )}
               style={{
@@ -2719,6 +2735,20 @@ function Shell({
                 </div>
               ) : null}
             </aside>
+          ) : null}
+
+          {/* Embedded mounts have no HostChrome toggle; while the sidebar is
+              collapsed, expose a floating expand button over the chat area. */}
+          {embeddedHosted && showMainSidebar && !hostSidebarOpen ? (
+            <button
+              type="button"
+              aria-label={t("thread.header.toggleSidebar")}
+              data-testid="host-sidebar-expand"
+              onClick={openHostSidebar}
+              className="absolute left-2 top-2 z-30 flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar/80 text-sidebar-foreground/85 shadow-sm backdrop-blur transition-colors hover:bg-sidebar-accent/80"
+            >
+              <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.75} />
+            </button>
           ) : null}
 
           {showHostSidebarPreview ? (
@@ -2850,6 +2880,8 @@ function Shell({
                         workspaceScopeDisabled={activeChatRunning}
                         workspaceError={workspaceError}
                         onWorkspaceScopeChange={applyWorkspaceScope}
+                        crmPermissions={crmPermissions}
+                        onCrmPermissionsChange={setCrmPermissions}
                         crmModules={crmModules}
                         onCrmModulesChange={setCrmModules}
                         settingsSnapshot={settingsSnapshot}
@@ -2909,6 +2941,8 @@ function Shell({
                         }));
                         client.setWorkspaceScope(paneSession.chatId, next);
                       }}
+                      crmPermissions={crmPermissions}
+                      onCrmPermissionsChange={setCrmPermissions}
                       crmModules={crmModules}
                       onCrmModulesChange={setCrmModules}
                       settingsSnapshot={settingsSnapshot}

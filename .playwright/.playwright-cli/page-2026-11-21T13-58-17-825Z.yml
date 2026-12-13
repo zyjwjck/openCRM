@@ -1,0 +1,121 @@
+- generic [ref=f33e2]:
+  - generic [ref=f33e3]:
+    - generic [ref=f33e6]:
+      - list [ref=f33e8]:
+        - listitem [ref=f33e9]:
+          - link "Logo AICRM openCRM" [ref=f33e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f33e12]
+            - generic [ref=f33e13]:
+              - generic [ref=f33e14]: AICRM
+              - generic [ref=f33e15]: openCRM
+      - generic [ref=f33e16]:
+        - generic [ref=f33e17]:
+          - generic [ref=f33e18]: AI
+          - list [ref=f33e20]:
+            - listitem [ref=f33e21]:
+              - link "智能体" [ref=f33e167] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f33e28]:
+          - generic [ref=f33e29]: 客户关系管理
+          - list [ref=f33e31]:
+            - listitem [ref=f33e32]:
+              - link "仪表盘" [ref=f33e168] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f33e39]:
+              - link "线索" [ref=f33e169] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f33e47]:
+              - link "联系人" [ref=f33e170] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f33e56]:
+              - link "客户" [ref=f33e171] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f33e63]:
+              - link "商机" [ref=f33e172] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f33e70]:
+              - link "工单" [ref=f33e173] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f33e77]:
+              - link "任务" [ref=f33e174] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f33e84]:
+          - generic [ref=f33e85]: 销售
+          - list [ref=f33e87]:
+            - listitem [ref=f33e88]:
+              - link "所有发票" [ref=f33e175] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f33e95]:
+              - link "报价单" [ref=f33e176] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f33e103]:
+              - link "产品" [ref=f33e177] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f33e111]:
+              - link "循环发票" [ref=f33e178] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f33e120]:
+              - link "模板" [ref=f33e179] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f33e129]:
+              - link "报表" [ref=f33e180] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f33e135]:
+              - link "提成" [ref=f33e181] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f33e143]:
+        - listitem [ref=f33e144]:
+          - button "收起侧边栏" [ref=f33e182]
+        - listitem [ref=f33e150]:
+          - button "AD admin admin@example.com" [ref=f33e151]:
+            - generic [ref=f33e152]: AD
+            - generic [ref=f33e155]:
+              - generic [ref=f33e156]: admin
+              - generic [ref=f33e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f33e161]
+    - main [ref=f33e162]:
+      - main [ref=f33e163]:
+        - generic [ref=f33e184]:
+          - complementary [ref=f33e185]:
+            - navigation "侧边栏导航" [ref=f33e187]:
+              - button "切换侧边栏" [ref=f33e189] [cursor=pointer]
+              - generic [ref=f33e193]:
+                - button "新建话题" [ref=f33e194] [cursor=pointer]
+                - button "搜索" [ref=f33e199] [cursor=pointer]
+                - button "应用" [ref=f33e204] [cursor=pointer]
+                - button "技能" [ref=f33e209] [cursor=pointer]
+                - button "自动任务" [ref=f33e221] [cursor=pointer]
+              - generic [ref=f33e227]:
+                - button "设置" [ref=f33e228] [cursor=pointer]
+                - status "已连接" [ref=f33e233]
+          - main [ref=f33e237]:
+            - region "会话工作台" [ref=f33e239]:
+              - generic [ref=f33e243]:
+                - button "会话详情" [ref=f33e244] [cursor=pointer]
+                - button "打开提示词导航" [ref=f33e248] [cursor=pointer]
+                - button "添加窗格" [ref=f33e254] [cursor=pointer]
+                - button "从顶部切换主题" [ref=f33e256] [cursor=pointer]
+              - region "新建话题" [ref=f33e261]:
+                - generic [ref=f33e269]:
+                  - generic [ref=f33e271]:
+                    - paragraph [ref=f33e272]: 请只列出当前会话允许我操作的 CRM 模块名称，不要做别的。
+                    - generic [ref=f33e273]:
+                      - time [ref=f33e274]: 21:58
+                      - button "复制" [ref=f33e275] [cursor=pointer]
+                  - status "思考中 1s" [ref=f33e282]
+              - generic [ref=f33e289]:
+                - textbox "向 新建话题 发送消息" [active] [ref=f33e291]:
+                  - /placeholder: 模型正在回复…
+                - generic [ref=f33e292]:
+                  - generic [ref=f33e293]:
+                    - button "添加文件" [ref=f33e294] [cursor=pointer]
+                    - 'button "工作区访问权限: 完全访问权限" [ref=f33e296] [cursor=pointer]':
+                      - generic [aria-hidden] [ref=f33e299]: 完全访问权限
+                  - generic [ref=f33e302]:
+                    - spinbutton "XingChenAGI/Xing4.0-29B" [ref=f33e303]:
+                      - generic "XingChenAGI/Xing4.0-29B · Xing4.0-29B · SiliconFlow" [ref=f33e304]: XingChenAGI/Xing4.0-29B
+                    - button "语音输入" [ref=f33e307] [cursor=pointer]
+                    - button "停止响应" [ref=f33e311] [cursor=pointer]
+  - region "Notifications alt+T"
+  - generic [ref=f33e314]: nanobot

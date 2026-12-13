@@ -8,18 +8,12 @@ import ipaddress
 import json
 import re
 import ssl
-import sys
 import uuid
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any, Self, TypeGuard, cast
 from urllib.parse import urlsplit, urlunsplit
-
-# Make the shared crm-context package importable (sibling Agent directory).
-_CRM_CONTEXT_DIR = Path(__file__).resolve().parents[4] / "crm-context"
-if str(_CRM_CONTEXT_DIR) not in sys.path:
-    sys.path.insert(0, str(_CRM_CONTEXT_DIR))
 
 from pydantic import Field, PrivateAttr, field_validator, model_validator
 from websockets.asyncio.server import ServerConnection, serve, unix_serve
@@ -50,12 +44,7 @@ from nanobot.runtime_context import (
     RuntimeContextBlock,
     crm_modules_runtime_context,
     webui_quote_runtime_context,
-    wrap_runtime_context_lines,
 )
-from catalog import MODULE_CATALOG
-from gateway import fetch_operation_context
-from schema import normalize_op_context, should_build_op_context
-from blocks import render_context_lines
 from nanobot.security.workspace_access import (
     WORKSPACE_SCOPE_METADATA_KEY,
     WorkspaceScopeError,
@@ -92,6 +81,7 @@ from nanobot.webui.identity import (
     OWNER_METADATA_KEY,
     can_access,
     mint_mcp_call_credential,
+    normalize_allowed_ops,
     session_owner,
 )
 from nanobot.webui.mcp_presets_api import normalize_mcp_preset_mentions
@@ -1124,8 +1114,9 @@ class WebSocketChannel(BaseChannel):
                 # no credential is minted and MCP stays in legacy mode.
                 identity_secret = self.config.identity_secret.strip()
                 if identity_secret:
+                    allowed_ops = normalize_allowed_ops(envelope.get("crm_operation_permissions"))
                     metadata[MCP_CALL_CREDENTIAL_METADATA_KEY] = mint_mcp_call_credential(
-                        identity, identity_secret
+                        identity, identity_secret, allowed_ops=allowed_ops
                     )
                 if not self._session_owned_by_caller(connection, cid, allow_unowned=True):
                     await self._send_event(
@@ -1194,25 +1185,6 @@ class WebSocketChannel(BaseChannel):
                     session_context = session_mentions_runtime_context(session_mentions)
                     if session_context is not None:
                         context_blocks.append(session_context)
-                    # User-scoped CRM operation context: the client supplies identifiers
-                    # only; names/activities are resolved by the backend under the
-                    # caller identity. No block when no identifiers are reported.
-                    op_ref = normalize_op_context(envelope.get("op_context"), set(MODULE_CATALOG))
-                    if should_build_op_context(trusted_webui, op_ref):
-                        op_credential = metadata.get(MCP_CALL_CREDENTIAL_METADATA_KEY, "")
-                        op_language = str(envelope.get("language") or "zh")
-                        op_payload = await asyncio.to_thread(
-                            fetch_operation_context, op_credential, op_ref, op_language
-                        )
-                        if op_payload.get("enabled"):
-                            op_lines = render_context_lines(op_payload.get("sections") or {}, op_language)
-                            op_rendered = wrap_runtime_context_lines(op_lines)
-                            if op_rendered:
-                                context_blocks.append(
-                                    RuntimeContextBlock(
-                                        source="crm_operation_context", content=op_rendered
-                                    )
-                                )
                     if context_blocks:
                         metadata[RUNTIME_CONTEXT_INPUT_META] = context_blocks
                 await self._handle_message(

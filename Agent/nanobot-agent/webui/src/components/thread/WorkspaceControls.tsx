@@ -289,6 +289,9 @@ export function WorkspaceProjectPicker({
   );
 }
 
+// HIDDEN — superseded by CrmPermissionControls (crm-operation-permissions change).
+// Backend sandbox logic remains active; this UI is no longer rendered in
+// ThreadComposer. Kept for reference only.
 export function WorkspaceAccessMenu({
   scope,
   disabled,

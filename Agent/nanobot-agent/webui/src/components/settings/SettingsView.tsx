@@ -34,7 +34,6 @@ export function SettingsView({
   onSettingsChange,
   skills = [],
   onSectionChange,
-  onLogout,
   onRestart,
   onNativeEngineRestart,
   isRestarting = false,
@@ -58,7 +57,6 @@ export function SettingsView({
       onToggleTheme={onToggleTheme}
       onBackToChat={onBackToChat}
       skills={skills}
-      onLogout={onLogout}
       isRestarting={isRestarting}
       hostChromeInset={hostChromeInset}
     />

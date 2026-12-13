@@ -84,15 +84,6 @@ def _seed_catalog(manager: CliAppManager) -> None:
                 "entry_point": "lark-cli",
             },
             {
-                "name": "dify-workflow",
-                "display_name": "Dify Workflow",
-                "version": "latest",
-                "description": "Run Dify workflows",
-                "category": "ai",
-                "install_cmd": "pip install cli-anything-dify-workflow",
-                "entry_point": "cli-anything-dify-workflow",
-            },
-            {
                 "name": "shopify",
                 "display_name": "Shopify CLI",
                 "version": "latest",
@@ -141,7 +132,6 @@ def test_payload_merges_catalog_and_marks_unsupported_installs(tmp_path: Path) -
     apps = {app["name"]: app for app in payload["apps"]}
     assert set(apps) == {
         "clibrowser",
-        "dify-workflow",
         "feishu",
         "gimp",
         "jimeng",
@@ -166,7 +156,6 @@ def test_payload_merges_catalog_and_marks_unsupported_installs(tmp_path: Path) -
     assert gimp_manifest["install"]["verification"] == ["entry_point_available"]
     assert "entry_point_absent" in gimp_manifest["remove"]["verification"]
     assert gimp_manifest["trust"]["review_status"] == "catalog_entry"
-    assert apps["dify-workflow"]["logo_url"] == "https://cdn.simpleicons.org/dify/155EEF"
     assert apps["feishu"]["logo_url"] == (
         "https://www.google.com/s2/favicons?domain=larksuite.com&sz=64"
     )

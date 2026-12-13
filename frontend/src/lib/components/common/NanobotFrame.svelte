@@ -14,15 +14,16 @@
   let {
     class: className = '',
     initialCrmModules = [],
-    collectPageContext = false,
-    pageContext = null,
+    // Cramped host surfaces (e.g. the leads page AI drawer) can ask the
+    // embedded agent to start with its navigation sidebar collapsed.
+    sidebarStartsCollapsed = false,
   } = $props();
 
   const HASH_STORAGE_KEY = 'nanobot.webui.lastHash';
-  const MODULE_URL = '/nanobot-agent/agent.js?v=8';
+  const MODULE_URL = '/nanobot-agent/agent.js?v=13';
   // Version query busts the browser cache when the hosted CSS is rebuilt.
   // Increment V when the WebUI CSS content changes.
-  const CSS_URL = '/nanobot-agent/style.css?v=4';
+  const CSS_URL = '/nanobot-agent/style.css?v=5';
 
   /** @param {string} language */
   const toNanobotLocale = (language) => {
@@ -89,8 +90,7 @@
         theme: getCurrentTheme(),
         initialSessionHash: getSavedHash(),
         initialCrmModules: Array.isArray(initialCrmModules) ? [...initialCrmModules] : [],
-        collectPageContext: collectPageContext === true,
-        pageContext: pageContext ?? null,
+        sidebarStartsCollapsed,
         onRouteChange: (hash) => {
           try {
             if (hash && hash !== '#/new' && hash !== '#/') {

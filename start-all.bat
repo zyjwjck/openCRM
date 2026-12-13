@@ -35,6 +35,27 @@ echo.
 REM ---------- 0. ensure nanobot env dir (under .nanobot) ----------
 if not exist "%~dp0.nanobot\workspace" mkdir "%~dp0.nanobot\workspace"
 
+REM ---------- 0c. ENFORCE editable (source) nanobot ----------
+REM The PyPI nanobot-ai (0.5.x) lacks our WebUI-credential -> MCP injection and
+REM makes every CRM MCP tool fail with 401. Always ensure the in-repo source is
+REM installed editable, so a fresh machine or a pip install -r requirements.txt
+REM can never leave the wrong version in place.
+echo [0c] Verifying nanobot is the in-repo source (editable install)...
+"%VENV_PYTHON%" -c "import nanobot,os; p=os.path.realpath(nanobot.__file__); s=os.path.realpath(r'%~dp0Agent\nanobot-agent\nanobot'); assert p.startswith(s), p" >nul 2>&1
+if errorlevel 1 (
+  echo   nanobot is not the source version - installing editable from Agent\nanobot-agent...
+  pushd "%~dp0Agent\nanobot-agent" && call "%VENV_PYTHON%" -m pip install -e . --no-deps --force-reinstall && popd
+  "%VENV_PYTHON%" -c "import nanobot,os; p=os.path.realpath(nanobot.__file__); s=os.path.realpath(r'%~dp0Agent\nanobot-agent\nanobot'); assert p.startswith(s), p" >nul 2>&1
+  if errorlevel 1 (
+    echo   ERROR: failed to install editable nanobot from source.
+    pause
+    exit /b 1
+  )
+  echo   OK: nanobot now loads from source.
+) else (
+  echo   OK: nanobot already loads from source.
+)
+
 REM ---------- 0b. build hosted nanobot WebUI if missing ----------
 REM NanobotFrame mounts this module in-page; build it once into the CRM's
 REM static directory when absent. Rebuild manually after changing the WebUI:

@@ -48,6 +48,20 @@ import AutoRefresh from '$lib/components/common/AutoRefresh.svelte';
     return colors[status] || 'bg-[var(--text-tertiary)]';
   }
 
+  // CSS variable values for inline styles (conic-gradient pie chart)
+  const STATUS_HEX_COLORS = {
+    Draft: 'var(--text-tertiary)',
+    Sent: 'var(--stage-contacted)',
+    Viewed: 'var(--stage-qualified)',
+    Partially_Paid: 'var(--stage-negotiation)',
+    Paid: 'var(--color-success-default)',
+    Overdue: 'var(--color-negative-default)',
+    Cancelled: 'var(--text-tertiary)'
+  };
+  function getStatusHexColor(status) {
+    return STATUS_HEX_COLORS[status] || 'var(--text-tertiary)';
+  }
+
   // Translate invoice status codes via i18n
   const STATUS_LABEL_KEY = {
     Draft: 'draft',
@@ -65,12 +79,31 @@ import AutoRefresh from '$lib/components/common/AutoRefresh.svelte';
 </script>
 
 <svelte:head>
-  <title>{t('invoiceReports')} | openCRM</title>
+  <title>{t('salesReports')} | openCRM</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">
   <!-- Header -->
-  <PageHeader title={t('invoiceReports')} />
+  <PageHeader title={t('salesReports')} />
+
+  <!-- Estimates Summary (报价单概览 - moved to top) -->
+  <div class="rounded-xl border border-[var(--border-default)] bg-[var(--surface-default)] p-6 shadow-sm">
+    <h3 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">{t('estimates_overview')}</h3>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="rounded-lg bg-[var(--color-primary-light)] p-4 text-center">
+        <p class="text-3xl font-bold text-[var(--color-primary-default)]">{dashboard.estimates?.pending || 0}</p>
+        <p class="mt-1 text-sm text-[var(--color-primary-default)]">{t('pending')}</p>
+      </div>
+      <div class="rounded-lg bg-[var(--color-success-light)] p-4 text-center">
+        <p class="text-3xl font-bold text-[var(--color-success-default)]">{dashboard.estimates?.accepted || 0}</p>
+        <p class="mt-1 text-sm text-[var(--color-success-default)]">{t('accepted')}</p>
+      </div>
+      <div class="rounded-lg bg-[var(--color-negative-light)] p-4 text-center">
+        <p class="text-3xl font-bold text-[var(--color-negative-default)]">{dashboard.estimates?.declined || 0}</p>
+        <p class="mt-1 text-sm text-[var(--color-negative-default)]">{t('declined')}</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Summary Cards -->
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -225,18 +258,45 @@ import AutoRefresh from '$lib/components/common/AutoRefresh.svelte';
       </div>
     </div>
 
-    <!-- Status Breakdown -->
+    <!-- Status Breakdown - Pie Chart -->
     <div class="rounded-xl border border-[var(--border-default)] bg-[var(--surface-default)] p-6 shadow-sm">
       <h3 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">{t('invoice_status')}</h3>
-      <div class="space-y-3">
-        {#each Object.entries(dashboard.status_counts || {}) as [status, count]}
-          <div class="flex items-center gap-3">
-            <div class="h-3 w-3 rounded-full {getStatusColor(status)}"></div>
-            <span class="flex-1 text-[var(--text-secondary)]">{getStatusLabel(status)}</span>
-            <span class="font-medium text-[var(--text-primary)]">{count}</span>
+      {#if dashboard.status_counts && Object.keys(dashboard.status_counts).length > 0}
+        {@const statusEntries = Object.entries(dashboard.status_counts)}
+        {@const total = statusEntries.reduce((sum, [, c]) => sum + c, 0)}
+        <div class="flex flex-col items-center gap-6 sm:flex-row">
+          <!-- Pie Chart (CSS conic-gradient) -->
+          <div class="relative h-40 w-40 shrink-0">
+            <div
+              class="h-full w-full rounded-full"
+              style="background: conic-gradient({statusEntries.map(([status, count]) => {
+                const pct = total > 0 ? (count / total) * 100 : 0;
+                return `${getStatusHexColor(status)} ${pct}%`;
+              }).join(', ')})"
+            ></div>
+            <div class="absolute inset-4 rounded-full bg-[var(--surface-default)]"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-xl font-bold text-[var(--text-primary)]">{total}</span>
+              <span class="text-xs text-[var(--text-secondary)]">{t('invoices')}</span>
+            </div>
           </div>
-        {/each}
-      </div>
+          <!-- Legend -->
+          <div class="flex-1 space-y-2">
+            {#each statusEntries as [status, count]}
+              <div class="flex items-center gap-3">
+                <div class="h-3 w-3 rounded-full {getStatusColor(status)}"></div>
+                <span class="flex-1 text-[var(--text-secondary)]">{getStatusLabel(status)}</span>
+                <span class="font-medium text-[var(--text-primary)]">{count}</span>
+                <span class="w-10 text-right text-xs text-[var(--text-tertiary)]">
+                  {total > 0 ? Math.round(count / total * 100) : 0}%
+                </span>
+              </div>
+            {/each}
+          </div>
+        </div>
+      {:else}
+        <div class="py-8 text-center text-[var(--text-secondary)]">{t('no_revenue_data')}</div>
+      {/if}
     </div>
   </div>
 
@@ -381,24 +441,6 @@ import AutoRefresh from '$lib/components/common/AutoRefresh.svelte';
     </div>
   </div>
 
-  <!-- Estimates Summary -->
-  <div class="rounded-xl border border-[var(--border-default)] bg-[var(--surface-default)] p-6 shadow-sm">
-    <h3 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">{t('estimates_overview')}</h3>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div class="rounded-lg bg-[var(--color-primary-light)] p-4 text-center">
-        <p class="text-3xl font-bold text-[var(--color-primary-default)]">{dashboard.estimates?.pending || 0}</p>
-        <p class="mt-1 text-sm text-[var(--color-primary-default)]">{t('pending')}</p>
-      </div>
-      <div class="rounded-lg bg-[var(--color-success-light)] p-4 text-center">
-        <p class="text-3xl font-bold text-[var(--color-success-default)]">{dashboard.estimates?.accepted || 0}</p>
-        <p class="mt-1 text-sm text-[var(--color-success-default)]">{t('accepted')}</p>
-      </div>
-      <div class="rounded-lg bg-[var(--color-negative-light)] p-4 text-center">
-        <p class="text-3xl font-bold text-[var(--color-negative-default)]">{dashboard.estimates?.declined || 0}</p>
-        <p class="mt-1 text-sm text-[var(--color-negative-default)]">{t('declined')}</p>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- 自动刷新组件 -->

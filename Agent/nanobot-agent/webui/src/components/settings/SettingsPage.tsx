@@ -52,7 +52,6 @@ export function SettingsPage({
   onToggleTheme,
   onBackToChat,
   skills,
-  onLogout,
   isRestarting,
   hostChromeInset,
 }: SettingsPageProps) {
@@ -514,7 +513,6 @@ export function SettingsPage({
           activeSection={activeSection}
           onSelectSection={selectSection}
           onBackToChat={onBackToChat}
-          onLogout={onLogout}
           hostChromeInset={hostChromeInset}
         />
       ) : null}

@@ -1,48 +1,115 @@
-# Python
+# ============================================================
+# Unified root .gitignore (merged from Agent/nanobot-agent/.gitignore)
+# ============================================================
+
+# --- Project-specific (nanobot) ---
+.worktrees/
+.worktree/
+.assets
+.docs
+.web
+.orion
+
+# --- Claude / AI assistant artifacts ---
+docs/superpowers/
+docs/plans/
+
+# --- webui (monorepo frontend) ---
+webui/node_modules/
+webui/dist/
+webui/coverage/
+webui/.vite/
+*.tsbuildinfo
+webui/.verify-*
+
+# --- Python bytecode & caches ---
 *.pyc
-*~
-*.swo
-*.swp
+*.pyo
+*.pyd
+*.pyw
+*.pyz
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Django
-db.sqlite3
-*.log
-media/
-media-images/
-cache/
-static/CACHE
-staticfiles/
-celerybeat-schedule
-local_settings.py
-.env
-server.log
-dump.rdb
-
-# Virtual Environment
-env/
-venv/
+*.egg-info/
+*.egg
 .venv/
-ENV/
-.openCRM-venv
+venv/
+.Python
+.ipython/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.dmypy.json
+dmypy.json
+.tox/
+.nox/
+.hypothesis/
 
-# IDE
-.idea/
+# --- Build & packaging ---
+dist/
+build/
+*.manifest
+*.spec
+pip-wheel-metadata/
+share/python-wheels/
+
+# --- Test & coverage ---
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+start-all.bat
+
+# --- Lock files (project policy) ---
+poetry.lock
+uv.lock
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Windows ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Linux ---
+.directory
+
+# --- Editors & IDEs ---
 .vscode/
+.cursor/
+.idea/
+.fleet/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
 *.swp
 *.swo
+*~
+nano.*.save
 
-# Testing
-.coverage
-.pytest_cache/
-htmlcov/
+# --- Environment & secrets ---
+.env
+.env.*
+!.env.example
+.openCRM-venv/
 
-# Documentation
-docs/build/
+# --- Logs & temp ---
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+exp/
+.playwright-mcp/
 
-# Node.js / Frontend
+# --- Frontend (legacy) ---
 frontend/node_modules/
 frontend/.svelte-kit/
 frontend/build/
@@ -53,14 +120,7 @@ frontend/pnpm-lock.yaml
 frontend/false/
 chatbot-webui
 
-# Logs
-logs/
-*.log
-
-# OS
-.DS_Store
-Thumbs.db
-
+# --- openAPI / configs ---
 openapi.json
 api_openapi.json
 .mcp.json
@@ -71,12 +131,12 @@ TODO.md
 .nanobot/
 start-nanobot.cmd
 
-# openCRM MCP sensitive config (contains admin credentials — never commit)
+# --- openCRM MCP sensitive config (contains admin credentials — never commit) ---
 mcp/config.json
 Agent/mcp/config.json
 mcp/__pycache__/
 
-# nanobot runtime
+# --- nanobot runtime ---
 .nanobot
 .nanobot-workspace/
 sessions/
@@ -85,12 +145,27 @@ Agent/nanobot-main/.nanobot-logs/
 Agent/nanobot-main/%SystemDrive%/
 Agent/nanobot-agent/%SystemDrive%/
 
-# temp probe files
+# --- Debug / test artifacts ---
+# API doc probes
 api-docs/_probe_*.json
 api-docs/_probe_*.py
-
-# accidental tool-argument artifacts
+# Accidental tool-argument artifacts
 --filename=*
+# WebUI test localStorage temp files (SQLite sidecar files)
+Agent/nanobot-agent/webui/.test-localstorage
+Agent/nanobot-agent/webui/.test-localstorage-shm
+Agent/nanobot-agent/webui/.test-localstorage-wal
+Agent/nanobot-agent/webui/.test-ls.json-shm
+Agent/nanobot-agent/webui/.test-ls.json-wal
+Agent/nanobot-agent/webui/.test-ls*.json-journal
+Agent/nanobot-agent/webui/.tls.json-shm
+Agent/nanobot-agent/webui/.tls.json-wal
+# WebUI test output captures
+Agent/nanobot-agent/webui/vitest-out*.txt
+Agent/nanobot-agent/webui/vitest-result*.txt
+# Root-level debug files
+_ctx_out.txt
+login_page.html
+# Trae AI assistant artifacts
+.trae/
 
-.playwright
-openspec

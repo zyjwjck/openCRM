@@ -35,6 +35,10 @@ openCRM 是面向初创团队、成长型团队和中小型企业的 **AI 原生
 
 ![智能体问答（含MCP）](.screenshots/智能体问答（含MCP）.png)
 
+**智能体权限范围**
+
+![智能体权限](.screenshots/5智能体权限.png)
+
 ## AI 智能体集成（核心特色）
 
 openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— 一个超轻量级（约 4,000 行）的个人 AI 智能体框架 —— 并结合 openCRM MCP Server，将 CRM 数据与操作暴露为工具。集成方式极简而强大：
@@ -68,6 +72,49 @@ openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— �
 │  • 多租户 RLS 数据隔离   • JWT 认证   • 7 大 CRM 模块         │
 └───────────────────────────────────────────────────────────────┘
 ```
+
+### 排错：所有 CRM MCP 工具返回 401
+
+内嵌智能体必须使用**仓库源码版** nanobot（可编辑安装），不能装 PyPI 的
+`nanobot-ai`：上游 0.5.x 缺少 WebUI 凭证 -> MCP 注入机制，会导致所有 CRM
+MCP 工具 401。项目已内置三道防线；若仍遇到 401，按以下顺序排查：
+
+```bash
+# 1. 确认实际加载的 nanobot（必须指向 Agent\nanobot-agent）：
+.openCRM-venv\Scripts\python.exe -c "import nanobot; print(nanobot.__file__)"
+
+# 2. 若不是，重装源码版：
+.openCRM-venv\Scripts\python.exe -m pip install -e Agent\nanobot-agent --no-deps --force-reinstall
+
+# 3. 直接运行 start-all.bat——它会在启动时自动检查并修复；
+#    Django 后端检测到错误版本时会输出 (common.E001) 警告。
+```
+
+`requirements.txt` 已锁定本地项目（`-e Agent/nanobot-agent`），全新环境执行
+`pip install -r requirements.txt` 不可能装错版本。
+
+### CRM 操作上下文（操作记忆）
+
+openCRM 自动记录用户在 CRM 中的操作，并将其作为上下文提供给 AI 智能体，使智能体能回答诸如 *"我刚刚做了什么？"*、*"总结一下我最近的活动"* 之类的问题，无需手动记录。
+
+**工作原理：**
+
+```
+Django 信号（pre_save / post_save）
+        │
+        ▼  按用户、按组织写入 markdown 文件
+   Agent/crm-context/store/{user_id}/{org_id}/operations.md
+        │
+        ▼  operation_context_read（MCP 工具）
+   nanobot 智能体用自然语言回答
+```
+
+- **自动捕获** — Django `signals.py` 挂接到所有 CRM 模型的保存操作（线索、客户、联系人、商机、工单、任务、票据等），记录带中文标签的可读行，例如 `客户 123公司 → 12306公司` 或 `线索 张三 状态: 新 → 已联系`
+- **按用户隔离** — 文件存储在 `Agent/crm-context/store/{User.id}/{org_id}/operations.md`，每个用户只能看到自己的操作历史
+- **MCP 工具** — `operation_context_read` 工具（由 `:8101` 的 `openCRM-MCP` 服务器暴露）读取当前用户的文件并返回内容给智能体
+- **凭证链** — WebUI 签名凭证（`user_id` / `org_id`）由仓库源码版 nanobot 注入到每次 MCP 调用中，MCP 服务器据此知道读哪个用户的文件——无 401、无跨用户泄露
+
+**无需手动启动** — `Agent/crm-context/` 是纯 Python 库（无独立进程）。写入发生在 Django 进程内（代码改动由 auto-reload 自动生效）；读取发生在 MCP 服务器进程内（修改 `Agent/mcp/opencrm_server.py` 或 `Agent/crm-context/` 代码后需重启 `start-mcp.bat`）。
 
 ## 功能特性
 
@@ -154,6 +201,14 @@ source .openCRM-venv/bin/activate
 
 # 安装依赖
 pip install -r requirements.txt
+
+# 必须：从仓库源码可编辑安装 nanobot，不要用 PyPI 版本。
+# 上游 nanobot-ai 0.5.x 缺少我们的 WebUI 凭证 -> MCP 注入机制，会导致所有
+# CRM MCP 工具返回 401。requirements.txt 故意不安装 nanobot；请在仓库根目录
+# 执行（先退出 backend/）：
+#   cd ..
+#   .openCRM-venv\Scripts\python.exe -m pip install -e Agent\nanobot-agent --no-deps
+# （或直接运行 start-all.bat，它会在启动时自动检查并保证源码版）
 
 # 设置环境变量
 cp .env.example .env

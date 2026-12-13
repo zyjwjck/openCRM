@@ -7,15 +7,8 @@ import hmac
 import json
 import os
 import secrets
-import sys
 import time
 from datetime import timedelta
-from pathlib import Path
-
-# Make the shared crm-context package importable from the Agent directory.
-_CRM_CONTEXT_DIR = Path(__file__).resolve().parents[3] / "Agent" / "crm-context"
-if str(_CRM_CONTEXT_DIR) not in sys.path:
-    sys.path.insert(0, str(_CRM_CONTEXT_DIR))
 
 from django.conf import settings
 from drf_spectacular.utils import extend_schema
@@ -108,6 +101,16 @@ class NanobotCredentialView(APIView):
         # NANOBOT_IDENTITY_SECRET in .env to isolate this credential from JWTs.
         secret = os.environ.get("NANOBOT_IDENTITY_SECRET") or settings.SECRET_KEY
         now = int(time.time())
+        # Operation-type permissions: read/write/delete, controlled by the
+        # nanobot WebUI. Defaults: read=true, write=true, delete=false.
+        allowed_ops = request.query_params.get("allowed_ops")
+        if allowed_ops:
+            try:
+                allowed_ops = json.loads(allowed_ops)
+            except (ValueError, TypeError):
+                allowed_ops = None
+        if not isinstance(allowed_ops, dict):
+            allowed_ops = {"read": True, "write": True, "delete": False}
         payload = {
             "uid": str(request.user.id),
             "oid": str(org.id),
@@ -120,6 +123,7 @@ class NanobotCredentialView(APIView):
             "iat": now,
             "exp": now + CREDENTIAL_TTL_S,
             "nonce": secrets.token_urlsafe(8),
+            "allowed_ops": allowed_ops,
         }
         body = _b64encode(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -395,83 +399,3 @@ class WebsiteLeadCaptureView(APIView):
                 {"status": "created", "path": "fallback", "lead_id": str(lead.id)},
                 status=201,
             )
-
-# --- Agent operation context (crm-context package) -----------------------
-
-@extend_schema(
-    description="Resolve the caller's current CRM operation context (read-only)",
-    responses={200: dict, 401: dict, 403: dict},
-)
-class OperationContextView(APIView):
-    """Return a user-scoped operation-context payload for the agent gateway.
-
-    Clients send only identifiers as query params. All names and activity text
-    are resolved from the backend under the caller's identity. The feature can
-    be disabled or section-limited via Django settings.
-    """
-
-    authentication_classes = []
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        from activity import recent_activities, resolve_entity_name
-        from config import load_config
-        from schema import normalize_op_context
-
-        cfg = load_config(settings)
-        if not cfg.enabled:
-            return Response({"enabled": False, "sections": {}})
-
-        credential = _extract_credential(request)
-        payload = _decode_credential(
-            credential, os.environ.get("NANOBOT_IDENTITY_SECRET") or settings.SECRET_KEY
-        )
-        if payload is None:
-            return Response({"detail": "Invalid or expired credential"}, status=401)
-
-        try:
-            user = User.objects.get(id=str(payload["uid"]), is_active=True)
-            org = Org.objects.get(id=str(payload["oid"]), is_active=True)
-        except (User.DoesNotExist, Org.DoesNotExist, ValueError):
-            return Response({"detail": "Caller not found"}, status=403)
-        profile = Profile.objects.filter(user=user, org=org, is_active=True).first()
-        if profile is None:
-            return Response({"detail": "Caller is not an active org member"}, status=403)
-
-        from catalog import MODULE_CATALOG, get_module
-
-        qp = request.query_params
-        ref = normalize_op_context(
-            {
-                "module": qp.get("module"),
-                "path": qp.get("path"),
-                "selected": {
-                    "entity_type": qp.get("selected_type"),
-                    "id": qp.get("selected_id"),
-                },
-            },
-            set(MODULE_CATALOG),
-        )
-
-        sections: dict = {}
-        language = str(qp.get("language") or "zh")
-        if cfg.includes("module") and ref.module:
-            module = get_module(ref.module, "en" if language == "en" else "zh")
-            if module:
-                sections["module"] = module
-        if cfg.includes("path") and ref.path:
-            sections["path"] = ref.path
-        if cfg.includes("selected") and ref.has_selected:
-            name = resolve_entity_name(org, ref.selected_type, ref.selected_id)
-            sections["selected"] = {
-                "entity_type": ref.selected_type,
-                "id": ref.selected_id,
-                "name": name or "",
-            }
-        if cfg.includes("recent"):
-            try:
-                sections["recent"] = recent_activities(profile, org, cfg.recent_n)
-            except Exception:
-                sections["recent"] = []
-
-        return Response({"enabled": True, "sections": sections})

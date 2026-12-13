@@ -349,13 +349,11 @@ SWAGGER_ROOT_URL = os.environ["SWAGGER_ROOT_URL"]
 
 
 # --- Agent operation context (see Agent/crm-context) ----------------------
-# Off by default; enable to inject user-scoped CRM page/activity context into
-# the embedded agent. Values here are the backend source of truth; the WebUI
-# mount option `collectPageContext` separately controls identifier reporting.
-AGENT_OP_CONTEXT_ENABLED = os.environ.get("AGENT_OP_CONTEXT_ENABLED", "false").lower() in ("1", "true", "yes")
-AGENT_OP_CONTEXT_RECENT_N = os.environ.get("AGENT_OP_CONTEXT_RECENT_N", "5")
-AGENT_OP_CONTEXT_FIELDS = [
-    f.strip()
-    for f in os.environ.get("AGENT_OP_CONTEXT_FIELDS", "module,path,selected,recent").split(",")
-    if f.strip()
-]
+# Persistent per-user/per-org operation memory for the embedded agent.
+# On by default. Writes are driven by the Activity audit signals; the agent
+# reads its own document via the identity-bound `operation_context_read` MCP
+# tool. Store root defaults to Agent/crm-context/store (crm-context/config.py).
+AGENT_OP_CONTEXT_ENABLED = os.environ.get("AGENT_OP_CONTEXT_ENABLED", "true").lower() in ("1", "true", "yes")
+AGENT_OP_CONTEXT_STORE_ROOT = os.environ.get("AGENT_OP_CONTEXT_STORE_ROOT", "")
+AGENT_OP_CONTEXT_HOT_N = os.environ.get("AGENT_OP_CONTEXT_HOT_N", "50")
+AGENT_OP_CONTEXT_ARCHIVE_SCHEDULE = os.environ.get("AGENT_OP_CONTEXT_ARCHIVE_SCHEDULE", "daily")

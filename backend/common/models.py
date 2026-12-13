@@ -578,6 +578,8 @@ class Activity(BaseModel):
     entity_name = models.CharField(max_length=255, blank=True, default="")
     description = models.TextField(blank=True, default="")
     org = models.ForeignKey(Org, on_delete=models.CASCADE, related_name="activities")
+    # Field-level changes for UPDATE actions: [{"field": "名称", "old": "...", "new": "..."}]
+    changes = models.JSONField(default=list, blank=True)
 
     class Meta:
         verbose_name = "Activity"

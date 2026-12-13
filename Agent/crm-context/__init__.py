@@ -1,21 +1,30 @@
-"""Shared, user-scoped CRM operation context for the embedded AI agent.
+"""Shared, user-scoped CRM operation memory for the embedded AI agent.
 
-This package owns the pure logic for describing "where the current user is and
-what they recently did" in openCRM. It is deliberately framework-agnostic
-except for ``activity.py``, which uses Django ORM and is only imported by the
-backend. Integration points (Django view, WS gateway parser, front-end) stay
-in their existing files and make thin calls into this package.
+Persists per-user/per-org operation documents driven by the Activity audit
+signals. The agent reads its own document on demand via an identity-bound MCP
+tool. Framework-light except for ``activity.py`` (Django ORM, backend only).
 """
 
-from .catalog import MODULE_CATALOG
-from .config import ContextConfig, load_config
-from .schema import OperationContextRef, normalize_op_context, should_build_op_context
+from .config import OperationContextConfig, load_config
+from .document import (
+    doc_paths,
+    format_document,
+    format_entry,
+    parse_operations,
+    read_operations,
+    validate_identifier,
+)
+from .store import append_operation, consolidate
 
 __all__ = [
-    "MODULE_CATALOG",
-    "ContextConfig",
+    "OperationContextConfig",
     "load_config",
-    "OperationContextRef",
-    "normalize_op_context",
-    "should_build_op_context",
+    "doc_paths",
+    "format_document",
+    "format_entry",
+    "parse_operations",
+    "read_operations",
+    "validate_identifier",
+    "append_operation",
+    "consolidate",
 ]

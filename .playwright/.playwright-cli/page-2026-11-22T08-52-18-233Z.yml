@@ -1,0 +1,30 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - button "EN" [ref=e5] [cursor=pointer]
+    - button "中文" [ref=e6] [cursor=pointer]
+  - generic [ref=e7]:
+    - link "openCRM" [ref=e8] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e10]:
+      - heading "Log in to your account" [level=1] [ref=e11]
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - generic [ref=e14]: Email
+          - textbox "Email" [ref=e15]:
+            - /placeholder: Enter your email
+        - generic [ref=e16]:
+          - generic [ref=e17]: Password
+          - textbox "Password" [ref=e18]:
+            - /placeholder: Enter your password
+        - button "Sign in" [ref=e19] [cursor=pointer]
+    - paragraph [ref=e24]:
+      - text: Don't have an account?
+      - link "Sign up for free" [ref=e25] [cursor=pointer]:
+        - /url: /signup
+    - contentinfo [ref=e26]:
+      - link "Privacy Policy" [ref=e27] [cursor=pointer]:
+        - /url: /privacy
+      - link "Terms of Service" [ref=e29] [cursor=pointer]:
+        - /url: /terms
+      - link "GitHub" [ref=e31] [cursor=pointer]:
+        - /url: https://github.com/zyjwjck/openCRM

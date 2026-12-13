@@ -1,0 +1,281 @@
+- generic [ref=f26e2]:
+  - generic [ref=f26e3]:
+    - generic [ref=f26e6]:
+      - list [ref=f26e8]:
+        - listitem [ref=f26e9]:
+          - link "Logo AICRM openCRM" [ref=f26e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f26e12]
+            - generic [ref=f26e13]:
+              - generic [ref=f26e14]: AICRM
+              - generic [ref=f26e15]: openCRM
+      - generic [ref=f26e16]:
+        - generic [ref=f26e17]:
+          - generic [ref=f26e18]: AI
+          - list [ref=f26e20]:
+            - listitem [ref=f26e21]:
+              - link "智能体" [ref=f26e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f26e28]:
+          - generic [ref=f26e29]: 客户关系管理
+          - list [ref=f26e31]:
+            - listitem [ref=f26e32]:
+              - link "仪表盘" [ref=f26e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f26e39]:
+              - link "线索" [ref=f26e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f26e47]:
+              - link "联系人" [ref=f26e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f26e56]:
+              - link "客户" [ref=f26e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f26e63]:
+              - link "商机" [ref=f26e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f26e70]:
+              - link "工单" [ref=f26e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f26e77]:
+              - link "任务" [ref=f26e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f26e84]:
+          - generic [ref=f26e85]: 销售
+          - list [ref=f26e87]:
+            - listitem [ref=f26e88]:
+              - link "所有发票" [ref=f26e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f26e95]:
+              - link "报价单" [ref=f26e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f26e103]:
+              - link "产品" [ref=f26e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f26e111]:
+              - link "循环发票" [ref=f26e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f26e120]:
+              - link "模板" [ref=f26e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f26e129]:
+              - link "报表" [ref=f26e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f26e135]:
+              - link "提成" [ref=f26e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f26e143]:
+        - listitem [ref=f26e144]:
+          - button "收起侧边栏" [ref=f26e145]
+        - listitem [ref=f26e150]:
+          - button "AD admin admin@example.com" [ref=f26e151]:
+            - generic [ref=f26e152]: AD
+            - generic [ref=f26e155]:
+              - generic [ref=f26e156]: admin
+              - generic [ref=f26e157]: admin@example.com
+      - button "Toggle Sidebar" [ref=f26e161]
+    - main [ref=f26e162]:
+      - main [ref=f26e163]:
+        - generic [ref=f26e165]:
+          - generic [ref=f26e167]:
+            - heading "线索" [level=1] [ref=f26e168]
+            - paragraph [ref=f26e171]: 10 / 21 线索
+          - generic [ref=f26e173]:
+            - group "视图切换" [ref=f26e174]:
+              - button "表格视图" [pressed] [ref=f26e175]:
+                - generic [ref=f26e178]: 表格
+              - button "看板视图" [ref=f26e179]:
+                - generic [ref=f26e185]: 看板
+            - generic [ref=f26e187]:
+              - button "全部 21" [ref=f26e188]:
+                - text: 全部
+                - generic [ref=f26e189]: "21"
+              - button "进行中 9" [ref=f26e190]:
+                - text: 进行中
+                - generic [ref=f26e191]: "9"
+              - button "输单 1" [ref=f26e192]:
+                - text: 输单
+                - generic [ref=f26e193]: "1"
+            - button "筛选" [ref=f26e195]
+            - button "列 7/12" [ref=f26e196]:
+              - text: 列
+              - generic [ref=f26e197]: 7/12
+            - button "AI 助手" [ref=f26e198]
+            - button "新建线索" [ref=f26e199]
+        - generic [ref=f26e202]:
+          - table [ref=f26e204]:
+            - rowgroup [ref=f26e205]:
+              - row [ref=f26e206]:
+                - columnheader [ref=f26e207]
+                - columnheader "标题" [ref=f26e208]
+                - columnheader "名称" [ref=f26e209]
+                - columnheader "公司" [ref=f26e210]
+                - columnheader "邮箱" [ref=f26e211]
+                - columnheader "状态" [ref=f26e212]
+                - columnheader "评级" [ref=f26e213]
+                - columnheader "创建时间" [ref=f26e214]
+            - rowgroup [ref=f26e215]:
+              - row [ref=f26e216] [cursor=pointer]:
+                - cell [ref=f26e217]:
+                  - button [ref=f26e218]
+                - cell [ref=f26e228]:
+                  - button "微软体育" [ref=f26e229]
+                - cell "123 11" [ref=f26e230]
+                - cell [ref=f26e232]:
+                  - button "-" [ref=f26e233]
+                - cell [ref=f26e234]:
+                  - button "11@11.com" [ref=f26e235]
+                - cell [ref=f26e236]:
+                  - button "已分配" [ref=f26e237]
+                - cell [ref=f26e240]:
+                  - button [ref=f26e241]
+                - cell "2026年3月1日" [ref=f26e244]
+              - row [ref=f26e246] [cursor=pointer]:
+                - cell [ref=f26e247]:
+                  - button [ref=f26e248]
+                - cell [ref=f26e258]:
+                  - button "Enterprise Deal" [ref=f26e259]
+                - cell "Joseph Ford" [ref=f26e260]
+                - cell [ref=f26e262]:
+                  - button "Johnson, Williams and Cox" [ref=f26e263]
+                - cell [ref=f26e270]:
+                  - button "hallcurtis@morrison.net" [ref=f26e271]
+                - cell [ref=f26e272]:
+                  - button "跟进中" [ref=f26e273]
+                - cell [ref=f26e276]:
+                  - button "D 低价值" [ref=f26e277]
+                - cell "2026年2月7日" [ref=f26e280]
+              - row [ref=f26e282] [cursor=pointer]:
+                - cell [ref=f26e283]:
+                  - button [ref=f26e284]
+                - cell [ref=f26e294]:
+                  - button "qqq11133" [ref=f26e295]
+                - cell "空" [ref=f26e296]
+                - cell [ref=f26e298]:
+                  - button "-" [ref=f26e299]
+                - cell [ref=f26e300]:
+                  - button "空" [ref=f26e301]
+                - cell [ref=f26e302]:
+                  - button "已分配" [ref=f26e303]
+                - cell [ref=f26e306]:
+                  - button [ref=f26e307]
+                - cell "2026年2月28日" [ref=f26e310]
+              - row [ref=f26e312] [cursor=pointer]:
+                - cell [ref=f26e313]:
+                  - button [ref=f26e314]
+                - cell [ref=f26e324]:
+                  - button "Trade Show Contact" [ref=f26e325]
+                - cell "Russell Lopez" [ref=f26e326]
+                - cell [ref=f26e328]:
+                  - button "Green, Chapman and Finch" [ref=f26e329]
+                - cell [ref=f26e336]:
+                  - button "bryan78@frost.com.au" [ref=f26e337]
+                - cell [ref=f26e338]:
+                  - button "已回收" [ref=f26e339]
+                - cell [ref=f26e342]:
+                  - button "B 潜力" [ref=f26e343]
+                - cell "2026年2月7日" [ref=f26e346]
+              - row [ref=f26e348] [cursor=pointer]:
+                - cell [ref=f26e349]:
+                  - button [ref=f26e350]
+                - cell [ref=f26e360]:
+                  - button "Expansion Deal" [ref=f26e361]
+                - cell "Isabel Jordan" [ref=f26e362]
+                - cell [ref=f26e364]:
+                  - button "Ramirez LLC" [ref=f26e365]
+                - cell [ref=f26e372]:
+                  - button "christopher35@west-jacobs.net.au" [ref=f26e373]
+                - cell [ref=f26e374]:
+                  - button "已分配" [ref=f26e375]
+                - cell [ref=f26e378]:
+                  - button "D 低价值" [ref=f26e379]
+                - cell "2026年2月7日" [ref=f26e382]
+              - row [ref=f26e384] [cursor=pointer]:
+                - cell [ref=f26e385]:
+                  - button [ref=f26e386]
+                - cell [ref=f26e396]:
+                  - button "看见你。m/" [ref=f26e397]
+                - cell "空" [ref=f26e398]
+                - cell [ref=f26e400]:
+                  - button "-" [ref=f26e401]
+                - cell [ref=f26e402]:
+                  - button "空" [ref=f26e403]
+                - cell [ref=f26e404]:
+                  - button "已分配" [ref=f26e405]
+                - cell [ref=f26e408]:
+                  - button [ref=f26e409]
+                - cell "2026年3月1日" [ref=f26e412]
+              - row [ref=f26e414] [cursor=pointer]:
+                - cell [ref=f26e415]:
+                  - button [ref=f26e416]
+                - cell [ref=f26e426]:
+                  - button "34567i" [ref=f26e427]
+                - cell "空" [ref=f26e428]
+                - cell [ref=f26e430]:
+                  - button "-" [ref=f26e431]
+                - cell [ref=f26e432]:
+                  - button "空" [ref=f26e433]
+                - cell [ref=f26e434]:
+                  - button "已分配" [ref=f26e435]
+                - cell [ref=f26e438]:
+                  - button [ref=f26e439]
+                - cell "2026年3月1日" [ref=f26e442]
+              - row [ref=f26e444] [cursor=pointer]:
+                - cell [ref=f26e445]:
+                  - button [ref=f26e446]
+                - cell [ref=f26e456]:
+                  - button "Sharable modular groupware Opportunity" [ref=f26e457]
+                - cell "Diane Carpenter" [ref=f26e458]
+                - cell [ref=f26e460]:
+                  - button "Hussain, Wall and Jones" [ref=f26e461]
+                - cell [ref=f26e468]:
+                  - button "omcfarland@alvarado.com" [ref=f26e469]
+                - cell [ref=f26e470]:
+                  - button "已分配" [ref=f26e471]
+                - cell [ref=f26e474]:
+                  - button "D 低价值" [ref=f26e475]
+                - cell "2026年2月7日" [ref=f26e478]
+              - row [ref=f26e480] [cursor=pointer]:
+                - cell [ref=f26e481]:
+                  - button [ref=f26e482]
+                - cell [ref=f26e492]:
+                  - button "New Business Inquiry" [ref=f26e493]
+                - cell "Angela Barnes" [ref=f26e494]
+                - cell [ref=f26e496]:
+                  - button "Rivera-Sanders" [ref=f26e497]
+                - cell [ref=f26e504]:
+                  - button "todd23@jordan.biz" [ref=f26e505]
+                - cell [ref=f26e506]:
+                  - button "已分配" [ref=f26e507]
+                - cell [ref=f26e510]:
+                  - button "B 潜力" [ref=f26e511]
+                - cell "2026年2月7日" [ref=f26e514]
+              - row [ref=f26e516] [cursor=pointer]:
+                - cell [ref=f26e517]:
+                  - button [ref=f26e518]
+                - cell [ref=f26e528]:
+                  - button "34567i" [ref=f26e529]
+                - cell "空" [ref=f26e530]
+                - cell [ref=f26e532]:
+                  - button "-" [ref=f26e533]
+                - cell [ref=f26e534]:
+                  - button "空" [ref=f26e535]
+                - cell [ref=f26e536]:
+                  - button "已分配" [ref=f26e537]
+                - cell [ref=f26e540]:
+                  - button [ref=f26e541]
+                - cell "2026年3月1日" [ref=f26e544]
+          - generic [ref=f26e546]:
+            - paragraph [ref=f26e548]: 显示第 1–10 条，共 21 条
+            - generic [ref=f26e549]:
+              - generic [ref=f26e550]:
+                - generic [ref=f26e551]: 每页
+                - button "10" [ref=f26e552]
+              - generic [ref=f26e558]:
+                - button "上一页" [disabled]
+                - generic [ref=f26e559]:
+                  - generic [ref=f26e560]: "1"
+                  - generic [ref=f26e561]: /
+                  - generic [ref=f26e562]: "3"
+                - button "下一页" [ref=f26e563]
+  - region "Notifications alt+T"

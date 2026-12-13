@@ -1,0 +1,381 @@
+openCRM MCP Server (streamable-http) ¡ª v1
+  endpoint: http://127.0.0.1:8101/mcp
+  backend:  http://127.0.0.1:8099
+  email:    admin@example.com
+INFO:     Started server process [16672]
+INFO:     Waiting for application startup.
+[12/13/26 07:34:43] INFO     StreamableHTTP      streamable_http_manager.py:164
+                             session manager                                   
+                             started                                           
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8101 (Press CTRL+C to quit)
+[12/13/26 07:35:09] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             4143246a950f4dc9abc                               
+                             7ff1e0dbe79d2                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Terminating session:        streamable_http.py:831
+                             4143246a950f4dc9abc7ff1e0db                       
+                             e79d2                                             
+                    ERROR    Error in standalone SSE     streamable_http.py:775
+                             writer                                            
+                             +- Traceback (most recent-+                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\mcp\server\streama |                       
+                             | ble_http.py:765 in      |                       
+                             | standalone_sse_writer   |                       
+                             |                         |                       
+                             |    762                  |                       
+                             |    763                  |                       
+                             |    764                  |                       
+                             | >  765                  |                       
+                             |    766                  |                       
+                             |    767                  |                       
+                             |    768                  |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\abc\_streams |                       
+                             | .py:37 in __anext__     |                       
+                             |                         |                       
+                             |    34                   |                       
+                             |    35     async def __a |                       
+                             |    36         try:      |                       
+                             | >  37             retur |                       
+                             |    38         except En |                       
+                             |    39             raise |                       
+                             |    40                   |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\streams\memo |                       
+                             | ry.py:141 in receive    |                       
+                             |                         |                       
+                             |   138                 r |                       
+                             |   139             excep |                       
+                             |   140                 i |                       
+                             | > 141                   |                       
+                             |   142                 e |                       
+                             |   143                   |                       
+                             |   144                   |                       
+                             +-------------------------+                       
+                             ClosedResourceError                               
+[12/13/26 07:35:30] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             b9839f5081274459908                               
+                             d8ea047d886f8                                     
+[12/13/26 07:35:31] INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Terminating session:        streamable_http.py:831
+                             b9839f5081274459908d8ea047d                       
+                             886f8                                             
+                    ERROR    Error in standalone SSE     streamable_http.py:775
+                             writer                                            
+                             +- Traceback (most recent-+                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\mcp\server\streama |                       
+                             | ble_http.py:765 in      |                       
+                             | standalone_sse_writer   |                       
+                             |                         |                       
+                             |    762                  |                       
+                             |    763                  |                       
+                             |    764                  |                       
+                             | >  765                  |                       
+                             |    766                  |                       
+                             |    767                  |                       
+                             |    768                  |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\abc\_streams |                       
+                             | .py:37 in __anext__     |                       
+                             |                         |                       
+                             |    34                   |                       
+                             |    35     async def __a |                       
+                             |    36         try:      |                       
+                             | >  37             retur |                       
+                             |    38         except En |                       
+                             |    39             raise |                       
+                             |    40                   |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\streams\memo |                       
+                             | ry.py:141 in receive    |                       
+                             |                         |                       
+                             |   138                 r |                       
+                             |   139             excep |                       
+                             |   140                 i |                       
+                             | > 141                   |                       
+                             |   142                 e |                       
+                             |   143                   |                       
+                             |   144                   |                       
+                             +-------------------------+                       
+                             ClosedResourceError                               
+[12/13/26 07:38:49] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             5e22fd435fa54d4fb43                               
+                             0d2c5db18b94e                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             ListResourcesRequest                              
+                    INFO     Processing request of type           server.py:733
+                             ListPromptsRequest                                
+                    INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 07:38:57] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 07:39:01] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 07:41:02] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             282a910dee8740a99cd                               
+                             d190e50147414                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             ListResourcesRequest                              
+[12/13/26 07:41:03] INFO     Processing request of type           server.py:733
+                             ListPromptsRequest                                
+[12/13/26 07:41:47] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             721fef49adf744c0875                               
+                             5d5e97d9a102d                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             ListResourcesRequest                              
+                    INFO     Processing request of type           server.py:733
+                             ListPromptsRequest                                
+[12/13/26 07:42:01] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 07:42:06] INFO     Terminating session:        streamable_http.py:831
+                             721fef49adf744c08755d5e97d9                       
+                             a102d                                             
+                    ERROR    Error in standalone SSE     streamable_http.py:775
+                             writer                                            
+                             +- Traceback (most recent-+                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\mcp\server\streama |                       
+                             | ble_http.py:765 in      |                       
+                             | standalone_sse_writer   |                       
+                             |                         |                       
+                             |    762                  |                       
+                             |    763                  |                       
+                             |    764                  |                       
+                             | >  765                  |                       
+                             |    766                  |                       
+                             |    767                  |                       
+                             |    768                  |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\abc\_streams |                       
+                             | .py:37 in __anext__     |                       
+                             |                         |                       
+                             |    34                   |                       
+                             |    35     async def __a |                       
+                             |    36         try:      |                       
+                             | >  37             retur |                       
+                             |    38         except En |                       
+                             |    39             raise |                       
+                             |    40                   |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\streams\memo |                       
+                             | ry.py:141 in receive    |                       
+                             |                         |                       
+                             |   138                 r |                       
+                             |   139             excep |                       
+                             |   140                 i |                       
+                             | > 141                   |                       
+                             |   142                 e |                       
+                             |   143                   |                       
+                             |   144                   |                       
+                             +-------------------------+                       
+                             ClosedResourceError                               
+[12/13/26 07:48:42] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             966f7b56b4fe4f9899e                               
+                             430079a5d2c92                                     
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Terminating session:        streamable_http.py:831
+                             966f7b56b4fe4f9899e430079a5                       
+                             d2c92                                             
+                    ERROR    Error in standalone SSE     streamable_http.py:775
+                             writer                                            
+                             +- Traceback (most recent-+                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\mcp\server\streama |                       
+                             | ble_http.py:765 in      |                       
+                             | standalone_sse_writer   |                       
+                             |                         |                       
+                             |    762                  |                       
+                             |    763                  |                       
+                             |    764                  |                       
+                             | >  765                  |                       
+                             |    766                  |                       
+                             |    767                  |                       
+                             |    768                  |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\abc\_streams |                       
+                             | .py:37 in __anext__     |                       
+                             |                         |                       
+                             |    34                   |                       
+                             |    35     async def __a |                       
+                             |    36         try:      |                       
+                             | >  37             retur |                       
+                             |    38         except En |                       
+                             |    39             raise |                       
+                             |    40                   |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\streams\memo |                       
+                             | ry.py:141 in receive    |                       
+                             |                         |                       
+                             |   138                 r |                       
+                             |   139             excep |                       
+                             |   140                 i |                       
+                             | > 141                   |                       
+                             |   142                 e |                       
+                             |   143                   |                       
+                             |   144                   |                       
+                             +-------------------------+                       
+                             ClosedResourceError                               
+[12/13/26 08:01:47] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:06:09] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             0ce5c04091254913a9c                               
+                             dae880f217312                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             ListResourcesRequest                              
+                    INFO     Processing request of type           server.py:733
+                             ListPromptsRequest                                
+[12/13/26 08:06:36] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:06:42] INFO     Terminating session:        streamable_http.py:831
+                             0ce5c04091254913a9cdae880f2                       
+                             17312                                             
+                    ERROR    Error in standalone SSE     streamable_http.py:775
+                             writer                                            
+                             +- Traceback (most recent-+                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\mcp\server\streama |                       
+                             | ble_http.py:765 in      |                       
+                             | standalone_sse_writer   |                       
+                             |                         |                       
+                             |    762                  |                       
+                             |    763                  |                       
+                             |    764                  |                       
+                             | >  765                  |                       
+                             |    766                  |                       
+                             |    767                  |                       
+                             |    768                  |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\abc\_streams |                       
+                             | .py:37 in __anext__     |                       
+                             |                         |                       
+                             |    34                   |                       
+                             |    35     async def __a |                       
+                             |    36         try:      |                       
+                             | >  37             retur |                       
+                             |    38         except En |                       
+                             |    39             raise |                       
+                             |    40                   |                       
+                             |                         |                       
+                             | F:\opencrm\openCRM\.ope |                       
+                             | nCRM-venv\Lib\site-pack |                       
+                             | ages\anyio\streams\memo |                       
+                             | ry.py:141 in receive    |                       
+                             |                         |                       
+                             |   138                 r |                       
+                             |   139             excep |                       
+                             |   140                 i |                       
+                             | > 141                   |                       
+                             |   142                 e |                       
+                             |   143                   |                       
+                             |   144                   |                       
+                             +-------------------------+                       
+                             ClosedResourceError                               
+[12/13/26 08:10:21] INFO     Session             streamable_http_manager.py:359
+                             5e22fd435fa54d4fb43                               
+                             0d2c5db18b94e idle                                
+                             timeout                                           
+                    INFO     Terminating session:        streamable_http.py:831
+                             5e22fd435fa54d4fb430d2c5db1                       
+                             8b94e                                             
+[12/13/26 08:13:58] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+[12/13/26 08:13:59] INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:14:04] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:17:07] INFO     Created new         streamable_http_manager.py:330
+                             transport with                                    
+                             session ID:                                       
+                             8fa0344353484dacb81                               
+                             c3e178f28ef8d                                     
+                    INFO     Processing request of type           server.py:733
+                             ListToolsRequest                                  
+                    INFO     Processing request of type           server.py:733
+                             ListResourcesRequest                              
+                    INFO     Processing request of type           server.py:733
+                             ListPromptsRequest                                
+[12/13/26 08:17:49] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:17:53] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:17:54] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   
+[12/13/26 08:18:11] INFO     Processing request of type           server.py:733
+                             PingRequest                                       
+                    INFO     Processing request of type           server.py:733
+                             CallToolRequest                                   

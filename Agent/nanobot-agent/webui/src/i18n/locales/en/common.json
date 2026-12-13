@@ -1379,6 +1379,12 @@
         "fullShort": "Full"
       }
     },
+    "crmPermission": {
+      "title": "CRM Operation Permissions",
+      "read": "Read (always on)",
+      "write": "Write",
+      "delete": "Delete"
+    },
     "scrollToBottom": "Scroll to bottom",
     "loadEarlier": "Load earlier messages",
     "forkedFromHistory": "Forked from history",

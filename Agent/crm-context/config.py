@@ -1,55 +1,41 @@
-"""Configuration for agent operation context.
+"""Configuration for the persistent per-user operation context.
 
-Ownership split (see design.md Decision 4):
-- Backend settings are the source of truth for enablement, activity count, and
-  which sections are included.
-- The WebUI mount option controls whether page/entity identifiers are reported.
-
-This module reads Django settings when available and falls back to safe
-defaults, so the gateway can import it without a Django environment.
+Source of truth is Django settings when available; the MCP server and CLI tools
+fall back to safe defaults when Django is not configured. All values are
+environment-overridable in ``crm/settings.py``.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 
-DEFAULT_RECENT_N = 5
-DEFAULT_FIELDS = ("module", "path", "selected", "recent")
-VALID_FIELDS = frozenset(DEFAULT_FIELDS)
+DEFAULT_HOT_N = 50
+MAX_HOT_N = 500
 
 
 @dataclass(frozen=True)
-class ContextConfig:
-    enabled: bool = False
-    recent_n: int = DEFAULT_RECENT_N
-    fields: frozenset[str] = field(default_factory=lambda: frozenset(DEFAULT_FIELDS))
-
-    def includes(self, section: str) -> bool:
-        return section in self.fields
+class OperationContextConfig:
+    enabled: bool = True
+    store_root: Path = Path(__file__).resolve().parent / "store"
+    hot_n: int = DEFAULT_HOT_N
+    archive_schedule: str = "daily"
 
 
 def _coerce_n(value: object) -> int:
     try:
         n = int(value)  # type: ignore[arg-type]
     except (TypeError, ValueError):
-        return DEFAULT_RECENT_N
-    return n if 1 <= n <= 50 else DEFAULT_RECENT_N
+        return DEFAULT_HOT_N
+    return n if 1 <= n <= MAX_HOT_N else DEFAULT_HOT_N
 
 
-def _coerce_fields(value: object) -> frozenset[str]:
-    if not isinstance(value, (list, tuple, set, frozenset)):
-        return frozenset(DEFAULT_FIELDS)
-    valid = {str(v) for v in value if str(v) in VALID_FIELDS}
-    return frozenset(valid) if valid else frozenset(DEFAULT_FIELDS)
-
-
-def load_config(settings_obj: object | None = None) -> ContextConfig:
+def load_config(settings_obj: object | None = None) -> OperationContextConfig:
     """Load config from Django settings (or an injected object) with safe defaults."""
     if settings_obj is None:
         try:
             from django.conf import settings as django_settings
 
-            # Accessing an attribute triggers setup; ensure it is configured.
             django_settings.SECRET_KEY  # noqa: B018
             settings_obj = django_settings
         except Exception:
@@ -58,8 +44,12 @@ def load_config(settings_obj: object | None = None) -> ContextConfig:
     def get(name: str, default: object) -> object:
         return getattr(settings_obj, name, default) if settings_obj is not None else default
 
-    return ContextConfig(
+    root = get("AGENT_OP_CONTEXT_STORE_ROOT", "")
+    store_root = Path(str(root)).expanduser() if root else Path(__file__).resolve().parent / "store"
+
+    return OperationContextConfig(
         enabled=bool(get("AGENT_OP_CONTEXT_ENABLED", False)),
-        recent_n=_coerce_n(get("AGENT_OP_CONTEXT_RECENT_N", DEFAULT_RECENT_N)),
-        fields=_coerce_fields(get("AGENT_OP_CONTEXT_FIELDS", DEFAULT_FIELDS)),
+        store_root=store_root,
+        hot_n=_coerce_n(get("AGENT_OP_CONTEXT_HOT_N", DEFAULT_HOT_N)),
+        archive_schedule=str(get("AGENT_OP_CONTEXT_ARCHIVE_SCHEDULE", "daily")),
     )

@@ -1,0 +1,79 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - generic [ref=f1e6]:
+      - list [ref=f1e8]:
+        - listitem [ref=f1e9]:
+          - link "Logo Test Org openCRM" [ref=f1e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f1e12]
+            - generic [ref=f1e13]:
+              - generic [ref=f1e14]: Test Org
+              - generic [ref=f1e15]: openCRM
+      - generic [ref=f1e16]:
+        - generic [ref=f1e17]:
+          - generic [ref=f1e18]: AI
+          - list [ref=f1e20]:
+            - listitem [ref=f1e21]:
+              - link "Agent" [ref=f1e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f1e28]:
+          - generic [ref=f1e29]: CRM
+          - list [ref=f1e31]:
+            - listitem [ref=f1e32]:
+              - link "Dashboard" [ref=f1e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f1e39]:
+              - link "Leads" [ref=f1e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f1e47]:
+              - link "Contacts" [ref=f1e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f1e56]:
+              - link "Accounts" [ref=f1e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f1e63]:
+              - link "Deals" [ref=f1e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f1e70]:
+              - link "Tickets" [ref=f1e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f1e77]:
+              - link "Tasks" [ref=f1e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f1e84]:
+          - generic [ref=f1e85]: Sales
+          - list [ref=f1e87]:
+            - listitem [ref=f1e88]:
+              - link "Invoices" [ref=f1e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f1e95]:
+              - link "Estimates" [ref=f1e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f1e103]:
+              - link "Products" [ref=f1e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f1e111]:
+              - link "Recurring" [ref=f1e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f1e120]:
+              - link "Templates" [ref=f1e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f1e129]:
+              - link "Reports" [ref=f1e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f1e135]:
+              - link "Commission" [ref=f1e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f1e143]:
+        - listitem [ref=f1e144]:
+          - button "Collapse sidebar" [ref=f1e145]
+        - listitem [ref=f1e150]:
+          - button "TE test test@example.com" [ref=f1e151]:
+            - generic [ref=f1e152]: TE
+            - generic [ref=f1e155]:
+              - generic [ref=f1e156]: test
+              - generic [ref=f1e157]: test@example.com
+      - button "Toggle Sidebar" [ref=f1e161]
+    - main [ref=f1e162]:
+      - main [ref=f1e163]
+  - region "Notifications alt+T"

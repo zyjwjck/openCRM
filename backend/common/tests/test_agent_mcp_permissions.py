@@ -110,3 +110,45 @@ class McpTokenExchangeTests(TestCase):
         credential = _make_credential(str(uuid.uuid4()), self.org.id)
         response = self.client.post(URL, {"credential": credential}, format="json")
         self.assertEqual(response.status_code, 403, response.content)
+
+
+class CredentialAllowedOpsTests(TestCase):
+    """Tests for allowed_ops in the nanobot credential endpoint."""
+
+    def setUp(self):
+        self.org = Org.objects.create(name="Ops Test Org")
+        self.user = User.objects.create_user(email="ops-user@test.com", password="pass12345")
+        self.profile = Profile.objects.create(
+            user=self.user, org=self.org, role="ADMIN", is_active=True
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def _get_credential(self, params=None):
+        url = "/api/agent/nanobot-credential/"
+        response = self.client.get(url, params or {})
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def test_default_allowed_ops(self):
+        """No allowed_ops param → default {read:true, write:true, delete:false}."""
+        data = self._get_credential()
+        self.assertIn("credential", data)
+        # Decode the credential to verify allowed_ops
+        from common.views.agent_views import _decode_credential
+        import os
+        secret = os.environ.get("NANOBOT_IDENTITY_SECRET") or settings.SECRET_KEY
+        payload = _decode_credential(data["credential"], secret)
+        self.assertIsNotNone(payload)
+        self.assertEqual(payload.get("allowed_ops"), {"read": True, "write": True, "delete": False})
+
+    def test_custom_allowed_ops(self):
+        """Passing allowed_ops param → reflected in credential payload."""
+        allowed = {"read": True, "write": False, "delete": True}
+        data = self._get_credential({"allowed_ops": json.dumps(allowed)})
+        from common.views.agent_views import _decode_credential
+        import os
+        secret = os.environ.get("NANOBOT_IDENTITY_SECRET") or settings.SECRET_KEY
+        payload = _decode_credential(data["credential"], secret)
+        self.assertIsNotNone(payload)
+        self.assertEqual(payload.get("allowed_ops"), allowed)

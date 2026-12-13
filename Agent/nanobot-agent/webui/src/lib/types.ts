@@ -340,6 +340,13 @@ export interface ChatSummary {
 export type WorkspaceAccessMode = "restricted" | "full";
 export type WebuiDefaultAccessMode = "default" | "full";
 
+/** CRM operation-type permissions for the current AI agent session. */
+export interface CrmOperationPermissions {
+  read: boolean;
+  write: boolean;
+  delete: boolean;
+}
+
 export interface WorkspaceScopePayload {
   project_path: string;
   project_name?: string;
@@ -1422,13 +1429,8 @@ export type Outbound =
       quoted_context?: string;
       /** CRM modules this chat is scoped to (prompt-level guidance). Empty = unrestricted. */
       crm_modules?: string[];
-      /** Lightweight page/entity identifiers supplied by the host. The backend
-       *  resolves names/activities under the caller identity. */
-      op_context?: {
-        module?: string;
-        path?: string;
-        selected?: { entity_type: string; id: string };
-      };
+      /** CRM operation-type permissions carried into the MCP call credential. */
+      crm_operation_permissions?: CrmOperationPermissions;
       workspace_scope?: WorkspaceScopePayload;
       turn_id?: string;
       /** Marks messages sent by the embedded WebUI, without changing the

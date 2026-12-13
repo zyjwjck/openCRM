@@ -1,0 +1,206 @@
+- generic [ref=f24e2]:
+  - generic [ref=f24e3]:
+    - generic [ref=f24e6]:
+      - list [ref=f24e8]:
+        - listitem [ref=f24e9]:
+          - link "Logo AICRM openCRM" [ref=f24e10] [cursor=pointer]:
+            - /url: /
+            - img "Logo" [ref=f24e12]
+            - generic [ref=f24e13]:
+              - generic [ref=f24e14]: AICRM
+              - generic [ref=f24e15]: openCRM
+      - generic [ref=f24e16]:
+        - generic [ref=f24e17]:
+          - generic [ref=f24e18]: AI
+          - list [ref=f24e20]:
+            - listitem [ref=f24e21]:
+              - link "Agent" [ref=f24e22] [cursor=pointer]:
+                - /url: /agent
+        - generic [ref=f24e28]:
+          - generic [ref=f24e29]: CRM
+          - list [ref=f24e31]:
+            - listitem [ref=f24e32]:
+              - link "Dashboard" [ref=f24e33] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f24e39]:
+              - link "Leads" [ref=f24e40] [cursor=pointer]:
+                - /url: /leads
+            - listitem [ref=f24e47]:
+              - link "Contacts" [ref=f24e48] [cursor=pointer]:
+                - /url: /contacts
+            - listitem [ref=f24e56]:
+              - link "Accounts" [ref=f24e57] [cursor=pointer]:
+                - /url: /accounts
+            - listitem [ref=f24e63]:
+              - link "Deals" [ref=f24e64] [cursor=pointer]:
+                - /url: /opportunities
+            - listitem [ref=f24e70]:
+              - link "Tickets" [ref=f24e71] [cursor=pointer]:
+                - /url: /cases
+            - listitem [ref=f24e77]:
+              - link "Tasks" [ref=f24e78] [cursor=pointer]:
+                - /url: /tasks
+        - generic [ref=f24e84]:
+          - generic [ref=f24e85]: Sales
+          - list [ref=f24e87]:
+            - listitem [ref=f24e88]:
+              - link "All Invoices" [ref=f24e89] [cursor=pointer]:
+                - /url: /invoices
+            - listitem [ref=f24e95]:
+              - link "Estimates" [ref=f24e96] [cursor=pointer]:
+                - /url: /estimates
+            - listitem [ref=f24e103]:
+              - link "Products" [ref=f24e104] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=f24e111]:
+              - link "Recurring" [ref=f24e112] [cursor=pointer]:
+                - /url: /recurringInvoices
+            - listitem [ref=f24e120]:
+              - link "Templates" [ref=f24e121] [cursor=pointer]:
+                - /url: /invoicesTemplates
+            - listitem [ref=f24e129]:
+              - link "Reports" [ref=f24e130] [cursor=pointer]:
+                - /url: /salesReports
+            - listitem [ref=f24e135]:
+              - link "Commission" [ref=f24e136] [cursor=pointer]:
+                - /url: /commission
+      - list [ref=f24e143]:
+        - listitem [ref=f24e144]:
+          - button "Collapse sidebar" [ref=f24e145]
+        - listitem [ref=f24e150]:
+          - button "US user1 user1@example.com" [ref=f24e151]:
+            - generic [ref=f24e152]: US
+            - generic [ref=f24e155]:
+              - generic [ref=f24e156]: user1
+              - generic [ref=f24e157]: user1@example.com
+      - button "Toggle Sidebar" [ref=f24e161]
+    - main [ref=f24e162]:
+      - main [ref=f24e163]:
+        - generic [ref=f24e165]:
+          - generic [ref=f24e167]:
+            - heading "Leads" [level=1] [ref=f24e168]
+            - paragraph [ref=f24e171]: 5 of 5 Leads
+          - generic [ref=f24e173]:
+            - group "View mode toggle" [ref=f24e174]:
+              - button "Table view" [pressed] [ref=f24e175]:
+                - generic [ref=f24e178]: Table
+              - button "Kanban view" [ref=f24e179]:
+                - generic [ref=f24e185]: Kanban
+            - generic [ref=f24e187]:
+              - button "All 5" [ref=f24e188]:
+                - text: All
+                - generic [ref=f24e189]: "5"
+              - button "Open 3" [ref=f24e190]:
+                - text: Open
+                - generic [ref=f24e191]: "3"
+              - button "Lost 2" [ref=f24e192]:
+                - text: Lost
+                - generic [ref=f24e193]: "2"
+            - button "Filters" [ref=f24e195]
+            - button "Columns 7/12" [ref=f24e196]:
+              - text: Columns
+              - generic [ref=f24e197]: 7/12
+            - button "AI Assistant" [ref=f24e198]
+            - button "New Lead" [ref=f24e199]
+        - generic [ref=f24e202]:
+          - table [ref=f24e204]:
+            - rowgroup [ref=f24e205]:
+              - row [ref=f24e206]:
+                - columnheader [ref=f24e207]
+                - columnheader "Title" [ref=f24e208]
+                - columnheader "Name" [ref=f24e209]
+                - columnheader "Company" [ref=f24e210]
+                - columnheader "Email" [ref=f24e211]
+                - columnheader "Status" [ref=f24e212]
+                - columnheader "Rating" [ref=f24e213]
+                - columnheader "Created" [ref=f24e214]
+            - rowgroup [ref=f24e215]:
+              - row [ref=f24e216] [cursor=pointer]:
+                - cell [ref=f24e217]:
+                  - button [ref=f24e218]
+                - cell [ref=f24e228]:
+                  - button "Enterprise Deal" [ref=f24e229]
+                - cell "Joseph Ford" [ref=f24e230]
+                - cell [ref=f24e232]:
+                  - button "Johnson, Williams and Cox" [ref=f24e233]
+                - cell [ref=f24e240]:
+                  - button "hallcurtis@morrison.net" [ref=f24e241]
+                - cell [ref=f24e242]:
+                  - button "In Process" [ref=f24e243]
+                - cell [ref=f24e246]:
+                  - button "D - Low Value" [ref=f24e247]
+                - cell "Feb 7, 2026" [ref=f24e250]
+              - row [ref=f24e252] [cursor=pointer]:
+                - cell [ref=f24e253]:
+                  - button [ref=f24e254]
+                - cell [ref=f24e264]:
+                  - button "Open-architected reciprocal contingency Opportunity" [ref=f24e265]
+                - cell "Shari Johnson" [ref=f24e266]
+                - cell [ref=f24e268]:
+                  - button "Garza-Hernandez" [ref=f24e269]
+                - cell [ref=f24e276]:
+                  - button "ssims@henry-riley.biz" [ref=f24e277]
+                - cell [ref=f24e278]:
+                  - button "Recycled" [ref=f24e279]
+                - cell [ref=f24e282]:
+                  - button "A - High Value" [ref=f24e283]
+                - cell "Feb 7, 2026" [ref=f24e286]
+              - row [ref=f24e288] [cursor=pointer]:
+                - cell [ref=f24e289]:
+                  - button [ref=f24e290]
+                - cell [ref=f24e300]:
+                  - button "Product Inquiry" [ref=f24e301]
+                - cell "Nicole Lopez" [ref=f24e302]
+                - cell [ref=f24e304]:
+                  - button "Kidd PLC" [ref=f24e305]
+                - cell [ref=f24e312]:
+                  - button "nicoleromero@montoya.net" [ref=f24e313]
+                - cell [ref=f24e314]:
+                  - button "Recycled" [ref=f24e315]
+                - cell [ref=f24e318]:
+                  - button "A - High Value" [ref=f24e319]
+                - cell "Feb 7, 2026" [ref=f24e322]
+              - row [ref=f24e324] [cursor=pointer]:
+                - cell [ref=f24e325]:
+                  - button [ref=f24e326]
+                - cell [ref=f24e336]:
+                  - button "Public-key intermediate conglomeration Opportunity" [ref=f24e337]
+                - cell "Francesca Ellis" [ref=f24e338]
+                - cell [ref=f24e340]:
+                  - button "Sharp Inc" [ref=f24e341]
+                - cell [ref=f24e348]:
+                  - button "dsimon@ball.com" [ref=f24e349]
+                - cell [ref=f24e350]:
+                  - button "Assigned" [ref=f24e351]
+                - cell [ref=f24e354]:
+                  - button "B - Potential" [ref=f24e355]
+                - cell "Feb 7, 2026" [ref=f24e358]
+              - row [ref=f24e360] [cursor=pointer]:
+                - cell [ref=f24e361]:
+                  - button [ref=f24e362]
+                - cell [ref=f24e372]:
+                  - button "New Business Inquiry" [ref=f24e373]
+                - cell "Carl Hernandez" [ref=f24e374]
+                - cell [ref=f24e376]:
+                  - button "Copeland Ltd" [ref=f24e377]
+                - cell [ref=f24e384]:
+                  - button "jessica19@barrett.org" [ref=f24e385]
+                - cell [ref=f24e386]:
+                  - button "In Process" [ref=f24e387]
+                - cell [ref=f24e390]:
+                  - button "A - High Value" [ref=f24e391]
+                - cell "Feb 7, 2026" [ref=f24e394]
+          - generic [ref=f24e396]:
+            - paragraph [ref=f24e398]: Showing 1–5 of 5 results
+            - generic [ref=f24e399]:
+              - generic [ref=f24e400]:
+                - generic [ref=f24e401]: Rows
+                - button "10" [ref=f24e402]
+              - generic [ref=f24e408]:
+                - button "Previous" [disabled]
+                - generic [ref=f24e409]:
+                  - generic [ref=f24e410]: "1"
+                  - generic [ref=f24e411]: /
+                  - generic [ref=f24e412]: "1"
+                - button "Next" [disabled]
+  - region "Notifications alt+T"

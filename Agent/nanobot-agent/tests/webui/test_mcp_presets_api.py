@@ -69,14 +69,10 @@ def test_mcp_presets_payload_lists_supported_cards(tmp_path, monkeypatch: pytest
     assert {
         "browserbase",
         "playwright",
-        "github",
-        "figma",
-        "context7",
         "firecrawl",
         "parallel-search",
         "exa",
         "microsoft-learn",
-        "aws-docs",
         "brave-search",
         "postman",
         "xmind",
@@ -273,31 +269,6 @@ def test_enable_requires_missing_secret(tmp_path, monkeypatch: pytest.MonkeyPatc
     assert exc.value.status == 400
     assert "Browserbase API key" in exc.value.message
 
-
-def test_enable_context7_optional_api_key_appends_arg(
-    tmp_path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _use_config(tmp_path, monkeypatch)
-
-    payload = mcp_presets_action(
-        "enable",
-        {
-            "name": ["context7"],
-            "context7_api_key": ["ctx7_secret"],
-        },
-    )
-
-    assert "ctx7_secret" not in str(payload)
-    row = next(item for item in payload["presets"] if item["name"] == "context7")
-    assert row["configured"] is True
-    config = load_config()
-    assert config.tools.mcp_servers["context7"].args == [
-        "-y",
-        "@upstash/context7-mcp@latest",
-        "--api-key",
-        "ctx7_secret",
-    ]
 
 
 def test_enable_stdio_preset_uses_config_scoped_cwd(

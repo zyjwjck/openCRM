@@ -689,15 +689,6 @@
   // Current drawer data (either selected lead or create form data)
   const currentDrawerData = $derived(drawerMode === 'create' ? createFormData : drawerData);
 
-  // Lightweight page/entity identifiers for the embedded agent's operation context.
-  const agentPageContext = $derived({
-    module: 'leads',
-    path: $page.url.pathname,
-    ...(drawerMode !== 'create' && drawerData?.id
-      ? { selected: { entity_type: 'lead', id: String(drawerData.id) } }
-      : {}),
-  });
-
   // Drawer columns with dynamic options for multi-selects
   const drawerColumnsWithOptions = $derived(
     drawerColumns.map((col) => {
@@ -1846,7 +1837,7 @@
         </button>
       </div>
       <div class="min-h-0 flex-1">
-        <NanobotFrame initialCrmModules={['leads']} collectPageContext={true} pageContext={agentPageContext} />
+        <NanobotFrame initialCrmModules={['leads']} sidebarStartsCollapsed={true} />
       </div>
     </aside>
   {/if}

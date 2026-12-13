@@ -261,6 +261,71 @@ def _required_permission(method: str, path: str):
     return None
 
 
+# ============================================================
+# 操作类型分类 (crm-operation-permissions)
+# ============================================================
+# 每个具名工具标注为 read / write / delete 三类之一。
+# crm_api 通用工具按 HTTP 方法动态判定。
+_TOOL_OPERATIONS: dict[str, str] = {
+    # read
+    "lead_list": "read", "lead_detail": "read", "lead_kanban": "read",
+    "lead_pipeline_list": "read", "lead_pipeline_detail": "read",
+    "contact_list": "read", "account_list": "read",
+    "opportunity_list": "read", "case_list": "read", "task_list": "read",
+    "auth_status": "read", "org_list": "read",
+    "my_permissions": "read", "operation_context_read": "read",
+
+    # write
+    "lead_create": "write", "lead_update": "write", "lead_patch": "write",
+    "lead_convert": "write", "lead_move": "write",
+    "lead_pipeline_create": "write", "lead_pipeline_update": "write",
+    "lead_stage_create": "write", "lead_stage_update": "write",
+    "lead_stage_reorder": "write",
+
+    # delete
+    "lead_delete": "delete",
+    "lead_pipeline_delete": "delete",
+    "lead_stage_delete": "delete",
+}
+
+
+def _crm_api_operation(method: str) -> str:
+    """crm_api 通用工具：按 HTTP 方法动态判定操作类型。"""
+    m = (method or "GET").upper()
+    if m == "DELETE":
+        return "delete"
+    if m in ("POST", "PUT", "PATCH"):
+        return "write"
+    return "read"
+
+
+def _check_operation_permission(operation: str) -> dict | None:
+    """操作类型预检：返回 None 表示通过；否则返回 403 错误 dict。
+
+    从 _current_identity 读取 allowed_ops；旧凭证缺失时降级为只读模式。
+    """
+    identity = _current_identity.get()
+    if not identity:
+        return {"__error__": True, "status_code": 401,
+                "message": "未检测到会话身份，已拒绝操作。"}
+
+    allowed_ops = identity.get("allowed_ops")
+    if allowed_ops is None:
+        # 向后兼容：旧凭证无 allowed_ops → 降级为只读
+        allowed_ops = {"read": True, "write": False, "delete": False}
+
+    if not allowed_ops.get(operation, False):
+        granted = [op for op, ok in allowed_ops.items() if ok]
+        return {
+            "__error__": True,
+            "status_code": 403,
+            "message": "操作被拒绝：当前会话未授权「%s」类操作。已授权的操作：%s。" % (
+                operation, granted
+            ),
+        }
+    return None
+
+
 class MCPAuthorizationError(RuntimeError):
     """身份缺失/无法解析/权限不足时抛出，由 safe_call 转为明确的授权错误。"""
 
@@ -544,16 +609,31 @@ def _bind_call_identity():
         "email": str(payload.get("email") or ""),
         "is_admin": bool(payload.get("adm")),
         "credential": credential,
+        # 操作类型许可：旧凭证无此字段时由 _check_operation_permission 降级
+        "allowed_ops": payload.get("allowed_ops"),
     }
     return _current_identity.set(identity)
 
 
 def safe_call(fn):
-    """校验调用方身份并捕获异常，统一返回 {'__error__': True, ...} 格式。"""
+    """校验调用方身份并捕获异常，统一返回 {'__error__': True, ...} 格式。
+
+    操作类型预检：按工具名查 _TOOL_OPERATIONS 表，在调用 fn() 前执行
+    _check_operation_permission。crm_api 按 HTTP 方法动态判定。
+    """
+    tool_name = fn.__name__
     def wrapper(*args, **kwargs):
         identity_token = None
         try:
             identity_token = _bind_call_identity()
+            # 操作类型预检
+            if tool_name == "crm_api":
+                op = _crm_api_operation(kwargs.get("method", "GET"))
+            else:
+                op = _TOOL_OPERATIONS.get(tool_name, "read")
+            denied = _check_operation_permission(op)
+            if denied:
+                return denied
             return fn(*args, **kwargs)
         except MCPAuthorizationError as e:
             return {"__error__": True, "status_code": e.status_code, "message": str(e)}
@@ -1263,6 +1343,58 @@ def crm_api(
                 return {"__error__": True, "message": "body 不是合法 JSON"}
         kw["json"] = body
     return c.request(method, path, **kw)
+
+
+# ============================================================
+# 4b. Operation context (persistent per-user/per-org operation memory)
+# ============================================================
+
+_CRM_CONTEXT_DIR = Path(__file__).resolve().parents[1] / "crm-context"
+
+
+def _operation_context_paths():
+    """Import the shared reader/config from crm-context (path bootstrapped)."""
+    ctx_dir = str(_CRM_CONTEXT_DIR)
+    if ctx_dir not in sys.path:
+        sys.path.insert(0, ctx_dir)
+    from config import load_config
+    from document import doc_paths, read_operations
+
+    return load_config, doc_paths, read_operations
+
+
+@mcp.tool()
+@safe_call
+def operation_context_read() -> dict:
+    """读取「操作上下文」：当前用户在 openCRM 里最近做过什么（按实体记录的创建/更新/删除明细，
+    含时间、动作、实体名称与 ID），以及最近涉及的模块与实体速查。
+
+    这是由 CRM 审计记录持久化的操作历史，与对话记忆（用户和你说过的话）相互独立。
+    当你需要回答「我之前在处理什么」「最近改过哪些线索/工单」之类问题，或想了解用户近期
+    操作偏好时调用本工具。无需传任何参数——系统依据本次会话凭证自动限定为当前用户与
+    当前组织，无法读取其他用户或组织的上下文。
+    """
+    try:
+        identity = _current_identity.get()
+        if not identity:
+            return {"__error__": True, "message": "缺少有效的会话身份，已拒绝读取操作上下文。"}
+        uid = str(identity.get("user_id") or "")
+        oid = str(identity.get("org_id") or "")
+        if not uid or not oid:
+            return {"__error__": True, "message": "会话身份缺少用户或组织标识。"}
+        load_config, _doc_paths, read_operations = _operation_context_paths()
+        cfg = load_config()
+        text = read_operations(cfg.store_root, uid, oid)
+        return {
+            "uid": uid,
+            "org": oid,
+            "enabled": cfg.enabled,
+            "context": text or "（暂无操作上下文记录）",
+        }
+    except MCPAuthorizationError:
+        raise
+    except Exception as e:
+        return {"__error__": True, "message": f"{type(e).__name__}: {e}"}
 
 
 # ============================================================

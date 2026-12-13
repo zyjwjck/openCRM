@@ -69,22 +69,47 @@ def encode_credential(payload: Mapping[str, Any], secret: str) -> str:
     return f"{body}.{_signature(body, secret)}"
 
 
+def normalize_allowed_ops(raw: Any) -> dict[str, bool]:
+    """Normalize a WebUI-supplied operation permission selection.
+
+    ``read`` is always forced to True (immutable). ``write`` defaults to True
+    and ``delete`` to False. Any non-bool value falls back to the default.
+    """
+    data = raw if isinstance(raw, Mapping) else {}
+    read = True
+    write = data.get("write", True)
+    delete = data.get("delete", False)
+    return {
+        "read": read,
+        "write": write if isinstance(write, bool) else True,
+        "delete": delete if isinstance(delete, bool) else False,
+    }
+
+
 def mint_mcp_call_credential(
     identity: CallerIdentity,
     secret: str,
     *,
     ttl_s: int = MCP_CALL_CREDENTIAL_TTL_S,
     now_s: float | None = None,
+    allowed_ops: Mapping[str, Any] | None = None,
 ) -> str:
     """Mint a short-lived signed credential bound to a caller identity.
 
     The MCP server verifies this with the same shared secret scheme and
     exchanges it for a scoped CRM token. The credential is intentionally
     short-lived and never contains passwords or long-lived JWTs.
+
+    ``allowed_ops`` carries the operation-type permissions
+    ({'read': True, 'write': bool, 'delete': bool}) from the WebUI session.
+    When omitted, defaults to read-only (read=True, write=False, delete=False)
+    so credentials without session-level permission selection are safe.
     """
     if not secret or not identity.user_id or not identity.org_id:
         raise ValueError("identity and secret are required to mint an MCP credential")
     now = int(time.time() if now_s is None else now_s)
+    if allowed_ops is None:
+        allowed_ops = {"read": True, "write": False, "delete": False}
     payload = {
         "uid": identity.user_id,
         "oid": identity.org_id,
@@ -93,6 +118,7 @@ def mint_mcp_call_credential(
         "iat": now,
         "exp": now + int(ttl_s),
         "nonce": secrets.token_urlsafe(8),
+        "allowed_ops": dict(allowed_ops),
     }
     return encode_credential(payload, secret)
 

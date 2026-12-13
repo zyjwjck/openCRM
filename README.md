@@ -36,6 +36,10 @@ A quick look at openCRM's interface and its built-in AI agent in action:
 
 ![AI agent Q&A with MCP](.screenshots/智能体问答（含MCP）.png)
 
+**Agent permission scopes**
+
+![Agent permissions](.screenshots/5智能体权限.png)
+
 ## AI Agent Integration (Core Feature)
 
 openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) — an ultra-lightweight (~4,000 lines) personal AI agent framework — combined with an openCRM MCP server that exposes CRM data and actions as tools. The integration is minimal yet powerful:
@@ -69,6 +73,65 @@ openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) 
 │  • Multi-tenant RLS isolation • JWT auth • 7 CRM modules      │
 └───────────────────────────────────────────────────────────────┘
 ```
+
+### Troubleshooting: all CRM MCP tools return 401
+
+The embedded agent MUST run the **in-repo source** of nanobot (installed editable),
+never the PyPI `nanobot-ai` release: upstream 0.5.x has no WebUI-credential ->
+MCP injection, so every CRM MCP tool fails with 401. Three defenses are in
+place; if you still see 401, check in this order:
+
+```bash
+# 1. Confirm which nanobot is loaded (must point into Agent\nanobot-agent):
+.openCRM-venv\Scripts\python.exe -c "import nanobot; print(nanobot.__file__)"
+
+# 2. Reinstall the source version if it does not:
+.openCRM-venv\Scripts\python.exe -m pip install -e Agent\nanobot-agent --no-deps --force-reinstall
+
+# 3. Run start-all.bat - it self-heals this automatically at startup, and the
+#    Django backend prints a (common.E001) warning if the wrong version slips in.
+```
+
+`requirements.txt` pins the local project (`-e Agent/nanobot-agent`), so a
+fresh `pip install -r requirements.txt` can never install the wrong version.
+
+### CRM Operation Context (Operation Memory)
+
+openCRM automatically tracks what each user does in the CRM and feeds that
+context to the AI agent, so the agent can answer questions like *"what did I
+just do?"* or *"summarize my recent activity"* without any manual logging.
+
+**How it works:**
+
+```
+Django signals (pre_save / post_save)
+        │
+        ▼  writes per-user, per-org markdown file
+   Agent/crm-context/store/{user_id}/{org_id}/operations.md
+        │
+        ▼  operation_context_read (MCP tool)
+   nanobot agent answers in natural language
+```
+
+- **Automatic capture** — Django `signals.py` hooks into every CRM model
+  save (leads, accounts, contacts, opportunities, cases, tasks, invoices…) and
+  records a human-readable line with a Chinese field label, e.g.
+  `客户 123公司 → 12306公司` or `线索 张三 状态: 新 → 已联系`.
+- **Per-user isolation** — files are stored under
+  `Agent/crm-context/store/{User.id}/{org_id}/operations.md`, so each user
+  only sees their own activity history.
+- **MCP tool** — the `operation_context_read` tool (exposed by the
+  `openCRM-MCP` server at `:8101`) reads the current user's file and returns
+  the content to the agent.
+- **Credential chain** — the signed WebUI credential (`user_id` / `org_id`)
+  is injected into every MCP call by the in-repo nanobot source, so the MCP
+  server knows which user's file to read — no 401, no cross-user leak.
+
+**No manual startup required** — `Agent/crm-context/` is a pure Python library
+(no server process). Writing happens inside Django (auto-reload picks up code
+changes); reading happens inside the MCP server process (restart
+`start-mcp.bat` after editing `Agent/mcp/opencrm_server.py` or
+`Agent/crm-context/` code).
 
 ## Features
 
@@ -155,6 +218,14 @@ source .openCRM-venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
+
+# REQUIRED: install nanobot from the in-repo SOURCE, not PyPI.
+# The upstream nanobot-ai 0.5.x lacks our WebUI-credential -> MCP injection and
+# makes every CRM MCP tool fail with 401. requirements.txt deliberately does NOT
+# install nanobot; run this from the repo root (exit backend/ first):
+#   cd ..
+#   .openCRM-venv\Scripts\python.exe -m pip install -e Agent\nanobot-agent --no-deps
+# (or simply run start-all.bat, which enforces this automatically at startup)
 
 # Set up environment variables
 cp .env.example .env

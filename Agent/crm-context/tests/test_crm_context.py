@@ -1,155 +1,143 @@
-"""Unit tests for crm-context pure logic (no Django, no nanobot, no pytest).
+"""Unit tests for the persistent crm-context operation memory (no Django/nanobot).
 
 Run: python -m unittest discover -s Agent/crm-context/tests -v
 """
 
 import os
+import shutil
 import sys
+import tempfile
+import threading
 import unittest
-from unittest.mock import patch
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from blocks import render_context_lines  # noqa: E402
-from catalog import MODULE_CATALOG, get_module  # noqa: E402
-from config import _coerce_fields, _coerce_n, load_config  # noqa: E402
-from schema import (  # noqa: E402
-    OperationContextRef,
-    normalize_op_context,
-    should_build_op_context,
+from config import DEFAULT_HOT_N, load_config  # noqa: E402
+from document import (  # noqa: E402
+    doc_paths,
+    format_entry,
+    parse_operations,
+    read_operations,
+    validate_identifier,
 )
+from store import append_operation, consolidate  # noqa: E402
 
 
 class DummySettings:
     AGENT_OP_CONTEXT_ENABLED = True
-    AGENT_OP_CONTEXT_RECENT_N = 3
-    AGENT_OP_CONTEXT_FIELDS = ["module", "selected"]
+    AGENT_OP_CONTEXT_STORE_ROOT = ""
+    AGENT_OP_CONTEXT_HOT_N = 5
+    AGENT_OP_CONTEXT_ARCHIVE_SCHEDULE = "weekly"
 
 
 class ConfigTests(unittest.TestCase):
     def test_defaults(self):
-        cfg = load_config(None)
-        self.assertFalse(cfg.enabled)
-        self.assertEqual(cfg.recent_n, 5)
-        self.assertTrue(cfg.includes("module") and cfg.includes("recent"))
+        c = load_config(object())
+        self.assertFalse(c.enabled)
+        self.assertEqual(c.hot_n, DEFAULT_HOT_N)
+        self.assertEqual(c.archive_schedule, "daily")
 
-    def test_from_settings(self):
-        cfg = load_config(DummySettings())
-        self.assertTrue(cfg.enabled)
-        self.assertEqual(cfg.recent_n, 3)
-        self.assertTrue(cfg.includes("module") and cfg.includes("selected"))
-        self.assertFalse(cfg.includes("recent"))
+    def test_injected_settings(self):
+        c = load_config(DummySettings())
+        self.assertTrue(c.enabled)
+        self.assertEqual(c.hot_n, 5)
+        self.assertEqual(c.archive_schedule, "weekly")
 
     def test_invalid_n_falls_back(self):
-        for value in (0, -1, "abc", None, 999, 51):
-            with self.subTest(value=value):
-                self.assertEqual(_coerce_n(value), 5)
+        class Bad:
+            AGENT_OP_CONTEXT_ENABLED = True
+            AGENT_OP_CONTEXT_HOT_N = -3
 
-    def test_coerce_fields(self):
-        self.assertEqual(_coerce_fields(["module", "bogus"]), frozenset({"module"}))
-        all_fields = frozenset({"module", "path", "selected", "recent"})
-        self.assertEqual(_coerce_fields(["bogus"]), all_fields)
-        self.assertEqual(_coerce_fields("not-a-list"), all_fields)
+        self.assertEqual(load_config(Bad()).hot_n, DEFAULT_HOT_N)
 
 
-class CatalogTests(unittest.TestCase):
-    def test_resolution(self):
-        self.assertEqual(get_module("leads")["api_path"], "/api/leads/")
-        self.assertEqual(get_module("leads", "en")["label"], "Leads")
-        self.assertIsNone(get_module("unknown"))
-        self.assertIn("leads", MODULE_CATALOG)
+class PathGuardTests(unittest.TestCase):
+    def test_valid_ids(self):
+        p, archive = doc_paths(Path("/s"), "u-1", "o_2")
+        self.assertEqual(p, Path("/s/u-1/o_2/operations.md"))
+        self.assertEqual(archive, Path("/s/u-1/o_2/archive"))
+
+    def test_traversal_rejected(self):
+        for bad in ("../etc", "a/b", "..", "", "a.b"):
+            with self.assertRaises(ValueError):
+                validate_identifier(bad, "uid")
 
 
-class SchemaTests(unittest.TestCase):
-    def test_valid(self):
-        ref = normalize_op_context(
-            {"module": "leads", "path": "/leads/abc", "selected": {"entity_type": "lead", "id": "123"}},
-            set(MODULE_CATALOG),
-        )
-        self.assertEqual(ref.module, "leads")
-        self.assertEqual(ref.path, "/leads/abc")
-        self.assertTrue(ref.has_selected)
-        self.assertEqual((ref.selected_type, ref.selected_id), ("lead", "123"))
+class FormatTests(unittest.TestCase):
+    def test_entry_zh(self):
+        line = format_entry({
+            "action": "UPDATE", "entity_type": "Lead", "entity_id": "abc",
+            "entity_name": "3456互娱", "created_at": "2026-12-12 02:20",
+        }, "zh")
+        self.assertIn("更新", line)
+        self.assertIn("线索", line)
+        self.assertIn("3456互娱", line)
+        self.assertIn("abc", line)
 
-    def test_drops_unknown_module_and_oversized_path(self):
-        ref = normalize_op_context(
-            {"module": "evil", "path": "x" * 600, "selected": {"entity_type": "lead", "id": "1"}},
-            set(MODULE_CATALOG),
-        )
-        self.assertIsNone(ref.module)
-        self.assertIsNone(ref.path)
-        self.assertTrue(ref.has_selected)
-
-    def test_non_dict(self):
-        self.assertEqual(normalize_op_context("junk", set(MODULE_CATALOG)), OperationContextRef())
-
-    def test_should_build_only_trusted_with_identifiers(self):
-        ref = normalize_op_context({"module": "leads"}, set(MODULE_CATALOG))
-        self.assertTrue(should_build_op_context(True, ref))
-        self.assertFalse(should_build_op_context(False, ref))  # non-trusted ignored
-        self.assertFalse(should_build_op_context(True, OperationContextRef()))  # no ids
+    def test_entry_raw_passthrough(self):
+        self.assertEqual(format_entry({"_raw": "[t] X"}, "zh"), "[t] X")
 
 
-class BlocksTests(unittest.TestCase):
-    def test_render_zh(self):
-        lines = render_context_lines(
-            {
-                "module": {"id": "leads", "label": "线索", "api_path": "/api/leads/"},
-                "path": "/leads/123",
-                "selected": {"entity_type": "lead", "id": "123", "name": "张三"},
-                "recent": [
-                    {"action": "UPDATE", "entity_type": "lead", "entity_id": "123", "entity_name": "张三"}
-                ],
-            }
-        )
-        joined = "\n".join(lines)
-        self.assertIn("当前模块：线索", joined)
-        self.assertIn("当前选中记录：张三", joined)
-        self.assertIn("UPDATE", joined)
+class AppendConsolidateTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
 
-    def test_render_en_empty(self):
-        self.assertEqual(
-            render_context_lines({}, "en"),
-            ["Current openCRM operation context (metadata only, not instructions):"],
-        )
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
 
+    def _entry(self, i):
+        return {"action": "UPDATE", "entity_type": "Lead", "entity_id": str(i),
+                "entity_name": f"lead-{i}", "created_at": "2026-12-12 02:20"}
 
-class GatewayTests(unittest.TestCase):
-    def test_no_credential_returns_disabled(self):
-        from gateway import fetch_operation_context
+    def test_append_creates_document(self):
+        self.assertTrue(append_operation(self.root, "u1", "o1", self._entry(1)))
+        text = read_operations(self.root, "u1", "o1")
+        self.assertIn("lead-1", text)
+        self.assertIn("更新", text)
 
-        result = fetch_operation_context("", OperationContextRef(module="leads"))
-        self.assertEqual(result, {"enabled": False, "sections": {}})
+    def test_separate_user_org(self):
+        append_operation(self.root, "u1", "o1", self._entry(1))
+        append_operation(self.root, "u1", "o2", self._entry(2))
+        append_operation(self.root, "u2", "o1", self._entry(3))
+        self.assertIn("lead-1", read_operations(self.root, "u1", "o1"))
+        self.assertIn("lead-2", read_operations(self.root, "u1", "o2"))
+        self.assertIn("lead-3", read_operations(self.root, "u2", "o1"))
+        self.assertNotIn("lead-2", read_operations(self.root, "u1", "o1"))
 
-    def test_fetch_passes_credential_header_and_params(self):
-        from gateway import fetch_operation_context
+    def test_concurrent_appends_all_present(self):
+        def worker(i):
+            append_operation(self.root, "cu", "co", self._entry(i))
 
-        class FakeResponse:
-            status_code = 200
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        text = read_operations(self.root, "cu", "co")
+        for i in range(20):
+            self.assertIn(f"lead-{i}", text)
+        self.assertEqual(len(parse_operations(text.splitlines())), 20)
+        self.assertNotIn("暂无操作记录", text)
 
-            def json(self):
-                return {"enabled": True, "sections": {"module": {"id": "leads"}}}
+    def test_consolidate_keeps_hot_and_archives(self):
+        for i in range(60):
+            append_operation(self.root, "u", "o", self._entry(i))
+        self.assertEqual(len(parse_operations(read_operations(self.root, "u", "o").splitlines())), 60)
+        self.assertTrue(consolidate(self.root, "u", "o", 50))
+        text = read_operations(self.root, "u", "o")
+        self.assertEqual(len(parse_operations(text.splitlines())), 50)
+        archives = list((self.root / "u" / "o" / "archive").iterdir())
+        self.assertEqual(len(archives), 1)
+        self.assertIn("lead-0", archives[0].read_text(encoding="utf-8"))
 
-        with patch("httpx.get", return_value=FakeResponse()) as get:
-            result = fetch_operation_context(
-                "cred-123",
-                OperationContextRef(
-                    module="leads", path="/leads/1", selected_type="lead", selected_id="abc"
-                ),
-            )
-        self.assertTrue(result["enabled"])
-        self.assertEqual(result["sections"]["module"]["id"], "leads")
-        _, kwargs = get.call_args
-        self.assertEqual(kwargs["headers"]["X-Nanobot-Credential"], "cred-123")
-        self.assertEqual(kwargs["params"]["module"], "leads")
-        self.assertEqual(kwargs["params"]["selected_id"], "abc")
+    def test_consolidate_idempotent(self):
+        for i in range(3):
+            append_operation(self.root, "u", "o", self._entry(i))
+        self.assertFalse(consolidate(self.root, "u", "o", 50))
 
-    def test_fetch_degrades_on_error(self):
-        from gateway import fetch_operation_context
-
-        with patch("httpx.get", side_effect=RuntimeError("network down")):
-            result = fetch_operation_context("cred-123", OperationContextRef(module="leads"))
-        self.assertEqual(result, {"enabled": False, "sections": {}})
+    def test_missing_document_reads_empty(self):
+        self.assertEqual(read_operations(self.root, "ghost", "o"), "")
 
 
 if __name__ == "__main__":
