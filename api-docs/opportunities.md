@@ -7,28 +7,28 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/opportunities/` | 🔒 | 列表查询 |
+| GET | `/api/opportunities/` | 🔒 | 列出商机（分页） |
 | POST | `/api/opportunities/` | 🔒 | 新建商机 |
-| DELETE | `/api/opportunities/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/opportunities/comment/{id}/` | 🔒 | 删除评论 |
+| DELETE | `/api/opportunities/attachment/{id}/` | 🔒 | 删除商机附件 |
+| DELETE | `/api/opportunities/comment/{id}/` | 🔒 | 删除商机评论 |
 | PATCH | `/api/opportunities/comment/{id}/` | 🔒 | 部分更新评论 |
-| PUT | `/api/opportunities/comment/{id}/` | 🔒 | 全量更新 |
-| DELETE | `/api/opportunities/{id}/` | 🔒 | 删除 |
-| GET | `/api/opportunities/{id}/` | 🔒 | 获取详情 |
+| PUT | `/api/opportunities/comment/{id}/` | 🔒 | 更新商机评论 |
+| DELETE | `/api/opportunities/{id}/` | 🔒 | 删除商机 |
+| GET | `/api/opportunities/{id}/` | 🔒 | 获取商机详情 |
 | PATCH | `/api/opportunities/{id}/` | 🔒 | 部分更新商机 |
 | POST | `/api/opportunities/{id}/` | 🔒 | 编辑商机详情（含附件/评论） |
 | PUT | `/api/opportunities/{id}/` | 🔒 | 新建商机 |
-| GET | `/api/opportunities/{opportunity_id}/line-items/` | 🔒 | List all line items for an opportunity |
-| POST | `/api/opportunities/{opportunity_id}/line-items/` | 🔒 | Create a new line item for an opportunity |
-| DELETE | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | Delete a line item |
-| GET | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | Retrieve a single line item |
-| PUT | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | Update a line item |
+| GET | `/api/opportunities/{opportunity_id}/line-items/` | 🔒 | 列出商机的所有行项目 |
+| POST | `/api/opportunities/{opportunity_id}/line-items/` | 🔒 | 为商机新建行项目 |
+| DELETE | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | 删除行项目 |
+| GET | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | 获取单个行项目 |
+| PUT | `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` | 🔒 | 更新行项目 |
 
 ## 端点详情
 
 ### GET `/api/opportunities/` 🔒
 
-列表查询
+列出商机（分页）
 
 **参数**
 
@@ -119,7 +119,7 @@
 ---
 ### DELETE `/api/opportunities/attachment/{id}/` 🔒
 
-删除
+删除商机附件
 
 **参数**
 
@@ -147,7 +147,7 @@
 ---
 ### DELETE `/api/opportunities/comment/{id}/` 🔒
 
-删除评论
+删除商机评论
 
 **参数**
 
@@ -211,7 +211,7 @@
 ---
 ### PUT `/api/opportunities/comment/{id}/` 🔒
 
-全量更新
+更新商机评论
 
 **参数**
 
@@ -247,7 +247,7 @@
 ---
 ### DELETE `/api/opportunities/{id}/` 🔒
 
-删除
+删除商机
 
 **参数**
 
@@ -275,7 +275,7 @@
 ---
 ### GET `/api/opportunities/{id}/` 🔒
 
-获取详情
+获取商机详情
 
 **参数**
 
@@ -1155,7 +1155,7 @@
 ---
 ### GET `/api/opportunities/{opportunity_id}/line-items/` 🔒
 
-List all line items for an opportunity
+列出商机的所有行项目
 
 **参数**
 
@@ -1210,7 +1210,7 @@ List all line items for an opportunity
 ---
 ### POST `/api/opportunities/{opportunity_id}/line-items/` 🔒
 
-Create a new line item for an opportunity
+为商机新建行项目
 
 **参数**
 
@@ -1272,7 +1272,7 @@ Create a new line item for an opportunity
 ---
 ### DELETE `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` 🔒
 
-Delete a line item
+删除行项目
 
 **参数**
 
@@ -1301,7 +1301,7 @@ Delete a line item
 ---
 ### GET `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` 🔒
 
-Retrieve a single line item
+获取单个行项目
 
 **参数**
 
@@ -1343,7 +1343,7 @@ Retrieve a single line item
 ---
 ### PUT `/api/opportunities/{opportunity_id}/line-items/{line_item_id}/` 🔒
 
-Update a line item
+更新行项目
 
 **参数**
 

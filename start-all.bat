@@ -4,7 +4,7 @@ chcp 65001 >nul
 
 REM ============================================
 REM  openCRM - one-click launcher (Windows)
-REM  Starts: Django backend + SvelteKit frontend + nanobot AI + MCP server
+REM  Starts: Django backend + Vue 3 frontend + nanobot AI + MCP server
 REM  Each service runs in its own window (close that window to stop it).
 REM ============================================
 
@@ -83,17 +83,26 @@ start "openCRM - MCP Server (:8101)" cmd /k "color 3B && cd /d ""%~dp0Agent\mcp"
 
 timeout /t 2 /nobreak >nul
 
-REM ---------- 3. SvelteKit Frontend (green window) ----------
+REM ---------- 3. Vue 3 Frontend (green window) ----------
 REM Auto-detect Node.js from PATH, then common install locations.
-echo [3/4] Starting SvelteKit Frontend on port 5173...
+echo [3/4] Starting Vue 3 Frontend (Vite :5173)...
 set "NODE_FOUND=0"
 where node >nul 2>nul && set "NODE_FOUND=1"
 if %NODE_FOUND%==0 if exist "C:\Program Files\nodejs\node.exe" ( set "PATH=C:\Program Files\nodejs;%PATH%" & set "NODE_FOUND=1" )
 if %NODE_FOUND%==0 if exist "D:\nodejs\node.exe" ( set "PATH=D:\nodejs;%PATH%" & set "NODE_FOUND=1" )
 if %NODE_FOUND%==0 if exist "%LOCALAPPDATA%\Programs\nodejs\node.exe" ( set "PATH=%LOCALAPPDATA%\Programs\nodejs;%PATH%" & set "NODE_FOUND=1" )
-start "openCRM - Frontend (SvelteKit :5173)" cmd /k "color 2F && cd /d ""%~dp0frontend"" && where node >nul 2>nul && ( if exist node_modules ( npm run dev ) else ( echo WARNING: node_modules missing, running npm install first... & npm install & npm run dev ) ) || ( echo ERROR: Node.js not found. & echo Install Node.js (https://nodejs.org) or add its install dir to PATH. & pause )"
+start "openCRM - Frontend (Vue 3 :5173)" cmd /k "color 2F && cd /d ""%~dp0frontend"" && where node >nul 2>nul && ( if exist node_modules ( npm run dev ) else ( echo WARNING: node_modules missing, running npm install first... & npm install & npm run dev ) ) || ( echo ERROR: Node.js not found. & echo Install Node.js (https://nodejs.org) or add its install dir to PATH. & pause )"
 
 timeout /t 2 /nobreak >nul
+
+REM ---------- Vue 3 migration (dual-stack, port 5174) ----------
+REM The legacy SvelteKit frontend above stays on :5173 as the golden baseline.
+REM During migration the Vue 3 frontend runs separately on :5174 so both stacks
+REM can be compared side by side. Start it manually with:
+REM   cd frontend-vue && npm run dev        (Vite is configured with strictPort 5174)
+REM Do NOT change :5173: the nanobot gateway CORS allowlist and WS port logic
+REM are pinned to 5173 (.nanobot/nanobot.config.json, webui bootstrap.ts).
+REM Task group 8 wires this into the one-click script and adds grey-release switching.
 
 REM ---------- wait for MCP server to be ready (prevents "Connection failed") ----------
 echo Waiting for openCRM MCP Server on :8101 ...

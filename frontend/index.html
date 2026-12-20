@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="/assets/fonts/Mona-Sans.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Runtime config injection. Overridden at deploy time; never bake API host at build. -->
+    <script>
+      window.__APP_CONFIG__ = window.__APP_CONFIG__ || {
+        PUBLIC_DJANGO_API_URL: 'http://localhost:8099'
+      };
+    </script>
+    <title>openCRM</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

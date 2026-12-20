@@ -2,6 +2,7 @@ import json
 
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiParameter,
@@ -17,7 +18,6 @@ from common.permissions import HasOrgContext
 from rest_framework.views import APIView
 
 from accounts.models import Account
-from accounts.serializer import AccountSerializer
 from cases import swagger_params
 from cases.models import Case
 from cases.serializer import (
@@ -29,7 +29,14 @@ from cases.serializer import (
 )
 from cases.tasks import send_email_to_assigned_user
 from common.models import Attachments, Comment, Profile, Tags, Teams
-from common.serializer import AttachmentsSerializer, CommentSerializer
+from common.prefetch import case_comment_cache, cases_queryset
+from common.serializer import (
+    AccountOptionSerializer,
+    AttachmentsSerializer,
+    CommentSerializer,
+    CommentWithUserSerializer,
+    ContactOptionSerializer,
+)
 from common.utils import CASE_TYPE, PRIORITY_CHOICE, STATUS_CHOICE
 from contacts.models import Contact
 from contacts.serializer import ContactSerializer
@@ -41,8 +48,8 @@ class CaseListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = cases_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         accounts = Account.objects.filter(org=self.request.profile.org).order_by("-id")
         contacts = Contact.objects.filter(org=self.request.profile.org).order_by("-id")
@@ -95,7 +102,11 @@ class CaseListView(APIView, LimitOffsetPagination):
         context = {}
 
         results_cases = self.paginate_queryset(queryset, self.request, view=self)
-        cases = CaseSerializer(results_cases, many=True).data
+        cases = CaseSerializer(
+            results_cases,
+            many=True,
+            context={"comments_cache": case_comment_cache(results_cases)},
+        ).data
 
         if results_cases:
             offset = queryset.filter(id__gte=results_cases[-1].id).count()
@@ -113,8 +124,15 @@ class CaseListView(APIView, LimitOffsetPagination):
         context["status"] = STATUS_CHOICE
         context["priority"] = PRIORITY_CHOICE
         context["type_of_case"] = CASE_TYPE
-        context["accounts_list"] = AccountSerializer(accounts, many=True).data
-        context["contacts_list"] = ContactSerializer(contacts, many=True).data
+        # The option consumers only read the id and the name of an account and
+        # the id, name and email of a contact, so the whole organisation is not
+        # serialized here.
+        context["accounts_list"] = AccountOptionSerializer(
+            accounts.values("id", "name"), many=True
+        ).data
+        context["contacts_list"] = ContactOptionSerializer(
+            contacts.values("id", "first_name", "last_name", "email"), many=True
+        ).data
         return context
 
     @extend_schema(
@@ -131,8 +149,8 @@ class CaseListView(APIView, LimitOffsetPagination):
                     "status": serializers.ListField(),
                     "priority": serializers.ListField(),
                     "type_of_case": serializers.ListField(),
-                    "accounts_list": AccountSerializer(many=True),
-                    "contacts_list": ContactSerializer(many=True),
+                    "accounts_list": AccountOptionSerializer(many=True),
+                    "contacts_list": ContactOptionSerializer(many=True),
                 },
             )
         },
@@ -557,7 +575,6 @@ class CaseDetailView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         context = {}
-        comment_serializer = CommentSerializer(data=params)
         if self.request.profile.role != "ADMIN" and not self.request.profile.is_admin:
             if not (
                 (self.request.profile.user == self.cases_obj.created_by)
@@ -570,12 +587,19 @@ class CaseDetailView(APIView):
                     },
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        if comment_serializer.is_valid():
-            if params.get("comment"):
-                comment_serializer.save(
-                    case_id=self.cases_obj.id,
-                    commented_by_id=self.request.profile.id,
-                )
+        # The Comment model uses a generic relation (content_type + object_id).
+        # CommentSerializer requires object_id/org, so validating the bare
+        # {"comment": ...} payload always failed and no comment was written
+        # (the endpoint still answered 200). Write the comment directly.
+        if params.get("comment"):
+            case_content_type = ContentType.objects.get_for_model(Case)
+            Comment.objects.create(
+                content_type=case_content_type,
+                object_id=self.cases_obj.id,
+                comment=params.get("comment"),
+                commented_by=self.request.profile,
+                org=self.request.profile.org,
+            )
 
         if self.request.FILES.get("case_attachment"):
             attachment = Attachments()
@@ -745,6 +769,57 @@ class CaseCommentView(APIView):
 
     def get_object(self, pk):
         return self.model.objects.get(pk=pk, org=self.request.profile.org)
+
+    @extend_schema(
+        tags=["Cases"],
+        parameters=swagger_params.organization_params,
+        request=CaseCommentEditSwaggerSerializer,
+        responses={
+            200: inline_serializer(
+                name="CaseCommentCommentCreateResponse",
+                fields={
+                    "error": serializers.BooleanField(),
+                    "message": serializers.CharField(),
+                    "comment": CommentWithUserSerializer(),
+                },
+            )
+        },
+    )
+    def post(self, request, pk, format=None):
+        """Create a new comment for this entity.
+
+        The Comment model uses a generic relation (content_type + object_id),
+        so the comment has to be written with those two fields instead of a
+        <entity>_id - the latter does not exist on the model and silently
+        produced no comment at all.
+        """
+        data = request.data
+        obj = get_object_or_404(Case, pk=pk, org=request.profile.org)
+
+        comment_text = (data.get("comment") or "").strip()
+        if not comment_text:
+            return Response(
+                {"error": True, "errors": "Comment cannot be empty"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        entity_content_type = ContentType.objects.get_for_model(Case)
+        comment_obj = Comment.objects.create(
+            content_type=entity_content_type,
+            object_id=obj.id,
+            comment=comment_text,
+            commented_by=request.profile,
+            org=request.profile.org,
+        )
+
+        return Response(
+            {
+                "error": False,
+                "message": "Comment Created Successfully",
+                "comment": CommentWithUserSerializer(comment_obj).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @extend_schema(
         tags=["Cases"],

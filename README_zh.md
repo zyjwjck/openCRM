@@ -53,7 +53,7 @@ openCRM 的 AI 能力来自 [nanobot](https://github.com/HKUDS/nanobot) —— �
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│  openCRM 前端 (SvelteKit :5173)                                │
+│  openCRM 前端 (Vue 3 + Vite :5173)                             │
 │                                                               │
 │  ┌─────────────────────────────────────────────────────────┐  │
 │  │ /agent 路由                                               │  │
@@ -114,7 +114,7 @@ Django 信号（pre_save / post_save）
 - **MCP 工具** — `operation_context_read` 工具（由 `:8101` 的 `openCRM-MCP` 服务器暴露）读取当前用户的文件并返回内容给智能体
 - **凭证链** — WebUI 签名凭证（`user_id` / `org_id`）由仓库源码版 nanobot 注入到每次 MCP 调用中，MCP 服务器据此知道读哪个用户的文件——无 401、无跨用户泄露
 
-**无需手动启动** — `Agent/crm-context/` 是纯 Python 库（无独立进程）。写入发生在 Django 进程内（代码改动由 auto-reload 自动生效）；读取发生在 MCP 服务器进程内（修改 `Agent/mcp/opencrm_server.py` 或 `Agent/crm-context/` 代码后需重启 `start-mcp.bat`）。
+**无需手动启动** — `Agent/crm-context/` 是纯 Python 库（无独立进程）。写入发生在 Django 进程内（代码改动由 auto-reload 自动生效）；读取发生在 MCP 服务器进程内（修改 `Agent/mcp/opencrm_server.py` 或 `Agent/crm-context/` 代码后需重启 `start-all.bat`）。
 
 ## 功能特性
 
@@ -159,11 +159,11 @@ Django 信号（pre_save / post_save）
 - **AWS SES** 用于电子邮件传递
 
 ### 前端
-- **SvelteKit 2.x** 与 Svelte 5 (runes)
-- **TailwindCSS 4** 用于样式设计
-- **shadcn-svelte** UI 组件
-- **Zod** 用于 schema 验证
-- **Axios** 用于 API 通信
+- **Vue 3** 与 TypeScript、Vite 构建
+- **Vue Router** 路由与 **Pinia** 状态管理
+- **TailwindCSS 4** 样式设计
+- **reka-ui / vue-sonner** 无障碍 UI 组件
+- **Axios** API 通信
 - **Lucide** 图标
 
 ### AI 组件（nanobot）
@@ -281,7 +281,7 @@ nanobot gateway stop
 
 **在 CRM 中使用**：侧边栏 → AI → Agent（或直接访问 `/agent`）。模型 / 提供商的配置都在 nanobot 自身的**设置**面板中完成。
 
-> **MCP 已预配置。** openCRM 自带 `openCRM-MCP` 服务（`Agent/mcp/opencrm_server.py`，以 streamable-HTTP 运行在 `:8101`）。它由 `python Agent/mcp/setup_mcp.py` 自动注册、并由 `start-all.bat` 为你启动。如果你手动启动 nanobot（例如 `nanobot webui`），请先运行 `start-mcp.bat` 以启用 MCP 工具；否则 nanobot 的 MCP 面板会显示 *Connection failed*。
+> **MCP 已预配置。** openCRM 自带 `openCRM-MCP` 服务（`Agent/mcp/opencrm_server.py`，以 streamable-HTTP 运行在 `:8101`）。它由 `python Agent/mcp/setup_mcp.py` 自动注册、并由 `start-all.bat` 为你启动。如果你手动启动 nanobot（例如 `nanobot webui`），请先确认 MCP 服务已启动，否则 nanobot 的 MCP 面板会显示 *Connection failed*。
 
 ### 访问应用
 - **前端**：http://localhost:5173
@@ -320,6 +320,7 @@ nanobot 默认配置和工作空间位于 `~/.nanobot/`。可通过环境变量 
 
 ```
 openCRM/
+├── CHANGELOG.md            # 更新日志
 ├── backend/                 # Django REST API
 │   ├── accounts/           # 账户模块
 │   ├── cases/              # 案例模块
@@ -330,18 +331,17 @@ openCRM/
 │   ├── opportunity/        # 商机模块
 │   ├── tasks/              # 任务模块
 │   └── crm/                # Django 项目设置
-├── frontend/               # SvelteKit 前端
+├── frontend/               # Vue 3 前端
 │   ├── src/
-│   │   ├── lib/
-│   │   │   ├── components/
-│   │   │   │   ├── dashboard/   # 仪表盘小组件（i18n 响应式）
-│   │   │   │   └── layout/      # AppSidebar 等
-│   │   │   └── utils/i18n.js    # 翻译字典与辅助函数
-│   │   └── routes/
-│   │       ├── (app)/agent/     # /agent — 挂载 nanobot 微前端（NanobotFrame.svelte）
-│   │       ├── (app)/           # 其他已认证 CRM 页面
-│   │       └── (no-layout)/     # 登录等无布局认证页面
-│   └── static/                 # 静态资源
+│   │   ├── components/
+│   │   │   ├── common/     # NanobotFrame.vue、ChatPanel.vue 等
+│   │   │   ├── dashboard/  # 仪表盘小组件（i18n 响应式）
+│   │   │   └── layout/     # AppSidebar 等
+│   │   ├── views/          # 页面组件（Leads.vue、Agent.vue 等）
+│   │   ├── stores/         # Pinia 状态管理
+│   │   ├── router/         # Vue Router 配置
+│   │   └── utils/i18n.js   # 翻译字典与辅助函数
+│   └── static/            # 静态资源（static/nanobot-agent/ = 内嵌 WebUI 构建产物）
 ├── Agent/                  # nanobot AI 智能体（源码包）
 │   └── nanobot-agent/       # nanobot 源码树（Python 包 + 内置 WebUI）
 │       ├── docs/           # nanobot 上游文档
@@ -382,9 +382,9 @@ pip-check -H              # 检查过时依赖
 ### 前端命令
 ```bash
 cd frontend
-npm run check             # 类型检查
-npm run lint              # 代码检查
-npm run format            # 格式化代码
+npm run dev                # 启动开发服务器
+npm run build              # 构建生产版本
+npm run check              # 类型检查
 ```
 
 ### AI 智能体命令

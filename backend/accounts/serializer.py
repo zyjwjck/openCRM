@@ -32,6 +32,7 @@ class AccountSerializer(serializers.ModelSerializer):
     cases = serializers.SerializerMethodField()
     tasks = serializers.SerializerMethodField()
     opportunities = serializers.SerializerMethodField()
+    comments = serializers.SerializerMethodField()
 
     @extend_schema_field(str)
     def get_country_display(self, obj):
@@ -59,6 +60,13 @@ class AccountSerializer(serializers.ModelSerializer):
             }
             for o in obj.opportunities.all()
         ]
+
+    @extend_schema_field(list)
+    def get_comments(self, obj):
+        """Return the comments attached to this account (generic relation)."""
+        from common.serializer import comments_for
+
+        return comments_for(obj, cache=self.context.get("comments_cache"))
 
     class Meta:
         model = Account
@@ -99,6 +107,7 @@ class AccountSerializer(serializers.ModelSerializer):
             "created_at",
             "is_active",
             "org",
+            "comments",
         )
 
 

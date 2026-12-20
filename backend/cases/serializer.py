@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from accounts.serializer import AccountSerializer
 from cases.models import Case, CasePipeline, CaseStage
@@ -25,6 +26,14 @@ class CaseSerializer(serializers.ModelSerializer):
     teams = TeamsSerializer(read_only=True, many=True)
     tags = TagsSerializer(read_only=True, many=True)
     org = OrganizationSerializer()
+    comments = serializers.SerializerMethodField()
+
+    @extend_schema_field(list)
+    def get_comments(self, obj):
+        """Return the comments attached to this case (generic relation)."""
+        from common.serializer import comments_for
+
+        return comments_for(obj, cache=self.context.get("comments_cache"))
 
     class Meta:
         model = Case
@@ -45,6 +54,7 @@ class CaseSerializer(serializers.ModelSerializer):
             "assigned_to",
             "tags",
             "org",
+            "comments",
         )
 
 

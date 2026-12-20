@@ -7,10 +7,10 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/api-settings/` | 🔒 | 列表查询 |
+| GET | `/api/api-settings/` | 🔒 | 列出 API 集成设置 |
 | POST | `/api/api-settings/` | 🔒 | 新建/编辑 API 设置（域名） |
-| DELETE | `/api/api-settings/{id}/` | 🔒 | 删除 |
-| GET | `/api/api-settings/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/api-settings/{id}/` | 🔒 | 删除 API 集成设置 |
+| GET | `/api/api-settings/{id}/` | 🔒 | 获取 API 集成设置详情 |
 | PATCH | `/api/api-settings/{id}/` | 🔒 | 部分更新 API 设置 |
 | PUT | `/api/api-settings/{id}/` | 🔒 | 新建/编辑 API 设置（域名） |
 | POST | `/api/auth/login/` | 🟢 | 邮箱密码登录 |
@@ -19,10 +19,10 @@
 | POST | `/api/auth/refresh-token/` | 🟢 | 刷新访问令牌（校验组织成员资格） |
 | POST | `/api/auth/register/` | 🟢 | 注册新用户 account |
 | POST | `/api/auth/switch-org/` | 🔒 | 切换组织并获取新 JWT |
-| GET | `/api/documents/` | 🔒 | 列表查询 |
+| GET | `/api/documents/` | 🔒 | 列出文档 |
 | POST | `/api/documents/` | 🔒 | 新建文档 |
-| DELETE | `/api/documents/{id}/` | 🔒 | 删除 |
-| GET | `/api/documents/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/documents/{id}/` | 🔒 | 删除文档 |
+| GET | `/api/documents/{id}/` | 🔒 | 获取文档详情 |
 | PATCH | `/api/documents/{id}/` | 🔒 | 部分更新文档 |
 | PUT | `/api/documents/{id}/` | 🔒 | 编辑文档 |
 | GET | `/api/org/` | 🔒 | 获取当前用户关联的组织列表 |
@@ -32,34 +32,35 @@
 | GET | `/api/org/{id}/` | 🔒 | 获取组织详情 |
 | PATCH | `/api/org/{id}/` | 🔒 | 部分更新组织详情 |
 | PUT | `/api/org/{id}/` | 🔒 | 更新组织详情 |
-| GET | `/api/profile/` | 🔒 | 列表查询 |
-| PATCH | `/api/profile/` | 🔒 | 部分更新 |
+| GET | `/api/profile/` | 🔒 | 获取当前用户个人资料 |
+| PATCH | `/api/profile/` | 🔒 | 部分更新个人资料 |
 | GET | `/api/tags/` | 🔒 | 列出组织的所有标签 . |
 | POST | `/api/tags/` | 🔒 | 新建标签 (admin only). |
 | DELETE | `/api/tags/{id}/` | 🔒 | 归档标签（软删除） (admin only). |
 | GET | `/api/tags/{id}/` | 🔒 | 获取单个标签 . |
 | PUT | `/api/tags/{id}/` | 🔒 | 更新标签 (admin only). |
 | POST | `/api/tags/{id}/restore/` | 🔒 | 恢复已归档标签 (admin only). |
-| GET | `/api/teams/` | 🔒 | 列表查询 |
+| GET | `/api/teams/` | 🔒 | 列出团队 |
 | POST | `/api/teams/` | 🔒 | 新建/编辑团队 |
-| DELETE | `/api/teams/{id}/` | 🔒 | 删除 |
-| GET | `/api/teams/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/teams/{id}/` | 🔒 | 删除团队 |
+| GET | `/api/teams/{id}/` | 🔒 | 获取团队详情 |
 | PATCH | `/api/teams/{id}/` | 🔒 | 部分更新团队 |
 | PUT | `/api/teams/{id}/` | 🔒 | 新建/编辑团队 |
-| DELETE | `/api/user/{id}/` | 🔒 | 删除 |
-| GET | `/api/user/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/user/{id}/` | 🔒 | 删除用户 |
+| GET | `/api/user/{id}/` | 🔒 | 获取用户详情 |
 | PATCH | `/api/user/{id}/` | 🔒 | 部分更新用户 |
 | PUT | `/api/user/{id}/` | 🔒 | 新建/编辑用户 |
 | POST | `/api/user/{id}/status/` | 🔒 | 用户状态管理 |
-| GET | `/api/users/` | 🔒 | 列表查询 |
+| POST | `/api/user/{id}/password/` | 🔒 | 重设用户密码（admin only） |
+| GET | `/api/users/` | 🔒 | 列出用户（分页） |
 | POST | `/api/users/` | 🔒 | 新建/编辑用户 |
-| GET | `/api/users/get-teams-and-users/` | 🔒 | 列表查询 |
+| GET | `/api/users/get-teams-and-users/` | 🔒 | 获取团队及用户树形结构 |
 
 ## 端点详情
 
 ### GET `/api/api-settings/` 🔒
 
-列表查询
+列出 API 集成设置
 
 **参数**
 
@@ -127,7 +128,7 @@
 ---
 ### DELETE `/api/api-settings/{id}/` 🔒
 
-删除
+删除 API 集成设置
 
 **参数**
 
@@ -155,7 +156,7 @@
 ---
 ### GET `/api/api-settings/{id}/` 🔒
 
-获取详情
+获取 API 集成设置详情
 
 **参数**
 
@@ -300,11 +301,21 @@
 | `email` | string(email) | ✅ | — | — |
 | `password` | string | ✅ | — | — |
 
-**200** → `application/json`（OpenAPI 未标注 schema）
+**200** → `{access_token, refresh_token, user, current_org?}`
+
+> ⚠ 代码直读：依据 `auth_views.py` 的 `LoginView.post` 实际返回结构（OpenAPI 未标注 schema）。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `access_token` | string | ✅ | JWT 访问令牌 | — |
+| `refresh_token` | string | ✅ | JWT 刷新令牌 | — |
+| `user` | object(UserDetail) | ✅ | 当前用户详情（含 organizations 列表） | 见 `GET /api/auth/me/` 的 `UserDetail` |
+| `current_org` | object | — | 当前组织 `{id, name}`，用户无组织时缺省 | 可空 |
 
 **可能的错误响应（DRF 标准）**
 
-- **400 / 422**: 请求体校验失败（字段缺失、类型错误、约束违反）
+- **400**: 邮箱/密码校验失败（serializer errors）
+- **403**: 用户无权访问指定组织
 
 ---
 ### GET `/api/auth/me/` 🔒
@@ -406,11 +417,19 @@
 | `password` | string | ✅ | — | — |
 | `confirm_password` | string | ✅ | — | — |
 
-**201** → `application/json`（OpenAPI 未标注 schema）
+**201** → `{message, user_id, email}`
+
+> ⚠ 代码直读：依据 `auth_views.py` 的 `RegisterView.post` 实际返回结构（OpenAPI 未标注 schema）。注册后需查收邮件激活链接。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `message` | string | ✅ | 提示信息（含"请查收激活邮件"） | — |
+| `user_id` | string(uuid) | ✅ | 新建用户 ID | — |
+| `email` | string(email) | ✅ | 注册邮箱 | — |
 
 **可能的错误响应（DRF 标准）**
 
-- **400 / 422**: 请求体校验失败（字段缺失、类型错误、约束违反）
+- **400**: 请求体校验失败（邮箱/密码/确认密码不一致等）
 
 ---
 ### POST `/api/auth/switch-org/` 🔒
@@ -447,7 +466,7 @@
 ---
 ### GET `/api/documents/` 🔒
 
-列表查询
+列出文档
 
 **参数**
 
@@ -520,7 +539,7 @@
 ---
 ### DELETE `/api/documents/{id}/` 🔒
 
-删除
+删除文档
 
 **参数**
 
@@ -548,7 +567,7 @@
 ---
 ### GET `/api/documents/{id}/` 🔒
 
-获取详情
+获取文档详情
 
 **参数**
 
@@ -787,6 +806,27 @@
 
 > OpenAPI 未标注；更新成功推断返回 `Organization`
 
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `OrgSettingsSerializer(partial=True)`，下列字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `name` | string | — | 组织名称 | ≤100字符; 可空 |
+| `company_name` | string | — | 公司名称 | ≤255字符 |
+| `logo` | string(binary) | — | Logo 图片 | 可空 |
+| `address_line` | string | — | 地址 | ≤255字符 |
+| `city` | string | — | 城市 | ≤100字符 |
+| `state` | string | — | 州/省 | ≤100字符 |
+| `postcode` | string | — | 邮编 | ≤20字符 |
+| `country` | string | — | 国家 | ≤3字符 |
+| `phone` | string | — | 电话 | ≤25字符 |
+| `email` | string(email) | — | 邮箱 | — |
+| `website` | string(uri) | — | 网站 | — |
+| `tax_id` | string | — | 税号 | ≤50字符 |
+| `default_currency` | enum | — | 默认币种 | 默认 USD |
+| `default_country` | string | — | 默认国家 | ≤2字符; 可空 |
+
 **可能的错误响应（DRF 标准）**
 
 - **400 / 422**: 请求体校验失败（字段缺失、类型错误、约束违反）
@@ -898,7 +938,7 @@
 ---
 ### GET `/api/profile/` 🔒
 
-列表查询
+获取当前用户个人资料
 
 **参数**
 
@@ -925,7 +965,7 @@
 ---
 ### PATCH `/api/profile/` 🔒
 
-部分更新
+部分更新个人资料
 
 **参数**
 
@@ -1164,6 +1204,8 @@
 | `id` | path | string | ✅ | — |
 | `org` | header | string | — | — |
 
+**请求体**：无。无需请求体（软删除恢复动作，ID 从路径传入）。
+
 **200** → `TagRestoreResponse`
 
 **Schema: `TagRestoreResponse`**
@@ -1191,7 +1233,7 @@
 ---
 ### GET `/api/teams/` 🔒
 
-列表查询
+列出团队
 
 **参数**
 
@@ -1263,7 +1305,7 @@
 ---
 ### DELETE `/api/teams/{id}/` 🔒
 
-删除
+删除团队
 
 **参数**
 
@@ -1291,7 +1333,7 @@
 ---
 ### GET `/api/teams/{id}/` 🔒
 
-获取详情
+获取团队详情
 
 **参数**
 
@@ -1415,7 +1457,7 @@
 ---
 ### DELETE `/api/user/{id}/` 🔒
 
-删除
+删除用户
 
 **参数**
 
@@ -1442,7 +1484,7 @@
 ---
 ### GET `/api/user/{id}/` 🔒
 
-获取详情
+获取用户详情
 
 **参数**
 
@@ -1618,9 +1660,43 @@
 - **403**: 无权限访问该资源（org 不匹配或无角色）
 
 ---
+### POST `/api/user/{id}/password/` 🔒
+
+重设指定用户的登录密码。仅组织管理员（profile.role = ADMIN 或 superuser）可调用，非管理员返回 403。密码以 Django `make_password` 哈希后保存，长度须 ≥ 8 字符。
+
+> ⚠ 代码直读（OpenAPI 快照未收录）：依据 `backend/common/views/user_views.py` 的 `UserPasswordView`。
+
+**参数**
+
+| 参数 | 位置 | 类型 | 必填 | 说明 |
+|------|------|------|------|------|
+| `id` | path | string(uuid) | ✅ | 目标用户的 User ID |
+| `org` | header | string | — | 组织 ID（用于定位该组织内的 profile） |
+
+**请求体** `application/json`
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `password` | string | ✅ | 新密码 | 长度 ≥ 8 字符 |
+
+**200** → `{error: false, message: "Password updated"}`
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功为 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+
+**可能的错误响应**
+
+- **403**: 非管理员（`You do not have permission to perform this action`）
+- **404**: 该组织内找不到对应的用户 profile
+- **400**: 密码缺失或长度不足 8 字符（`Password must be at least 8 characters`）
+- **401**: 未登录或 JWT 过期
+
+---
 ### GET `/api/users/` 🔒
 
-列表查询
+列出用户（分页）
 
 **参数**
 
@@ -1699,7 +1775,7 @@
 ---
 ### GET `/api/users/get-teams-and-users/` 🔒
 
-列表查询
+获取团队及用户树形结构
 
 **参数**
 

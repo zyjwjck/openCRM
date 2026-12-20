@@ -4,13 +4,12 @@ An **AI-native CRM workspace** where an embedded intelligent agent and MCP tools
 
 [![Language Switch](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87%20%F0%9F%87%A8%F0%9F%87%B3-blueviolet.svg)](#language-switch) [中文版本](README_zh.md)
 
-
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![AI Copilot](https://img.shields.io/badge/AI-copilot-blueviolet.svg)
 ![MCP + Agent](https://img.shields.io/badge/MCP%20%2B%20Agent-integration-blue.svg)
 ![SaaS-ready](https://img.shields.io/badge/SaaS-ready-team%20collaboration-green.svg)
 
----
+***
 
 ## Overview
 
@@ -24,17 +23,17 @@ Designed after modern AI SaaS products, openCRM focuses on outcomes rather than 
 
 A quick look at openCRM's interface and its built-in AI agent in action:
 
-| CRM management — leads, accounts, contacts | Quotations, invoices, products |
-| :---: | :---: |
+|      CRM management — leads, accounts, contacts      |                 Quotations, invoices, products                 |
+| :--------------------------------------------------: | :------------------------------------------------------------: |
 | ![CRM management](.screenshots/crm管理，线索、客户、联系人等.png) | ![Quotations, invoices, products](.screenshots/报价单、发票、产品等.png) |
 
-| Invoice edit preview | System reports |
-| :---: | :---: |
+|               Invoice edit preview               |              System reports              |
+| :----------------------------------------------: | :--------------------------------------: |
 | ![Invoice edit preview](.screenshots/发票编辑预览.png) | ![System reports](.screenshots/系统报表.png) |
 
-**AI agent Q&A (with MCP tools)**
+**AI agent Q\&A (with MCP tools)**
 
-![AI agent Q&A with MCP](.screenshots/智能体问答（含MCP）.png)
+![AI agent Q\&A with MCP](.screenshots/智能体问答（含MCP）.png)
 
 **Agent permission scopes**
 
@@ -42,7 +41,7 @@ A quick look at openCRM's interface and its built-in AI agent in action:
 
 ## AI Agent Integration (Core Feature)
 
-openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) — an ultra-lightweight (~4,000 lines) personal AI agent framework — combined with an openCRM MCP server that exposes CRM data and actions as tools. The integration is minimal yet powerful:
+openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) — an ultra-lightweight (\~4,000 lines) personal AI agent framework — combined with an openCRM MCP server that exposes CRM data and actions as tools. The integration is minimal yet powerful:
 
 - **Native micro-frontend embed**: nanobot's React + TypeScript WebUI is built as a mountable module and runs **inside the CRM's own page** (no iframe) at the `/agent` route and the leads AI drawer — same document, shared look and feel, full agent experience out of the box. Gateway HTTP/WS traffic goes through same-origin proxies (`/nanobot-api`, `/nanobot-ws`) to the gateway on port `8765`.
 - **Signed per-user auth**: `/agent` obtains a short-lived, signed credential from the CRM backend (carrying `user_id` / `org_id` / admin flag) and passes it to the mounted agent programmatically — sessions are isolated per user and organization.
@@ -54,7 +53,7 @@ openCRM's AI capabilities come from [nanobot](https://github.com/HKUDS/nanobot) 
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│  openCRM Frontend (SvelteKit :5173)                          │
+│  openCRM Frontend (Vue 3 + Vite :5173)                        │
 │                                                               │
 │  ┌─────────────────────────────────────────────────────────┐  │
 │  │ /agent route                                             │  │
@@ -130,12 +129,13 @@ Django signals (pre_save / post_save)
 **No manual startup required** — `Agent/crm-context/` is a pure Python library
 (no server process). Writing happens inside Django (auto-reload picks up code
 changes); reading happens inside the MCP server process (restart
-`start-mcp.bat` after editing `Agent/mcp/opencrm_server.py` or
+`start-all.bat` after editing `Agent/mcp/opencrm_server.py` or
 `Agent/crm-context/` code).
 
 ## Features
 
 ### Core CRM Modules
+
 - **Leads** — Track and manage sales leads through your pipeline
 - **Accounts** — Manage company / organization records
 - **Contacts** — Store and organize contact information
@@ -145,6 +145,7 @@ changes); reading happens inside the MCP server process (restart
 - **Products & Invoices** — Manage products, create invoices/bills, and analyze reports
 
 ### AI-Powered CRM Copilot (MCP + Agent)
+
 - **CRM Data Stewardship** — Find, update, deduplicate and enrich CRM records through natural-language requests
 - **MCP Tool Orchestration** — Use MCP tools to read/write CRM data and connect external systems within the user's permissions
 - **Intelligent Lead Scoring** — AI-driven lead qualification and prioritization
@@ -155,6 +156,7 @@ changes); reading happens inside the MCP server process (restart
 - **24/7 Market Analysis** — Real-time insights to inform sales and marketing strategies
 
 ### Platform Features
+
 - **Multi-Tenant Architecture** — PostgreSQL RLS for secure data isolation between organizations
 - **JWT Authentication** — Secure token-based authentication
 - **Team Management** — Organize users into teams with role-based access
@@ -167,6 +169,7 @@ changes); reading happens inside the MCP server process (restart
 ## Tech Stack
 
 ### Backend
+
 - **Django 5.x** with Django REST Framework
 - **PostgreSQL** with Row-Level Security (RLS)
 - **Redis** for caching and Celery broker
@@ -176,15 +179,17 @@ changes); reading happens inside the MCP server process (restart
 - **AWS SES** for email delivery
 
 ### Frontend
-- **SvelteKit 2.x** with Svelte 5 (runes)
+
+- **Vue 3** with TypeScript and Vite
+- **Vue Router** for routing and Pinia for state management
 - **TailwindCSS 4** for styling
-- **shadcn-svelte** UI components
-- **Zod** for schema validation
+- **reka-ui / vue-sonner** for accessible UI components
 - **Axios** for API communication
 - **Lucide** icons
 
 ### AI Component (nanobot)
-- **Ultra-lightweight AI framework** — ~4,000 lines of code, Python-native
+
+- **Ultra-lightweight AI framework** — \~4,000 lines of code, Python-native
 - **Native React + TypeScript WebUI** — mounted as a micro-frontend inside the CRM page (no iframe)
 - **Multi-LLM support** — OpenAI, Anthropic, Google, vLLM, etc.
 - **Voice transcription** — clipboard + microphone available in the embedded UI
@@ -193,6 +198,7 @@ changes); reading happens inside the MCP server process (restart
 ## Quick Start
 
 ### Prerequisites
+
 - Python 3.12+
 - Node.js 18+
 - PostgreSQL 14+
@@ -201,12 +207,14 @@ changes); reading happens inside the MCP server process (restart
 ### Installation
 
 #### 1. Clone the repository
+
 ```bash
 git clone https://github.com/zyjwjck/openCRM.git
 cd openCRM
 ```
 
 #### 2. Backend Setup
+
 ```bash
 # Create and activate virtual environment
 cd backend
@@ -242,6 +250,7 @@ python manage.py runserver
 ```
 
 #### 3. Frontend Setup
+
 ```bash
 # In a new terminal, from the project root
 cd frontend
@@ -299,15 +308,16 @@ nanobot gateway stop
 
 **Inside the CRM**: sidebar → AI → Agent (or visit `/agent` directly). Model / Provider configuration happens inside nanobot's own **Settings** panel.
 
-> **MCP is preconfigured.** openCRM ships with an `openCRM-MCP` server (`Agent/mcp/opencrm_server.py`, streamable-HTTP on `:8101`). It is registered automatically by `python Agent/mcp/setup_mcp.py` and started for you by `start-all.bat`. If you launch nanobot manually (e.g. `nanobot webui`), run `start-mcp.bat` first so the MCP tools are available; otherwise nanobot's MCP panel will show *Connection failed*.
+> **MCP is preconfigured.** openCRM ships with an `openCRM-MCP` server (`Agent/mcp/opencrm_server.py`, streamable-HTTP on `:8101`). It is registered automatically by `python Agent/mcp/setup_mcp.py` and started for you by `start-all.bat`. If you launch nanobot manually (e.g. `nanobot webui`), make sure the MCP server is running first so the MCP tools are available; otherwise nanobot's MCP panel will show *Connection failed*.
 
 ### Access the Application
-- **Frontend**: http://localhost:5173
-- **AI Agent**: http://localhost:5173/agent  (nanobot WebUI mounted in-page, no iframe)
-- **API Documentation**: http://localhost:8099/swagger-ui/
-- **Admin Panel**: http://localhost:8099/admin/
-- **nanobot WebUI (direct access)**: http://127.0.0.1:8765
-- **nanobot OpenAI-compatible API**: http://127.0.0.1:8765/v1/...
+
+- **Frontend**: <http://localhost:5173>
+- **AI Agent**: <http://localhost:5173/agent>  (nanobot WebUI mounted in-page, no iframe)
+- **API Documentation**: <http://localhost:8099/swagger-ui/>
+- **Admin Panel**: <http://localhost:8099/admin/>
+- **nanobot WebUI (direct access)**: <http://127.0.0.1:8765>
+- **nanobot OpenAI-compatible API**: <http://127.0.0.1:8765/v1/>...
 
 ## AI Agent Configuration
 
@@ -338,6 +348,7 @@ Full docs at [nanobot.wiki](https://nanobot.wiki/docs/latest/getting-started/nan
 
 ```
 openCRM/
+├── CHANGELOG.md            # Release notes / 更新日志
 ├── backend/                 # Django REST API
 │   ├── accounts/           # Accounts module
 │   ├── cases/              # Cases module
@@ -348,17 +359,16 @@ openCRM/
 │   ├── opportunity/        # Opportunities module
 │   ├── tasks/              # Tasks module
 │   └── crm/                # Django project settings
-├── frontend/               # SvelteKit frontend
+├── frontend/               # Vue 3 frontend
 │   ├── src/
-│   │   ├── lib/
-│   │   │   ├── components/
-│   │   │   │   ├── dashboard/   # Dashboard widgets (i18n reactive)
-│   │   │   │   └── layout/      # AppSidebar, etc.
-│   │   │   └── utils/i18n.js    # Translation dictionaries + helpers
-│   │   └── routes/
-│   │       ├── (app)/agent/     # /agent — mounts nanobot micro-frontend (NanobotFrame.svelte)
-│   │       ├── (app)/           # Other authenticated CRM pages
-│   │       └── (no-layout)/     # Auth pages (login, etc.)
+│   │   ├── components/
+│   │   │   ├── common/     # NanobotFrame.vue, ChatPanel.vue, etc.
+│   │   │   ├── dashboard/  # Dashboard widgets (i18n reactive)
+│   │   │   └── layout/     # AppSidebar, etc.
+│   │   ├── views/          # Page components (Leads.vue, Agent.vue, etc.)
+│   │   ├── stores/         # Pinia state management
+│   │   ├── router/         # Vue Router configuration
+│   │   └── utils/i18n.js   # Translation dictionaries + helpers
 │   └── static/            # Static assets (static/nanobot-agent/ = built hosted WebUI)
 ├── Agent/                  # nanobot AI agent (source bundle)
 │   └── nanobot-agent/       # nanobot source tree (Python package + built-in WebUI)
@@ -389,6 +399,7 @@ python manage.py manage_rls --test        # Test data isolation
 ## Development
 
 ### Backend Commands
+
 ```bash
 cd backend
 pytest                    # Run tests
@@ -398,6 +409,7 @@ pip-check -H              # Check for outdated deps
 ```
 
 ### Frontend Commands
+
 ```bash
 cd frontend
 npm run check             # Type checking
@@ -406,6 +418,7 @@ npm run format            # Formatting
 ```
 
 ### AI Agent Commands
+
 ```bash
 cd Agent/nanobot-agent
 nanobot webui             # Launch gateway + WebUI
@@ -427,8 +440,6 @@ GET/POST       /api/<module>/attachment/<pk>/ # Attachments
 
 Interactive API docs at `/swagger-ui/` when running the backend.
 
-
-
 ## Contributing
 
 We welcome contributions!
@@ -439,15 +450,14 @@ We welcome contributions!
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-
 ## License
 
 MIT License — see [LICENSE](LICENSE) file for details.
 
 ## Acknowledgements
 
-- [**Django-CRM**](https://github.com/MicroPyramid/Django-CRM.git) — CRM platform foundation
-- [**nanobot**](https://github.com/HKUDS/nanobot) — AI agent framework
+- **[Django-CRM](https://github.com/MicroPyramid/Django-CRM.git)** — CRM platform foundation
+- **[nanobot](https://github.com/HKUDS/nanobot)** — AI agent framework
 
 ## Contributors
 
@@ -464,8 +474,8 @@ MIT License — see [LICENSE](LICENSE) file for details.
 - [ ] Advanced analytics dashboard
 - [ ] Integration with more business tools
 
----
+***
 
 <p align="center">
-  <em>openCRM: AI-Agent-Driven Customer Relationship Management</em>
+  <em>openCRM: AI-Native CRM with an Embedded Agent and MCP</em>
 </p>

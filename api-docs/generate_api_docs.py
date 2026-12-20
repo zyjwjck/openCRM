@@ -158,6 +158,8 @@ PATH_MAP = [
     (r"^/api/invoices/templates/", "sales_templates"),
     (r"^/api/invoices/reports/", "sales_reports"),
     (r"^/api/invoices/", "sales_invoices"),
+    (r"^/api/commission/", "commission"),
+    (r"^/api/agent/", "agent"),
     (r"^/api/public/", "public_portal"),
     (r"^/api/auth/", "system"),
     (r"^/api/org/", "system"),
@@ -308,6 +310,49 @@ EN_TO_CN = [
     ("Partial update organization details", "部分更新组织详情"),
     ("Retrieve and update a single invoice", "发票详情 + 更新"),
     ("Get recent activities for the organization", "获取组织最近活动动态"),
+    # 审计补全：以下 summary 此前未映射，导致文档残留英文（见 change api-docs-completeness 任务 4.3）
+    ("Leads Create", "新建线索"),
+    ("Lead Detail", "获取线索详情"),
+    ("Create a new comment for a lead", "新建线索评论"),
+    ("Delete pipeline (soft delete by setting is_active=False).", "删除管道（软删除，设置 is_active=False）"),
+    ("Delete pipeline (soft delete by setting is_active=False)", "删除管道（软删除，设置 is_active=False）"),
+    ("Get pipeline details with all stages.", "获取管道详情（含所有阶段）"),
+    ("Get pipeline details with all stages", "获取管道详情（含所有阶段）"),
+    ("Update pipeline.", "更新管道"),
+    ("Update pipeline", "更新管道"),
+    ("Add a new stage to pipeline.", "在管道中新建阶段"),
+    ("Add a new stage to pipeline", "在管道中新建阶段"),
+    ("Reorder stages by providing ordered list of stage IDs.", "重排阶段（提供有序的阶段 ID 列表）"),
+    ("Reorder stages by providing ordered list of stage IDs", "重排阶段（提供有序的阶段 ID 列表）"),
+    ("Delete stage.", "删除阶段"),
+    ("Delete stage", "删除阶段"),
+    ("Update stage.", "更新阶段"),
+    ("Update stage", "更新阶段"),
+    ("List all line items for an opportunity", "列出商机的所有行项目"),
+    ("Create a new line item for an opportunity", "为商机新建行项目"),
+    ("Delete a line item", "删除行项目"),
+    ("Retrieve a single line item", "获取单个行项目"),
+    ("Update a line item", "更新行项目"),
+    ("Retrieve, update, and delete an estimate", "获取/更新/删除报价单"),
+    ("Retrieve, update, and delete a product", "获取/更新/删除产品"),
+    ("Retrieve, update, and delete a recurring invoice", "获取/更新/删除循环发票"),
+    ("Pause or resume a recurring invoice", "暂停或恢复循环发票"),
+    ("Accounts receivable aging report", "应收账款账龄报表"),
+    ("Dashboard summary for invoices", "发票仪表盘概览"),
+    ("Revenue report with date range and grouping", "营收报表（按日期范围与分组）"),
+    ("Retrieve, update, and delete an invoice template", "获取/更新/删除发票模板"),
+    ("List all boards for the user's organization", "列出组织的所有看板"),
+    ("Create a new board with default columns", "新建看板（含默认列）"),
+    ("List all tasks for a column", "列出列中的所有任务"),
+    ("Create a new task", "新建任务"),
+    ("Delete task", "删除任务"),
+    ("Update task (including moving to different column)", "更新任务（含移动到其他列）"),
+    ("List all columns for a board", "列出看板的所有列"),
+    ("Create a new column", "新建列"),
+    ("Delete board (owner only)", "删除看板（仅所有者）"),
+    ("Get board details with columns and tasks", "获取看板详情（含列与任务）"),
+    ("Partial Board Update", "部分更新看板"),
+    ("Update board", "更新看板"),
 ]
 
 def guess_description(op, schema_name=None, path="", method=""):
@@ -920,6 +965,8 @@ MODULE_TITLE = {
     "sales_recurring": "销售 — 循环发票",
     "sales_templates": "销售 — 模板",
     "sales_reports": "销售 — 报表",
+    "commission": "销售 — 佣金",
+    "agent": "系统集成 — AI Agent",
     "public_portal": "公共门户（无鉴权）",
     "system": "系统与设置",
 }
@@ -929,6 +976,7 @@ MODULE_FILE = {
     "tasks": "tasks.md", "sales_invoices": "sales_invoices.md", "sales_estimates": "sales_estimates.md",
     "sales_products": "sales_products.md", "sales_recurring": "sales_recurring.md",
     "sales_templates": "sales_templates.md", "sales_reports": "sales_reports.md",
+    "commission": "commission.md", "agent": "agent.md",
     "public_portal": "public_portal.md", "system": "system.md",
 }
 MODULE_INTRO = {
@@ -945,6 +993,8 @@ MODULE_INTRO = {
     "sales_recurring": "循环发票（Recurring Invoice）CRUD。GET /api/invoices/recurring/ 返回 **DRF 标准分页**（OpenAPI 无 RecurringInvoice schema，推断用 Invoice）。",
     "sales_templates": "发票/报价单模板 CRUD。GET /api/invoices/templates/ 返回 **DRF 标准分页**。",
     "sales_reports": "销售报表数据（aging/dashboard/revenue 三个 GET 端点）。",
+    "commission": "佣金/提成：策略（policy）CRUD + 佣金条目（entry）查询 + 汇总 + 发票重算。账本只追加、重算生成新行；写操作仅管理员，删除/重算需 confirm=true。",
+    "agent": "AI Agent 集成：nanobot 身份凭证签发、MCP token 兑换、官网表单线索捕获。凭证用 HMAC 签名（有效期 8 小时）；website-lead 为 🟢 但需 credential。",
     "public_portal": "对外公开门户，**🟢 无鉴权**。客户通过 public_token 访问自己的发票/报价单。接受/拒绝报价单也在此。",
     "system": "系统级：认证（JWT 登录/注册/刷新/切换组织）、组织、用户、团队、标签、文档、API 设置、个人资料。",
 }
@@ -952,6 +1002,53 @@ MODULE_INTRO = {
 # ---------------------------------------------------------------------------
 # README
 # ---------------------------------------------------------------------------
+MAINTENANCE_SPEC_LINES = [
+    "## 分析/整理规范",
+    "",
+    "本文档集合遵循以下规范维护，任何新增或修订都应对照执行。",
+    "",
+    "### 数据来源优先级",
+    "",
+    "```",
+    "后端实测 (_probe_data.json)  >  OpenAPI 原始标注 (api_openapi.json)  >  路径/命名推断",
+    "     可信度最高                      可信                        可信度最低（须标记）",
+    "```",
+    "",
+    "- 权威基准：以 `backend/` 下的 `urls.py` / `app_urls` / `api_urls` / `public_urls` 实际路由为准，而非带时间戳的 OpenAPI 快照。",
+    "- 当 OpenAPI 标注与后端实测冲突时，以后端实测为准。",
+    "- 后端无法实测且 OpenAPI 无标注时，才用路径模式 + 命名推断补全，并显式标记。",
+    "",
+    "### 三层可信度标记",
+    "",
+    "| 标记 | 含义 |",
+    "|------|------|",
+    "| ✅ | OpenAPI 原始标注，或后端实测确认 |",
+    "| ⚠ | OpenAPI 未标注，内容为路径/命名推断，可能不完整或有偏差 |",
+    "| 后端实测 | 由探测脚本真实请求得出；若返回错误也如实记录 |",
+    "",
+    "鉴权标记：🔒 = 需要 JWT；🟢 = 无需鉴权（但仍可能依赖其他凭证，如 public token、nanobot credential）。",
+    "",
+    "### 端点信息 7 项要素",
+    "",
+    "每个端点的详情段落必须包含：路径+方法+鉴权、中文描述、参数表、请求体、成功响应、错误响应、数据来源标记。",
+    "",
+    "### 覆盖率审计方法",
+    "",
+    "采用「代码路由清单 vs 文档速览表」双向 diff，路径参数归一化（`{}`）后比对。目标：覆盖率 100%，缺失集合为空。",
+    "审计脚本：`openspec/changes/api-docs-completeness/audit_coverage.py`（在 change 归档后移至 `api-docs/` 维护）。",
+    "",
+    "### 信息深度标准（第二轮优化）",
+    "",
+    "端点覆盖只是第一步，文档还须达到「可契约化消费」的信息深度：",
+    "",
+    "1. **请求体字段表**：非 action 写操作必须有请求体字段表，字段以代码中的 Serializer 为准，不得留空或仅写「推断」。",
+    "2. **action 端点**：publish/cancel/send/toggle 等无 body 的动作端点，必须显式标注「无需请求体」及参数来源。",
+    "3. **响应结构**：每个端点的响应必须有明确结构（字段表 / 分页包裹 / 文件流 / 204 无 body 之一），不得为「application/json 未标注」。认证端点须列出令牌与用户字段。",
+    "4. **语义化描述**：描述须体现端点语义，不得为「列表查询/新建/删除」等通用占位词。",
+    "",
+    "信息深度审计脚本：`openspec/changes/api-docs-completeness/audit_quality.py`，基线 `quality-baseline.md`、最终结果 `quality-final.md`。",
+]
+
 def write_readme(by_module):
     lines = [
         "# openCRM API 接口文档",
@@ -996,7 +1093,8 @@ def write_readme(by_module):
     ]
     domain_map = [
         ("客户关系管理", ["dashboard", "leads", "contacts", "accounts", "opportunities", "cases", "tasks"]),
-        ("销售", ["sales_invoices", "sales_estimates", "sales_products", "sales_recurring", "sales_templates", "sales_reports"]),
+        ("销售", ["sales_invoices", "sales_estimates", "sales_products", "sales_recurring", "sales_templates", "sales_reports", "commission"]),
+        ("系统集成", ["agent"]),
         ("公共门户", ["public_portal"]),
         ("系统与设置", ["system"]),
     ]
@@ -1035,6 +1133,9 @@ def write_readme(by_module):
     lines.append("- ⚠  = OpenAPI 未标注，文档为推断结果（可能不完整或有偏差）")
     lines.append("- 🟢 = 无需鉴权；🔒 = 需要 JWT")
     lines.append("- 所有字段表均展开到最深 10 层 `$ref` 递归，并标注 enum / nullable / 约束（maxLength / pattern / readOnly）")
+    lines.append("")
+
+    lines.extend(MAINTENANCE_SPEC_LINES)
     lines.append("")
 
     lines.append("## 重新生成"); lines.append("")

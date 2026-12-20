@@ -161,7 +161,13 @@ LOGGING = {
     "formatters": {
         "django.server": {
             "()": "django.utils.log.ServerFormatter",
-            "format": "[%(server_time)s] %(message)s",
+            # ServerFormatter only injects `server_time` when the format string
+            # uses the brace style ("{server_time}"). With the percent style the
+            # attribute is never set and every aborted connection blows up with
+            # "KeyError: 'server_time'" plus a full traceback, drowning the real
+            # log output. This is Django's own default spelling.
+            "format": "[{server_time}] {message}",
+            "style": "{",
         },
         "standard": {
             "format": "%(asctime)s | %(levelname)s | User: %(user)s | %(message)s",

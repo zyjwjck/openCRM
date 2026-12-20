@@ -7,12 +7,12 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/cases/` | 🔒 | 列表查询 |
+| GET | `/api/cases/` | 🔒 | 列出工单（支持筛选/排序/分页） |
 | POST | `/api/cases/` | 🔒 | 新建工单 |
-| DELETE | `/api/cases/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/cases/comment/{id}/` | 🔒 | 删除评论 |
+| DELETE | `/api/cases/attachment/{id}/` | 🔒 | 删除工单附件 |
+| DELETE | `/api/cases/comment/{id}/` | 🔒 | 删除工单评论 |
 | PATCH | `/api/cases/comment/{id}/` | 🔒 | 部分更新评论 |
-| PUT | `/api/cases/comment/{id}/` | 🔒 | 全量更新 |
+| PUT | `/api/cases/comment/{id}/` | 🔒 | 更新工单评论 |
 | GET | `/api/cases/kanban/` | 🔒 | 获取看板数据 . |
 | GET | `/api/cases/pipelines/` | 🔒 | 列出组织的所有管道 . |
 | POST | `/api/cases/pipelines/` | 🔒 | 新建管道 . |
@@ -31,8 +31,8 @@
 | POST | `/api/cases/solutions/{id}/unpublish/` | 🔒 | 取消发布解决方案 |
 | DELETE | `/api/cases/stages/{id}/` | 🔒 | 阶段更新/删除 . |
 | PUT | `/api/cases/stages/{id}/` | 🔒 | 阶段更新/删除 . |
-| DELETE | `/api/cases/{id}/` | 🔒 | 删除 |
-| GET | `/api/cases/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/cases/{id}/` | 🔒 | 删除工单 |
+| GET | `/api/cases/{id}/` | 🔒 | 获取工单详情 |
 | PATCH | `/api/cases/{id}/` | 🔒 | 部分更新工单 |
 | POST | `/api/cases/{id}/` | 🔒 | 编辑工单详情（含附件/评论） |
 | PUT | `/api/cases/{id}/` | 🔒 | 新建工单 |
@@ -42,7 +42,7 @@
 
 ### GET `/api/cases/` 🔒
 
-列表查询
+列出工单（支持筛选/排序/分页）
 
 **参数**
 
@@ -391,7 +391,7 @@
 ---
 ### DELETE `/api/cases/attachment/{id}/` 🔒
 
-删除
+删除工单附件
 
 **参数**
 
@@ -419,7 +419,7 @@
 ---
 ### DELETE `/api/cases/comment/{id}/` 🔒
 
-删除评论
+删除工单评论
 
 **参数**
 
@@ -483,7 +483,7 @@
 ---
 ### PUT `/api/cases/comment/{id}/` 🔒
 
-全量更新
+更新工单评论
 
 **参数**
 
@@ -1090,6 +1090,8 @@
 |------|------|------|------|------|
 | `id` | path | string | ✅ | — |
 
+**请求体**：无。该端点为状态动作，无需请求体（ID 从路径传入）。
+
 **200** → `Solution`
 
 **Schema: `Solution`**
@@ -1125,6 +1127,8 @@
 | 参数 | 位置 | 类型 | 必填 | 说明 |
 |------|------|------|------|------|
 | `id` | path | string | ✅ | — |
+
+**请求体**：无。该端点为状态动作，无需请求体（ID 从路径传入）。
 
 **200** → `Solution`
 
@@ -1238,7 +1242,7 @@
 ---
 ### DELETE `/api/cases/{id}/` 🔒
 
-删除
+删除工单
 
 **参数**
 
@@ -1266,7 +1270,7 @@
 ---
 ### GET `/api/cases/{id}/` 🔒
 
-获取详情
+获取工单详情
 
 **参数**
 

@@ -1,3 +1,5 @@
+import json
+
 import pytz
 from django.utils.translation import gettext_lazy as _
 
@@ -497,6 +499,24 @@ def handle_m2m_assignment(
     if objects.exists():
         field.add(*objects)
     return objects
+
+
+def to_id_list(ids):
+    """Normalise a JSON payload of related records into a list of ids.
+
+    M2M payloads arrive either as a JSON string or as a list that may contain
+    bare ids or objects with an `id` key (e.g. `[{"id": 1}, 2]`).
+    """
+    if ids is None:
+        return []
+    if isinstance(ids, str):
+        try:
+            ids = json.loads(ids)
+        except (json.JSONDecodeError, TypeError):
+            return [ids]
+    if not isinstance(ids, (list, tuple)):
+        return [ids]
+    return [item.get("id") if isinstance(item, dict) else item for item in ids]
 
 
 def create_attachment(file, content_object, profile):

@@ -1,0 +1,63 @@
+/* ==========================================================================
+   bits-ui → reka-ui CSS 变量别名层
+
+   背景：旧版（SvelteKit + bits-ui）的组件 class 字符串里直接写死了 `--bits-*`
+   变量名，例如：
+     popover-content.svelte:32   origin-(--bits-popover-content-transform-origin)
+     tooltip-content.svelte:36    origin-(--bits-tooltip-content-transform-origin)
+     select-content.svelte:25,33  max-h-(--bits-select-content-available-height)
+                                  origin-(--bits-select-content-transform-origin)
+                                  h-(--bits-select-anchor-height)
+                                  min-w-(--bits-select-anchor-width)
+     dropdown-menu-content.svelte:32
+                                  max-h-(--bits-dropdown-menu-content-available-height)
+                                  origin-(--bits-dropdown-menu-content-transform-origin)
+     AppSidebar.svelte:500        w-[--bits-dropdown-menu-anchor-width]
+
+   Vue 版改用 reka-ui 后，同语义变量的名字是 `--reka-*`。若直接把 class 里的
+   `--bits-*` 改写成 `--reka-*`，class 字符串就不再与旧版逐字一致——这会破坏
+   「旧版是黄金基线」的保真前提，也让后续视觉回归无法用同一份 class 清单比对。
+
+   因此本文件只做一件事：在「承载 reka 变量的同一元素」上，把旧变量名映射到
+   新变量名。这样：
+     1. class 字符串保持与旧版逐字一致（Tailwind 产物一致）；
+     2. 变量取到与 bits-ui 同语义的值（浮层尺寸/原点一致）。
+
+   实测依据（reka-ui 2.12 dist）：
+     Select/SelectPopperPosition.js:115-119
+       同一元素上设置 --reka-select-content-transform-origin /
+       --reka-select-content-available-width / -available-height /
+       --reka-select-trigger-width / --reka-select-trigger-height
+       （SelectContent 是该元素的子节点，变量可继承到 viewport）
+     DropdownMenu/DropdownMenuContent.js:173-177
+       同一元素上设置 --reka-dropdown-menu-content-transform-origin /
+       -available-width / -available-height / --reka-dropdown-menu-trigger-width /
+       --reka-dropdown-menu-trigger-height
+     Popover/PopoverContentImpl.js:170
+       内联设置 --reka-popover-content-transform-origin
+     Tooltip 同理（--reka-tooltip-content-transform-origin）
+
+   注意：这里的映射是「元素级」的，声明位置必须落在 reka 变量的宿主元素或其
+   后代上，否则 var() 取不到值。
+   ========================================================================== */
+
+[data-slot='popover-content'] {
+  --bits-popover-content-transform-origin: var(--reka-popover-content-transform-origin, 50% 50%);
+}
+
+[data-slot='tooltip-content'] {
+  --bits-tooltip-content-transform-origin: var(--reka-tooltip-content-transform-origin, 50% 50%);
+}
+
+[data-slot='select-content'] {
+  --bits-select-content-transform-origin: var(--reka-select-content-transform-origin, 50% 50%);
+  --bits-select-content-available-height: var(--reka-select-content-available-height, none);
+  --bits-select-anchor-height: var(--reka-select-trigger-height, auto);
+  --bits-select-anchor-width: var(--reka-select-trigger-width, 8rem);
+}
+
+[data-slot='dropdown-menu-content'] {
+  --bits-dropdown-menu-content-transform-origin: var(--reka-dropdown-menu-content-transform-origin, 50% 50%);
+  --bits-dropdown-menu-content-available-height: var(--reka-dropdown-menu-content-available-height, none);
+  --bits-dropdown-menu-anchor-width: var(--reka-dropdown-menu-trigger-width, 8rem);
+}

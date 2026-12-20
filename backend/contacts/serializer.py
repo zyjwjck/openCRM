@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from common.serializer import (
     AttachmentsSerializer,
@@ -21,6 +22,25 @@ class ContactSerializer(serializers.ModelSerializer):
     assigned_to = ProfileSerializer(read_only=True, many=True)
     contact_attachment = AttachmentsSerializer(read_only=True, many=True)
     org = OrganizationSerializer()
+    comments = serializers.SerializerMethodField()
+    # Accounts that linked this contact through their M2M `contacts` field.
+    # Kept separate from `account` (the contact's own nullable FK) so both
+    # association styles remain visible to clients.
+    accounts = serializers.SerializerMethodField()
+
+    @extend_schema_field(list)
+    def get_accounts(self, obj):
+        return [
+            {"id": str(a.id), "name": a.name}
+            for a in obj.account_contacts.all()
+        ]
+
+    @extend_schema_field(list)
+    def get_comments(self, obj):
+        """Return the comments attached to this contact (generic relation)."""
+        from common.serializer import comments_for
+
+        return comments_for(obj, cache=self.context.get("comments_cache"))
 
     class Meta:
         model = Contact
@@ -57,7 +77,9 @@ class ContactSerializer(serializers.ModelSerializer):
             "is_active",
             "org",
             "account",
+            "accounts",
             "contact_attachment",
+            "comments",
         )
 
 

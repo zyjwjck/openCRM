@@ -21,6 +21,7 @@ webui/coverage/
 webui/.vite/
 *.tsbuildinfo
 webui/.verify-*
+playwright-report/
 
 # --- Python bytecode & caches ---
 *.pyc
@@ -108,6 +109,8 @@ temp/
 *.tmp
 exp/
 .playwright-mcp/
+openspec/
+.playwright/
 
 # --- Frontend (legacy) ---
 frontend/node_modules/
@@ -118,7 +121,16 @@ frontend/.env.local
 frontend/package-lock.json
 frontend/pnpm-lock.yaml
 frontend/false/
+frontend-svelte/
+frontend/test-results
+frontend/.pw-logs
 chatbot-webui
+.svelte-kit
+.vite
+
+# --- Frontend (-svelte migration) ---
+frontend-svelte/node_modules/
+frontend-svelte/test-results
 
 # --- openAPI / configs ---
 openapi.json
@@ -135,6 +147,14 @@ start-nanobot.cmd
 mcp/config.json
 Agent/mcp/config.json
 mcp/__pycache__/
+
+# --- Debug / probe / one-off scripts (never commit) ---
+backend/_*
+backend/db.sqlite3.bak-*
+backend/*_probe*_result.txt
+compare_out_*.txt
+/test_*.py
+Agent/crm-context/store/*/
 
 # --- nanobot runtime ---
 .nanobot

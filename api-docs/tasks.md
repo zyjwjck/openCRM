@@ -7,36 +7,36 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/boards/` | 🔒 | List all boards for the user's organization |
-| POST | `/api/boards/` | 🔒 | Create a new board with default columns |
-| GET | `/api/boards/columns/{column_pk}/tasks/` | 🔒 | List all tasks for a column |
-| POST | `/api/boards/columns/{column_pk}/tasks/` | 🔒 | Create a new task |
-| DELETE | `/api/boards/tasks/{id}/` | 🔒 | Delete task |
-| PUT | `/api/boards/tasks/{id}/` | 🔒 | Update task (including moving to different column) |
-| GET | `/api/boards/{board_pk}/columns/` | 🔒 | List all columns for a board |
-| POST | `/api/boards/{board_pk}/columns/` | 🔒 | Create a new column |
-| DELETE | `/api/boards/{id}/` | 🔒 | Delete board (owner only) |
-| GET | `/api/boards/{id}/` | 🔒 | Get board details with columns and tasks |
-| PATCH | `/api/boards/{id}/` | 🔒 | Partial Board Update |
-| PUT | `/api/boards/{id}/` | 🔒 | Update board |
-| GET | `/api/tasks/` | 🔒 | 列表查询 |
+| GET | `/api/boards/` | 🔒 | 列出组织的所有看板 |
+| POST | `/api/boards/` | 🔒 | 新建看板（含默认列） |
+| GET | `/api/boards/columns/{column_pk}/tasks/` | 🔒 | 列出列中的所有任务 |
+| POST | `/api/boards/columns/{column_pk}/tasks/` | 🔒 | 新建任务 |
+| DELETE | `/api/boards/tasks/{id}/` | 🔒 | 删除任务 |
+| PUT | `/api/boards/tasks/{id}/` | 🔒 | 更新任务（含移动到其他列） |
+| GET | `/api/boards/{board_pk}/columns/` | 🔒 | 列出看板的所有列 |
+| POST | `/api/boards/{board_pk}/columns/` | 🔒 | 新建列 |
+| DELETE | `/api/boards/{id}/` | 🔒 | 删除看板（仅所有者） |
+| GET | `/api/boards/{id}/` | 🔒 | 获取看板详情（含列与任务） |
+| PATCH | `/api/boards/{id}/` | 🔒 | 部分更新看板 |
+| PUT | `/api/boards/{id}/` | 🔒 | 更新看板 |
+| GET | `/api/tasks/` | 🔒 | 列出任务（分页） |
 | POST | `/api/tasks/` | 🔒 | 新建任务 |
-| DELETE | `/api/tasks/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/tasks/comment/{id}/` | 🔒 | 删除评论 |
+| DELETE | `/api/tasks/attachment/{id}/` | 🔒 | 删除任务附件 |
+| DELETE | `/api/tasks/comment/{id}/` | 🔒 | 删除任务评论 |
 | PATCH | `/api/tasks/comment/{id}/` | 🔒 | 部分更新评论 |
-| PUT | `/api/tasks/comment/{id}/` | 🔒 | 全量更新 |
+| PUT | `/api/tasks/comment/{id}/` | 🔒 | 更新任务评论 |
 | GET | `/api/tasks/kanban/` | 🔒 | 获取看板数据 . |
 | GET | `/api/tasks/pipelines/` | 🔒 | 列出组织的所有管道 . |
 | POST | `/api/tasks/pipelines/` | 🔒 | 新建管道 . |
-| DELETE | `/api/tasks/pipelines/{id}/` | 🔒 | Delete pipeline (soft delete by setting is_active=False). |
-| GET | `/api/tasks/pipelines/{id}/` | 🔒 | Get pipeline details with all stages. |
-| PUT | `/api/tasks/pipelines/{id}/` | 🔒 | Update pipeline. |
-| POST | `/api/tasks/pipelines/{pipeline_pk}/stages/` | 🔒 | Add a new stage to pipeline. |
-| POST | `/api/tasks/pipelines/{pipeline_pk}/stages/reorder/` | 🔒 | Reorder stages by providing ordered list of stage IDs. |
-| DELETE | `/api/tasks/stages/{id}/` | 🔒 | Delete stage. |
-| PUT | `/api/tasks/stages/{id}/` | 🔒 | Update stage. |
-| DELETE | `/api/tasks/{id}/` | 🔒 | 删除 |
-| GET | `/api/tasks/{id}/` | 🔒 | 获取详情 |
+| DELETE | `/api/tasks/pipelines/{id}/` | 🔒 | 删除管道（软删除，设置 is_active=False） |
+| GET | `/api/tasks/pipelines/{id}/` | 🔒 | 获取管道详情（含所有阶段） |
+| PUT | `/api/tasks/pipelines/{id}/` | 🔒 | 更新管道 |
+| POST | `/api/tasks/pipelines/{pipeline_pk}/stages/` | 🔒 | 在管道中新建阶段 |
+| POST | `/api/tasks/pipelines/{pipeline_pk}/stages/reorder/` | 🔒 | 重排阶段（提供有序的阶段 ID 列表） |
+| DELETE | `/api/tasks/stages/{id}/` | 🔒 | 删除阶段 |
+| PUT | `/api/tasks/stages/{id}/` | 🔒 | 更新阶段 |
+| DELETE | `/api/tasks/{id}/` | 🔒 | 删除任务 |
+| GET | `/api/tasks/{id}/` | 🔒 | 获取任务详情 |
 | PATCH | `/api/tasks/{id}/` | 🔒 | 部分更新任务 |
 | POST | `/api/tasks/{id}/` | 🔒 | 编辑任务详情（含附件/评论） |
 | PUT | `/api/tasks/{id}/` | 🔒 | 新建任务 |
@@ -46,7 +46,7 @@
 
 ### GET `/api/boards/` 🔒
 
-List all boards for the user's organization
+列出组织的所有看板
 
 **参数**
 
@@ -108,7 +108,7 @@ List all boards for the user's organization
 ---
 ### POST `/api/boards/` 🔒
 
-Create a new board with default columns
+新建看板（含默认列）
 
 **参数**
 
@@ -174,7 +174,7 @@ Create a new board with default columns
 ---
 ### GET `/api/boards/columns/{column_pk}/tasks/` 🔒
 
-List all tasks for a column
+列出列中的所有任务
 
 **参数**
 
@@ -229,7 +229,7 @@ List all tasks for a column
 ---
 ### POST `/api/boards/columns/{column_pk}/tasks/` 🔒
 
-Create a new task
+新建任务
 
 **参数**
 
@@ -306,7 +306,7 @@ Create a new task
 ---
 ### DELETE `/api/boards/tasks/{id}/` 🔒
 
-Delete task
+删除任务
 
 **参数**
 
@@ -327,7 +327,7 @@ Delete task
 ---
 ### PUT `/api/boards/tasks/{id}/` 🔒
 
-Update task (including moving to different column)
+更新任务（含移动到其他列）
 
 **参数**
 
@@ -404,7 +404,7 @@ Update task (including moving to different column)
 ---
 ### GET `/api/boards/{board_pk}/columns/` 🔒
 
-List all columns for a board
+列出看板的所有列
 
 **参数**
 
@@ -472,7 +472,7 @@ List all columns for a board
 ---
 ### POST `/api/boards/{board_pk}/columns/` 🔒
 
-Create a new column
+新建列
 
 **参数**
 
@@ -556,7 +556,7 @@ Create a new column
 ---
 ### DELETE `/api/boards/{id}/` 🔒
 
-Delete board (owner only)
+删除看板（仅所有者）
 
 **参数**
 
@@ -577,7 +577,7 @@ Delete board (owner only)
 ---
 ### GET `/api/boards/{id}/` 🔒
 
-Get board details with columns and tasks
+获取看板详情（含列与任务）
 
 **参数**
 
@@ -632,7 +632,7 @@ Get board details with columns and tasks
 ---
 ### PATCH `/api/boards/{id}/` 🔒
 
-Partial Board Update
+部分更新看板
 
 **参数**
 
@@ -697,7 +697,7 @@ Partial Board Update
 ---
 ### PUT `/api/boards/{id}/` 🔒
 
-Update board
+更新看板
 
 **参数**
 
@@ -764,7 +764,7 @@ Update board
 ---
 ### GET `/api/tasks/` 🔒
 
-列表查询
+列出任务（分页）
 
 **参数**
 
@@ -848,7 +848,7 @@ Update board
 ---
 ### DELETE `/api/tasks/attachment/{id}/` 🔒
 
-删除
+删除任务附件
 
 **参数**
 
@@ -876,7 +876,7 @@ Update board
 ---
 ### DELETE `/api/tasks/comment/{id}/` 🔒
 
-删除评论
+删除任务评论
 
 **参数**
 
@@ -940,7 +940,7 @@ Update board
 ---
 ### PUT `/api/tasks/comment/{id}/` 🔒
 
-全量更新
+更新任务评论
 
 **参数**
 
@@ -1086,7 +1086,7 @@ Update board
 ---
 ### DELETE `/api/tasks/pipelines/{id}/` 🔒
 
-Delete pipeline (soft delete by setting is_active=False).
+删除管道（软删除，设置 is_active=False）
 
 **参数**
 
@@ -1106,7 +1106,7 @@ Delete pipeline (soft delete by setting is_active=False).
 ---
 ### GET `/api/tasks/pipelines/{id}/` 🔒
 
-Get pipeline details with all stages.
+获取管道详情（含所有阶段）
 
 **参数**
 
@@ -1151,7 +1151,7 @@ Get pipeline details with all stages.
 ---
 ### PUT `/api/tasks/pipelines/{id}/` 🔒
 
-Update pipeline.
+更新管道
 
 **参数**
 
@@ -1207,7 +1207,7 @@ Update pipeline.
 ---
 ### POST `/api/tasks/pipelines/{pipeline_pk}/stages/` 🔒
 
-Add a new stage to pipeline.
+在管道中新建阶段
 
 **参数**
 
@@ -1255,7 +1255,7 @@ Add a new stage to pipeline.
 ---
 ### POST `/api/tasks/pipelines/{pipeline_pk}/stages/reorder/` 🔒
 
-Reorder stages by providing ordered list of stage IDs.
+重排阶段（提供有序的阶段 ID 列表）
 
 **参数**
 
@@ -1285,7 +1285,7 @@ Reorder stages by providing ordered list of stage IDs.
 ---
 ### DELETE `/api/tasks/stages/{id}/` 🔒
 
-Delete stage.
+删除阶段
 
 **参数**
 
@@ -1305,7 +1305,7 @@ Delete stage.
 ---
 ### PUT `/api/tasks/stages/{id}/` 🔒
 
-Update stage.
+更新阶段
 
 **参数**
 
@@ -1353,7 +1353,7 @@ Update stage.
 ---
 ### DELETE `/api/tasks/{id}/` 🔒
 
-删除
+删除任务
 
 **参数**
 
@@ -1381,7 +1381,7 @@ Update stage.
 ---
 ### GET `/api/tasks/{id}/` 🔒
 
-获取详情
+获取任务详情
 
 **参数**
 

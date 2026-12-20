@@ -8,12 +8,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Account
-from accounts.serializer import AccountSerializer, TagsSerializer
+from accounts.serializer import TagsSerializer
 from common.models import Attachments, Comment, Profile, Tags, Teams
 from common.permissions import HasOrgContext
+from common.prefetch import opportunity_comment_cache, opportunities_queryset
 from common.serializer import (
+    AccountOptionSerializer,
     AttachmentsSerializer,
     CommentSerializer,
+    ContactOptionSerializer,
     ProfileSerializer,
 )
 from common.utils import CURRENCY_CODES, SOURCES, STAGES
@@ -36,8 +39,8 @@ class OpportunityListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = opportunities_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         accounts = Account.objects.filter(org=self.request.profile.org)
         contacts = Contact.objects.filter(org=self.request.profile.org)
@@ -95,7 +98,11 @@ class OpportunityListView(APIView, LimitOffsetPagination):
         results_opportunities = self.paginate_queryset(
             queryset.distinct(), self.request, view=self
         )
-        opportunities = OpportunitySerializer(results_opportunities, many=True).data
+        opportunities = OpportunitySerializer(
+            results_opportunities,
+            many=True,
+            context={"comments_cache": opportunity_comment_cache(results_opportunities)},
+        ).data
         if results_opportunities:
             offset = queryset.filter(id__gte=results_opportunities[-1].id).count()
             if offset == queryset.count():
@@ -112,8 +119,15 @@ class OpportunityListView(APIView, LimitOffsetPagination):
             }
         )
         context["opportunities"] = opportunities
-        context["accounts_list"] = AccountSerializer(accounts, many=True).data
-        context["contacts_list"] = ContactSerializer(contacts, many=True).data
+        # The option consumers only read the id and the name of an account and
+        # the id, name and email of a contact, so the whole organisation is not
+        # serialized here.
+        context["accounts_list"] = AccountOptionSerializer(
+            accounts.values("id", "name"), many=True
+        ).data
+        context["contacts_list"] = ContactOptionSerializer(
+            contacts.values("id", "first_name", "last_name", "email"), many=True
+        ).data
         context["tags"] = TagsSerializer(
             Tags.objects.filter(org=self.request.profile.org, is_active=True), many=True
         ).data
@@ -136,8 +150,8 @@ class OpportunityListView(APIView, LimitOffsetPagination):
                     "per_page": serializers.IntegerField(),
                     "page_number": serializers.IntegerField(),
                     "opportunities": OpportunitySerializer(many=True),
-                    "accounts_list": AccountSerializer(many=True),
-                    "contacts_list": ContactSerializer(many=True),
+                    "accounts_list": AccountOptionSerializer(many=True),
+                    "contacts_list": ContactOptionSerializer(many=True),
                     "tags": TagsSerializer(many=True),
                     "stage": serializers.ListField(),
                     "lead_source": serializers.ListField(),

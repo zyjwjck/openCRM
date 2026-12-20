@@ -94,8 +94,8 @@ class OperationMemoryTests(TestCase):
             from document import read_operations
 
             text = read_operations(self.root, str(self.user.id), str(self.org.id))
-        self.assertIn("名：Alice→3456互娱", text)
-        self.assertIn("邮箱：old@x.com→new@x.com", text)
+        self.assertIn("名/First Name：Alice→3456互娱", text)
+        self.assertIn("邮箱/Email：old@x.com→new@x.com", text)
 
     def test_account_rename_records_name_change(self):
         """Account uses `name`, not first_name: 123公司→12306公司 must show."""
@@ -128,8 +128,8 @@ class OperationMemoryTests(TestCase):
             from document import read_operations
 
             text = read_operations(self.root, str(self.user.id), str(self.org.id))
-        self.assertIn("名称：123公司→12306公司", text)
-        self.assertIn("邮箱：old@x.com→new@x.com", text)
+        self.assertIn("名称/Name：123公司→12306公司", text)
+        self.assertIn("邮箱/Email：old@x.com→new@x.com", text)
 
     def test_boolean_and_name_fields(self):
         """Opportunity.name and Contact.title (职位) use model-specific labels."""
@@ -142,8 +142,8 @@ class OperationMemoryTests(TestCase):
         opp.name = "New Deal"
         opp.probability = 30
         changes = _diff_changes(opp, opp._op_context_old)
-        self.assertIn({"field": "名称", "old": "Old Deal", "new": "New Deal"}, changes)
-        self.assertIn({"field": "赢率", "old": "10", "new": "30"}, changes)
+        self.assertIn({"field": ("名称", "Name"), "old": "Old Deal", "new": "New Deal"}, changes)
+        self.assertIn({"field": ("赢率", "Probability"), "old": "10", "new": "30"}, changes)
 
         contact = Contact(first_name="A", title="Engineer")
         contact._op_context_old = {"title": "Engineer"}
@@ -151,8 +151,45 @@ class OperationMemoryTests(TestCase):
         contact.is_active = False
         contact._op_context_old["is_active"] = True
         changes = _diff_changes(contact, contact._op_context_old)
-        self.assertIn({"field": "职位", "old": "Engineer", "new": "Manager"}, changes)
-        self.assertIn({"field": "启用", "old": "是", "new": "否"}, changes)
+        self.assertIn({"field": ("职位", "Title"), "old": "Engineer", "new": "Manager"}, changes)
+        self.assertIn({"field": ("启用", "Active"), "old": "是", "new": "否"}, changes)
+
+    def test_equal_decimals_are_not_false_changes(self):
+        """Decimal scale differences (0.00 vs 0.0000) must not be logged."""
+        from decimal import Decimal
+        from common.signals import _diff_changes
+        from invoices.models import Estimate
+
+        est = Estimate(title="E", tax_amount=Decimal("0.0000"), total_amount=Decimal("12186.0000"))
+        est._op_context_old = {
+            "title": "E",
+            "tax_amount": Decimal("0.00"),
+            "total_amount": Decimal("12186.00"),
+        }
+        changes = _diff_changes(est, est._op_context_old)
+        self.assertEqual(changes, [], f"unexpected false changes: {changes}")
+
+        # A genuine numeric change is still recorded.
+        est.total_amount = Decimal("13000.00")
+        changes = _diff_changes(est, est._op_context_old)
+        self.assertIn(
+            {"field": ("总额", "Total"), "old": "12186", "new": "13000"}, changes
+        )
+
+    def test_new_entities_are_tracked(self):
+        """Estimate/Product/InvoiceTemplate/RecurringInvoice must be diffed."""
+        from common.signals import _diff_changes, _TRACKED_MODELS
+        from invoices.models import Estimate, Product, InvoiceTemplate, RecurringInvoice
+
+        for model in (Estimate, Product, InvoiceTemplate, RecurringInvoice):
+            self.assertIn(model.__name__, _TRACKED_MODELS)
+
+        prod = Product(name="Widget")
+        prod._op_context_old = {"name": "Gadget", "sku": ""}
+        prod.name = "Widget"
+        prod.sku = "W-1"
+        changes = _diff_changes(prod, prod._op_context_old)
+        self.assertIn({"field": ("名称", "Name"), "old": "Gadget", "new": "Widget"}, changes)
 
     def test_write_failure_does_not_raise(self):
         lead = Lead.objects.create(

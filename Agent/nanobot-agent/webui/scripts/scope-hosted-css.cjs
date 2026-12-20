@@ -9,10 +9,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const postcss = require("postcss");
 
-const cssPath = path.resolve(
-  __dirname,
-  "../../../../frontend/static/nanobot-agent/style.css",
-);
+const outDir = process.env.NANOBOT_HOSTED_OUT_DIR
+  ? path.resolve(process.env.NANOBOT_HOSTED_OUT_DIR)
+  : path.resolve(__dirname, "../../../../frontend/static/nanobot-agent");
+const cssPath = path.join(outDir, "style.css");
 const SCOPE = ":where(.nanobot-hosted)";
 
 function scopeSelector(selector) {

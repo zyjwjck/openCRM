@@ -18,7 +18,8 @@ from common.permissions import HasOrgContext
 from rest_framework.views import APIView
 
 from common.models import Attachments, Comment, Profile, Tags, Teams
-from common.serializer import AttachmentsSerializer, CommentSerializer
+from common.prefetch import comments_cache, contacts_queryset
+from common.serializer import AttachmentsSerializer, CommentSerializer, CommentWithUserSerializer
 from common.utils import COUNTRIES
 from contacts import swagger_params
 from contacts.models import Contact, Profile
@@ -33,8 +34,8 @@ class ContactsListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = contacts_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         if self.request.profile.role != "ADMIN" and not self.request.profile.is_admin:
             queryset = queryset.filter(
@@ -80,7 +81,11 @@ class ContactsListView(APIView, LimitOffsetPagination):
         results_contact = self.paginate_queryset(
             queryset.distinct(), self.request, view=self
         )
-        contacts = ContactSerializer(results_contact, many=True).data
+        contacts = ContactSerializer(
+            results_contact,
+            many=True,
+            context={"comments_cache": comments_cache(results_contact)},
+        ).data
         if results_contact:
             offset = queryset.filter(id__gte=results_contact[-1].id).count()
             if offset == queryset.count():
@@ -426,11 +431,11 @@ class ContactDetailView(APIView):
         ).order_by("-id")
         context.update(
             {
-                "comments": CommentSerializer(comments, many=True).data,
+                "comments": CommentWithUserSerializer(comments, many=True).data,
                 "attachments": AttachmentsSerializer(attachments, many=True).data,
                 "assigned_data": assigned_data,
                 "tasks": TaskSerializer(
-                    contact_obj.contacts_tasks.all(), many=True
+                    contact_obj.task_contacts.all(), many=True
                 ).data,
                 "users_mention": users_mention,
             }
@@ -508,14 +513,19 @@ class ContactDetailView(APIView):
                     },
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        comment_serializer = CommentSerializer(data=params)
-        if comment_serializer.is_valid():
-            if params.get("comment"):
-                comment_serializer.save(
-                    contact_id=self.contact_obj.id,
-                    commented_by_id=self.request.profile.id,
-                    org=request.profile.org,
-                )
+        # The Comment model uses a generic relation (content_type + object_id).
+        # CommentSerializer requires object_id/org, so validating the bare
+        # {"comment": ...} payload always failed and no comment was written
+        # (the endpoint still answered 200). Write the comment directly.
+        if params.get("comment"):
+            contact_content_type = ContentType.objects.get_for_model(Contact)
+            Comment.objects.create(
+                content_type=contact_content_type,
+                object_id=self.contact_obj.id,
+                comment=params.get("comment"),
+                commented_by=self.request.profile,
+                org=self.request.profile.org,
+            )
 
         if self.request.FILES.get("contact_attachment"):
             attachment = Attachments()
@@ -656,6 +666,57 @@ class ContactCommentView(APIView):
 
     def get_object(self, pk):
         return self.model.objects.get(pk=pk, org=self.request.profile.org)
+
+    @extend_schema(
+        tags=["contacts"],
+        parameters=swagger_params.organization_params,
+        request=ContactCommentEditSwaggerSerializer,
+        responses={
+            200: inline_serializer(
+                name="ContactCommentCreateResponse",
+                fields={
+                    "error": serializers.BooleanField(),
+                    "message": serializers.CharField(),
+                    "comment": CommentWithUserSerializer(),
+                },
+            )
+        },
+    )
+    def post(self, request, pk, format=None):
+        """Create a new comment for a contact.
+
+        The Comment model uses a generic relation (content_type + object_id),
+        so the comment has to be written with those two fields instead of a
+        contact_id — the latter does not exist on the model and silently
+        produced no comment at all.
+        """
+        params = request.data
+        contact_obj = get_object_or_404(Contact, pk=pk, org=request.profile.org)
+
+        comment_text = (params.get("comment") or "").strip()
+        if not comment_text:
+            return Response(
+                {"error": True, "errors": "Comment cannot be empty"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        contact_content_type = ContentType.objects.get_for_model(Contact)
+        comment_obj = Comment.objects.create(
+            content_type=contact_content_type,
+            object_id=contact_obj.id,
+            comment=comment_text,
+            commented_by=request.profile,
+            org=request.profile.org,
+        )
+
+        return Response(
+            {
+                "error": False,
+                "message": "Comment Created Successfully",
+                "comment": CommentWithUserSerializer(comment_obj).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @extend_schema(
         tags=["contacts"],

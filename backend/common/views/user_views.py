@@ -14,6 +14,7 @@ from cases.models import Case
 from cases.serializer import CaseSerializer
 from common import swagger_params
 from common.models import Profile, Teams
+from common.prefetch import teams_queryset
 from common.serializer import (
     BillingAddressSerializer,
     CommentSerializer,
@@ -50,11 +51,13 @@ class GetTeamsAndUsersView(APIView):
     )
     def get(self, request, *args, **kwargs):
         data = {}
-        teams = Teams.objects.filter(org=request.profile.org).order_by("-id")
+        teams = teams_queryset(
+            Teams.objects.filter(org=request.profile.org).order_by("-id")
+        )
         teams_data = TeamsSerializer(teams, many=True).data
         profiles = Profile.objects.filter(
             is_active=True, org=request.profile.org
-        ).order_by("user__email")
+        ).select_related("user").order_by("user__email")
         profiles_data = ProfileSerializer(profiles, many=True).data
         data["teams"] = teams_data
         data["profiles"] = profiles_data

@@ -9,12 +9,12 @@
 |------|------|------|------|
 | GET | `/api/invoices/` | 🔒 | 列表查询 + 新建 invoices |
 | POST | `/api/invoices/` | 🔒 | 列表查询 + 新建 invoices |
-| DELETE | `/api/invoices/attachments/{id}/` | 🔒 | 删除附件 |
+| DELETE | `/api/invoices/attachments/{id}/` | 🔒 | 删除发票附件 |
 | DELETE | `/api/invoices/comments/{id}/` | 🔒 | 评论更新/删除 |
 | PUT | `/api/invoices/comments/{id}/` | 🔒 | 评论更新/删除 |
 | POST | `/api/invoices/from-opportunity/{opportunity_id}/` | 🔒 | 从已赢商机（CLOSED_WON）及其行项目生成发票 |
-| GET | `/api/invoices/{id}/` | 🔒 | 获取详情 + 全量更新 a single invoice |
-| PUT | `/api/invoices/{id}/` | 🔒 | 获取详情 + 全量更新 a single invoice |
+| GET | `/api/invoices/{id}/` | 🔒 | 获取发票详情 + 全量更新 |
+| PUT | `/api/invoices/{id}/` | 🔒 | 获取发票详情 + 全量更新 |
 | POST | `/api/invoices/{id}/cancel/` | 🔒 | 取消发票 |
 | POST | `/api/invoices/{id}/duplicate/` | 🔒 | 复制发票 |
 | POST | `/api/invoices/{id}/mark-paid/` | 🔒 | 标记发票为已支付 |
@@ -22,12 +22,12 @@
 | POST | `/api/invoices/{id}/send/` | 🔒 | 通过邮件发送发票给客户 |
 | POST | `/api/invoices/{invoice_id}/attachments/` | 🔒 | 管理 attachments on an invoice |
 | POST | `/api/invoices/{invoice_id}/comments/` | 🔒 | 管理 comments on an invoice |
-| GET | `/api/invoices/{invoice_id}/line-items/` | 🔒 | 管理 line items for an invoice |
-| POST | `/api/invoices/{invoice_id}/line-items/` | 🔒 | 管理 line items for an invoice |
+| GET | `/api/invoices/{invoice_id}/line-items/` | 🔒 | 管理发票行项目 |
+| POST | `/api/invoices/{invoice_id}/line-items/` | 🔒 | 管理发票行项目 |
 | DELETE | `/api/invoices/{invoice_id}/line-items/{id}/` | 🔒 | 行项目更新/删除 |
 | PUT | `/api/invoices/{invoice_id}/line-items/{id}/` | 🔒 | 行项目更新/删除 |
-| GET | `/api/invoices/{invoice_id}/payments/` | 🔒 | 列表查询 + 新建 payments for an invoice |
-| POST | `/api/invoices/{invoice_id}/payments/` | 🔒 | 列表查询 + 新建 payments for an invoice |
+| GET | `/api/invoices/{invoice_id}/payments/` | 🔒 | 列出 + 新建发票支付记录 |
+| POST | `/api/invoices/{invoice_id}/payments/` | 🔒 | 列出 + 新建发票支付记录 |
 | DELETE | `/api/invoices/{invoice_id}/payments/{id}/` | 🔒 | 删除支付记录 |
 
 ## 端点详情
@@ -174,9 +174,41 @@
 
 列表查询 + 新建 invoices
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；创建成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceCreateSerializer`。PUT 使用 `partial=True`，下列字段在 PUT 中均为可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID（属于当前组织） | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID（属于当前组织，需与 account 匹配） | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `template_id` | string(uuid) | — | 模板 ID | write_only; 可空 |
+| `invoice_title` | string | ✅ | 发票标题 | ≤100字符 |
+| `status` | enum | — | 状态 | 默认 Draft |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `client_phone` | string | — | 客户电话 | ≤25字符 |
+| `billing_address_line` | string | — | 账单地址 | ≤255字符 |
+| `billing_city` | string | — | 账单城市 | ≤100字符 |
+| `billing_state` | string | — | 账单州/省 | ≤100字符 |
+| `billing_postcode` | string | — | 账单邮编 | ≤20字符 |
+| `billing_country` | string | — | 账单国家 | ≤3字符 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `shipping_amount` | string(decimal) | — | 运费 | 默认 0 |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `issue_date` | string(date) | — | 开具日期 | 默认今天 |
+| `due_date` | string(date) | — | 到期日期 | 可空 |
+| `payment_terms` | enum | — | 付款条件 | 默认 NET_30 |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
+| `line_items` | [InvoiceLineItem] | — | 行项目数组（见行项目端点字段） | 更新时先删后建 |
 
 **可能的错误响应（DRF 标准）**
 
@@ -187,7 +219,7 @@
 ---
 ### DELETE `/api/invoices/attachments/{id}/` 🔒
 
-删除附件
+删除发票附件
 
 **参数**
 
@@ -235,9 +267,17 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Comment
+**200** → `object(Comment)`
 
-> OpenAPI 未标注；操作成功推断返回 `Comment`
+> ⚠ 代码直读：响应为 `CommentSerializer` 序列化的完整评论实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：视图直接读取 `comment` 字段（可选，缺省保留原值）。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `comment` | string | ✅ | 评论内容 | ≤255字符（代码直接读取，无 serializer 校验） |
 
 **可能的错误响应（DRF 标准）**
 
@@ -256,6 +296,8 @@
 | 参数 | 位置 | 类型 | 必填 | 说明 |
 |------|------|------|------|------|
 | `opportunity_id` | path | string(uuid) | ✅ | — |
+
+**请求体**：无（该端点无需请求体，仅使用路径参数 `opportunity_id`，从 CLOSED_WON 商机复制账户、联系人及行项目）
 
 **201** → `Invoice`
 
@@ -379,6 +421,11 @@
 | `created_by` | any | ✅ | — | 只读 |
 | `org` | any | ✅ | — | 只读 |
 
+> ⚠ 代码直读：该端点**无需请求体**，仅使用路径参数 `opportunity_id`，从 CLOSED_WON 商机复制数据。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+
 **可能的错误响应（DRF 标准）**
 
 - **400**: —
@@ -389,7 +436,7 @@
 ---
 ### GET `/api/invoices/{id}/` 🔒
 
-获取详情 + 全量更新 a single invoice
+获取发票详情 + 全量更新
 
 **参数**
 
@@ -397,9 +444,9 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
 
 **可能的错误响应（DRF 标准）**
 
@@ -411,7 +458,7 @@
 ---
 ### PUT `/api/invoices/{id}/` 🔒
 
-获取详情 + 全量更新 a single invoice
+获取发票详情 + 全量更新
 
 **参数**
 
@@ -419,9 +466,41 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；操作成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceCreateSerializer`。PUT 使用 `partial=True`，下列字段在 PUT 中均为可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID（属于当前组织） | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID（属于当前组织，需与 account 匹配） | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `template_id` | string(uuid) | — | 模板 ID | write_only; 可空 |
+| `invoice_title` | string | ✅ | 发票标题 | ≤100字符 |
+| `status` | enum | — | 状态 | 默认 Draft |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `client_phone` | string | — | 客户电话 | ≤25字符 |
+| `billing_address_line` | string | — | 账单地址 | ≤255字符 |
+| `billing_city` | string | — | 账单城市 | ≤100字符 |
+| `billing_state` | string | — | 账单州/省 | ≤100字符 |
+| `billing_postcode` | string | — | 账单邮编 | ≤20字符 |
+| `billing_country` | string | — | 账单国家 | ≤3字符 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `shipping_amount` | string(decimal) | — | 运费 | 默认 0 |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `issue_date` | string(date) | — | 开具日期 | 默认今天 |
+| `due_date` | string(date) | — | 到期日期 | 可空 |
+| `payment_terms` | enum | — | 付款条件 | 默认 NET_30 |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
+| `line_items` | [InvoiceLineItem] | — | 行项目数组（见行项目端点字段） | 更新时先删后建 |
 
 **可能的错误响应（DRF 标准）**
 
@@ -441,9 +520,18 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: object
+**请求体**：无。无需请求体（取消动作，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `cancel` 返回 JSON
+**200** → `{error, message, invoice}`
+
+> ⚠ 代码直读：依据 `api_views.py` 对应视图的成功返回；`invoice` 为 `InvoiceSerializer` 完整实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `invoice` | object(Invoice) | ✅ | 取消后的完整发票实体 | InvoiceSerializer |
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -463,9 +551,18 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: object
+**请求体**：无。无需请求体（复制动作，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `duplicate` 返回 JSON
+**201** → `{error, message, invoice}`
+
+> ⚠ 代码直读：依据 `api_views.py` 对应视图的成功返回；`invoice` 为 `InvoiceSerializer` 完整实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `invoice` | object(Invoice) | ✅ | 复制生成的新发票实体 | InvoiceSerializer |
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -485,9 +582,18 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: object
+**请求体**：无。无需请求体（标记已收款动作，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `mark-paid` 返回 JSON
+**200** → `{error, message, invoice}`
+
+> ⚠ 代码直读：依据 `api_views.py` 对应视图的成功返回；`invoice` 为 `InvoiceSerializer` 完整实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `invoice` | object(Invoice) | ✅ | 更新后的发票实体（含新的 amount_paid/amount_due） | InvoiceSerializer; 不返回 payment 字段 |
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -507,9 +613,10 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: application/pdf
+**200** → `application/pdf`
 
-> OpenAPI 未标注；根据命名推断返回 PDF 二进制流
+> ⚠ 代码直读：成功路径返回二进制 PDF 流；失败时返回 JSON `{error, message}`。
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -529,9 +636,17 @@
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: object
+**请求体**：无。无需请求体（发送动作，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `send` 返回 JSON
+**200** → `{error, message}`
+
+> ⚠ 代码直读：依据视图成功返回，仅含状态与消息。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -551,9 +666,24 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Attachments
+**201** → `{error, message, attachment}`
 
-> OpenAPI 未标注；操作成功推断返回 `Attachments`
+> ⚠ 代码直读：附件上传成功返回 AttachmentsSerializer 实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `attachment` | object(Attachments) | ✅ | 新建附件实体 | AttachmentsSerializer |
+
+
+**请求体** `multipart/form-data`
+
+> ⚠ 代码直读：视图读取 `request.FILES['file']`，无其他字段。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `file` | string(binary) | ✅ | 上传的文件 | multipart/form-data; 缺失返回 400 |
 
 **可能的错误响应（DRF 标准）**
 
@@ -573,9 +703,24 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Comment
+**201** → `{error, message, comment}`
 
-> OpenAPI 未标注；操作成功推断返回 `Comment`
+> ⚠ 代码直读：评论创建成功返回 CommentSerializer 实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `comment` | object(Comment) | ✅ | 新建评论实体 | CommentSerializer |
+
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：视图直接读取 `comment` 字段，缺失返回 400。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `comment` | string | ✅ | 评论内容 | ≤255字符（代码直接读取，无 serializer 校验） |
 
 **可能的错误响应（DRF 标准）**
 
@@ -587,7 +732,7 @@
 ---
 ### GET `/api/invoices/{invoice_id}/line-items/` 🔒
 
-管理 line items for an invoice
+管理发票行项目
 
 **参数**
 
@@ -595,9 +740,9 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: InvoiceLineItem
+**200** → `object(InvoiceLineItem)`
 
-> OpenAPI 未标注；推断返回 `InvoiceLineItem`
+> ⚠ 代码直读：响应为 `InvoiceLineItem` 实体（未实测）。
 
 **可能的错误响应（DRF 标准）**
 
@@ -609,7 +754,7 @@
 ---
 ### POST `/api/invoices/{invoice_id}/line-items/` 🔒
 
-管理 line items for an invoice
+管理发票行项目
 
 **参数**
 
@@ -617,9 +762,25 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: InvoiceLineItem
+**200** → `object(InvoiceLineItem)`
 
-> OpenAPI 未标注；操作成功推断返回 `InvoiceLineItem`
+> ⚠ 代码直读：响应为 `InvoiceLineItem` 实体（未实测）。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceLineItemCreateSerializer`。`invoice` 与 `org` 由视图注入，不在请求体中。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `product` | string(uuid) | — | 产品 ID | 可空 |
+| `name` | string | — | 行项目名称 | ≤255字符; 可空 |
+| `description` | string | — | 描述 | ≤500字符 |
+| `quantity` | string(decimal) | — | 数量 | 默认 1 |
+| `unit_price` | string(decimal) | — | 单价 | 默认 0 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `order` | integer | — | 排序序号 | 默认 0 |
 
 **可能的错误响应（DRF 标准）**
 
@@ -661,9 +822,25 @@
 | `id` | path | string(uuid) | ✅ | — |
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: InvoiceLineItem
+**200** → `object(InvoiceLineItem)`
 
-> OpenAPI 未标注；操作成功推断返回 `InvoiceLineItem`
+> ⚠ 代码直读：响应为 `InvoiceLineItem` 实体（未实测）。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceLineItemCreateSerializer`。`invoice` 与 `org` 由视图注入，不在请求体中。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `product` | string(uuid) | — | 产品 ID | 可空 |
+| `name` | string | — | 行项目名称 | ≤255字符; 可空 |
+| `description` | string | — | 描述 | ≤500字符 |
+| `quantity` | string(decimal) | — | 数量 | 默认 1 |
+| `unit_price` | string(decimal) | — | 单价 | 默认 0 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `order` | integer | — | 排序序号 | 默认 0 |
 
 **可能的错误响应（DRF 标准）**
 
@@ -675,7 +852,7 @@
 ---
 ### GET `/api/invoices/{invoice_id}/payments/` 🔒
 
-列表查询 + 新建 payments for an invoice
+列出 + 新建发票支付记录
 
 **参数**
 
@@ -683,9 +860,9 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Payment
+**200** → `object(Payment)`
 
-> OpenAPI 未标注；推断返回 `Payment`
+> ⚠ 代码直读：响应为 `PaymentSerializer` 序列化的完整支付记录实体；字段定义见同模块请求体表 / Schema。
 
 **可能的错误响应（DRF 标准）**
 
@@ -697,7 +874,7 @@
 ---
 ### POST `/api/invoices/{invoice_id}/payments/` 🔒
 
-列表查询 + 新建 payments for an invoice
+列出 + 新建发票支付记录
 
 **参数**
 
@@ -705,9 +882,21 @@
 |------|------|------|------|------|
 | `invoice_id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Payment
+**200** → `object(Payment)`
 
-> OpenAPI 未标注；操作成功推断返回 `Payment`
+> ⚠ 代码直读：响应为 `PaymentSerializer` 序列化的完整支付记录实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `PaymentCreateSerializer`。`invoice` 与 `org` 由视图注入。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `amount` | string(decimal) | ✅ | 支付金额 | 12/2 位 |
+| `payment_date` | string(date) | ✅ | 支付日期 | — |
+| `payment_method` | enum | ✅ | 支付方式 | — |
+| `reference_number` | string | — | 参考号 | ≤100字符 |
+| `notes` | string | — | 备注 | — |
 
 **可能的错误响应（DRF 标准）**
 

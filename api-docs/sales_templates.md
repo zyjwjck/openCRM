@@ -9,9 +9,9 @@
 |------|------|------|------|
 | GET | `/api/invoices/templates/` | 🔒 | 列表查询 + 新建 invoice templates |
 | POST | `/api/invoices/templates/` | 🔒 | 列表查询 + 新建 invoice templates |
-| DELETE | `/api/invoices/templates/{id}/` | 🔒 | Retrieve, update, and delete an invoice template |
-| GET | `/api/invoices/templates/{id}/` | 🔒 | Retrieve, update, and delete an invoice template |
-| PUT | `/api/invoices/templates/{id}/` | 🔒 | Retrieve, update, and delete an invoice template |
+| DELETE | `/api/invoices/templates/{id}/` | 🔒 | 获取/更新/删除发票模板 |
+| GET | `/api/invoices/templates/{id}/` | 🔒 | 获取/更新/删除发票模板 |
+| PUT | `/api/invoices/templates/{id}/` | 🔒 | 获取/更新/删除发票模板 |
 
 ## 端点详情
 
@@ -59,6 +59,23 @@
 
 > OpenAPI 未标注；创建成功推断返回 `InvoiceTemplate`
 
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceTemplateCreateSerializer`。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `name` | string | ✅ | 模板名称 | ≤100字符 |
+| `logo` | string(binary) | — | Logo 图片 | 可空 |
+| `primary_color` | string | — | 主色 | ≤7字符; 默认 #3B82F6 |
+| `secondary_color` | string | — | 副色 | ≤7字符; 默认 #1E40AF |
+| `template_html` | string | — | 模板 HTML | — |
+| `template_css` | string | — | 模板 CSS | — |
+| `default_notes` | string | — | 默认备注 | — |
+| `default_terms` | string | — | 默认条款 | — |
+| `footer_text` | string | — | 页脚文本 | — |
+| `is_default` | boolean | — | 是否默认模板 | 默认 false |
+
 **可能的错误响应（DRF 标准）**
 
 - **400 / 422**: 请求体校验失败（字段缺失、类型错误、约束违反）
@@ -68,7 +85,7 @@
 ---
 ### DELETE `/api/invoices/templates/{id}/` 🔒
 
-Retrieve, update, and delete an invoice template
+获取/更新/删除发票模板
 
 **参数**
 
@@ -88,7 +105,7 @@ Retrieve, update, and delete an invoice template
 ---
 ### GET `/api/invoices/templates/{id}/` 🔒
 
-Retrieve, update, and delete an invoice template
+获取/更新/删除发票模板
 
 **参数**
 
@@ -110,7 +127,7 @@ Retrieve, update, and delete an invoice template
 ---
 ### PUT `/api/invoices/templates/{id}/` 🔒
 
-Retrieve, update, and delete an invoice template
+获取/更新/删除发票模板
 
 **参数**
 
@@ -121,6 +138,23 @@ Retrieve, update, and delete an invoice template
 **200** → 推断: InvoiceTemplate
 
 > OpenAPI 未标注；操作成功推断返回 `InvoiceTemplate`
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `InvoiceTemplateCreateSerializer`。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `name` | string | ✅ | 模板名称 | ≤100字符 |
+| `logo` | string(binary) | — | Logo 图片 | 可空 |
+| `primary_color` | string | — | 主色 | ≤7字符; 默认 #3B82F6 |
+| `secondary_color` | string | — | 副色 | ≤7字符; 默认 #1E40AF |
+| `template_html` | string | — | 模板 HTML | — |
+| `template_css` | string | — | 模板 CSS | — |
+| `default_notes` | string | — | 默认备注 | — |
+| `default_terms` | string | — | 默认条款 | — |
+| `footer_text` | string | — | 页脚文本 | — |
+| `is_default` | boolean | — | 是否默认模板 | 默认 false |
 
 **可能的错误响应（DRF 标准）**
 

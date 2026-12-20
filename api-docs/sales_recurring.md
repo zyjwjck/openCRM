@@ -9,10 +9,10 @@
 |------|------|------|------|
 | GET | `/api/invoices/recurring/` | 🔒 | 列表查询 + 新建 recurring invoices |
 | POST | `/api/invoices/recurring/` | 🔒 | 列表查询 + 新建 recurring invoices |
-| DELETE | `/api/invoices/recurring/{id}/` | 🔒 | Retrieve, update, and delete a recurring invoice |
-| GET | `/api/invoices/recurring/{id}/` | 🔒 | Retrieve, update, and delete a recurring invoice |
-| PUT | `/api/invoices/recurring/{id}/` | 🔒 | Retrieve, update, and delete a recurring invoice |
-| POST | `/api/invoices/recurring/{id}/toggle/` | 🔒 | Pause or resume a recurring invoice |
+| DELETE | `/api/invoices/recurring/{id}/` | 🔒 | 获取/更新/删除循环发票 |
+| GET | `/api/invoices/recurring/{id}/` | 🔒 | 获取/更新/删除循环发票 |
+| PUT | `/api/invoices/recurring/{id}/` | 🔒 | 获取/更新/删除循环发票 |
+| POST | `/api/invoices/recurring/{id}/toggle/` | 🔒 | 暂停或恢复循环发票 |
 
 ## 端点详情
 
@@ -158,9 +158,33 @@
 
 列表查询 + 新建 recurring invoices
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；创建成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `RecurringInvoiceCreateSerializer`。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `title` | string | ✅ | 循环发票标题 | ≤100字符 |
+| `is_active` | boolean | — | 是否启用 | 默认 true |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `frequency` | enum | — | 频率 | 默认 MONTHLY |
+| `custom_days` | integer | — | 自定义天数 | 可空; 非负 |
+| `start_date` | string(date) | — | 开始日期 | 默认今天 |
+| `end_date` | string(date) | — | 结束日期 | 可空 |
+| `next_generation_date` | string(date) | — | 下次生成日期 | 默认今天 |
+| `payment_terms` | enum | — | 付款条件 | 默认 NET_30 |
+| `auto_send` | boolean | — | 是否自动发送 | 默认 false |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
 
 **可能的错误响应（DRF 标准）**
 
@@ -171,7 +195,7 @@
 ---
 ### DELETE `/api/invoices/recurring/{id}/` 🔒
 
-Retrieve, update, and delete a recurring invoice
+获取/更新/删除循环发票
 
 **参数**
 
@@ -191,7 +215,7 @@ Retrieve, update, and delete a recurring invoice
 ---
 ### GET `/api/invoices/recurring/{id}/` 🔒
 
-Retrieve, update, and delete a recurring invoice
+获取/更新/删除循环发票
 
 **参数**
 
@@ -199,9 +223,9 @@ Retrieve, update, and delete a recurring invoice
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
 
 **可能的错误响应（DRF 标准）**
 
@@ -213,7 +237,7 @@ Retrieve, update, and delete a recurring invoice
 ---
 ### PUT `/api/invoices/recurring/{id}/` 🔒
 
-Retrieve, update, and delete a recurring invoice
+获取/更新/删除循环发票
 
 **参数**
 
@@ -221,9 +245,33 @@ Retrieve, update, and delete a recurring invoice
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；操作成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `RecurringInvoiceCreateSerializer`。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `title` | string | ✅ | 循环发票标题 | ≤100字符 |
+| `is_active` | boolean | — | 是否启用 | 默认 true |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `frequency` | enum | — | 频率 | 默认 MONTHLY |
+| `custom_days` | integer | — | 自定义天数 | 可空; 非负 |
+| `start_date` | string(date) | — | 开始日期 | 默认今天 |
+| `end_date` | string(date) | — | 结束日期 | 可空 |
+| `next_generation_date` | string(date) | — | 下次生成日期 | 默认今天 |
+| `payment_terms` | enum | — | 付款条件 | 默认 NET_30 |
+| `auto_send` | boolean | — | 是否自动发送 | 默认 false |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
 
 **可能的错误响应（DRF 标准）**
 
@@ -235,7 +283,7 @@ Retrieve, update, and delete a recurring invoice
 ---
 ### POST `/api/invoices/recurring/{id}/toggle/` 🔒
 
-Pause or resume a recurring invoice
+暂停或恢复循环发票
 
 **参数**
 
@@ -243,9 +291,18 @@ Pause or resume a recurring invoice
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**请求体**：无。无需请求体（切换暂停/恢复动作，ID 从路径传入）。
 
-> OpenAPI 未标注；操作成功推断返回 `Invoice`
+**200** → `{error, message, recurring_invoice}`
+
+> ⚠ 代码直读：切换后返回循环发票轻量实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息（paused/resumed） | — |
+| `recurring_invoice` | object | ✅ | 切换后的循环发票 | RecurringInvoiceListSerializer |
+
 
 **可能的错误响应（DRF 标准）**
 

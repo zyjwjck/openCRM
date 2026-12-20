@@ -2,6 +2,7 @@ import json
 
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.pagination import LimitOffsetPagination
@@ -10,17 +11,19 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Account
-from accounts.serializer import AccountSerializer
 from common.models import Attachments, Comment, Profile, Tags, Teams
 from common.permissions import HasOrgContext
+from common.prefetch import task_comment_cache, tasks_queryset, teams_queryset
 from common.serializer import (
+    AccountOptionSerializer,
+    CommentWithUserSerializer,
     AttachmentsSerializer,
+    ContactOptionSerializer,
     CommentSerializer,
     ProfileSerializer,
     TeamsSerializer,
 )
 from contacts.models import Contact
-from contacts.serializer import ContactSerializer
 from tasks import swagger_params
 from tasks.models import Task
 from tasks.serializer import (
@@ -39,8 +42,8 @@ class TaskListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = tasks_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         accounts = Account.objects.filter(org=self.request.profile.org)
         contacts = Contact.objects.filter(org=self.request.profile.org)
@@ -99,7 +102,11 @@ class TaskListView(APIView, LimitOffsetPagination):
         results_tasks = self.paginate_queryset(
             queryset.distinct(), self.request, view=self
         )
-        tasks = TaskSerializer(results_tasks, many=True).data
+        tasks = TaskSerializer(
+            results_tasks,
+            many=True,
+            context={"comments_cache": task_comment_cache(results_tasks)},
+        ).data
         if results_tasks:
             offset = queryset.filter(id__gte=results_tasks[-1].id).count()
             if offset == queryset.count():
@@ -115,8 +122,15 @@ class TaskListView(APIView, LimitOffsetPagination):
         context["tasks"] = tasks
         context["status"] = STATUS_CHOICES
         context["priority"] = PRIORITY_CHOICES
-        context["accounts_list"] = AccountSerializer(accounts, many=True).data
-        context["contacts_list"] = ContactSerializer(contacts, many=True).data
+        # The option consumers only read the id and the name of an account and
+        # the id, name and email of a contact, so the whole organisation is not
+        # serialized here.
+        context["accounts_list"] = AccountOptionSerializer(
+            accounts.values("id", "name"), many=True
+        ).data
+        context["contacts_list"] = ContactOptionSerializer(
+            contacts.values("id", "first_name", "last_name", "email"), many=True
+        ).data
         return context
 
     @extend_schema(
@@ -132,8 +146,8 @@ class TaskListView(APIView, LimitOffsetPagination):
                     "tasks": TaskSerializer(many=True),
                     "status": serializers.ListField(),
                     "priority": serializers.ListField(),
-                    "accounts_list": AccountSerializer(many=True),
-                    "contacts_list": ContactSerializer(many=True),
+                    "accounts_list": AccountOptionSerializer(many=True),
+                    "contacts_list": ContactOptionSerializer(many=True),
                 },
             )
         },
@@ -347,7 +361,7 @@ class TaskDetailView(APIView):
             users_excluding_team, many=True
         ).data
         context["teams"] = TeamsSerializer(
-            Teams.objects.filter(org=self.request.profile.org), many=True
+            teams_queryset(Teams.objects.filter(org=self.request.profile.org)), many=True
         ).data
         return context
 
@@ -408,13 +422,19 @@ class TaskDetailView(APIView):
                     },
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        comment_serializer = CommentSerializer(data=params)
-        if comment_serializer.is_valid():
-            if params.get("comment"):
-                comment_serializer.save(
-                    task_id=self.task_obj.id,
-                    commented_by_id=self.request.profile.id,
-                )
+        # The Comment model uses a generic relation (content_type + object_id).
+        # CommentSerializer requires object_id/org, so validating the bare
+        # {"comment": ...} payload always failed and no comment was written
+        # (the endpoint still answered 200). Write the comment directly.
+        if params.get("comment"):
+            entity_content_type = ContentType.objects.get_for_model(Task)
+            Comment.objects.create(
+                content_type=entity_content_type,
+                object_id=self.task_obj.id,
+                comment=params.get("comment"),
+                commented_by=self.request.profile,
+                org=self.request.profile.org,
+            )
 
         if self.request.FILES.get("task_attachment"):
             attachment = Attachments()
@@ -762,6 +782,57 @@ class TaskCommentView(APIView):
 
     def get_object(self, pk):
         return self.model.objects.get(pk=pk, org=self.request.profile.org)
+
+    @extend_schema(
+        tags=["Tasks"],
+        parameters=swagger_params.organization_params,
+        request=TaskCommentEditSwaggerSerializer,
+        responses={
+            200: inline_serializer(
+                name="TaskCommentCommentCreateResponse",
+                fields={
+                    "error": serializers.BooleanField(),
+                    "message": serializers.CharField(),
+                    "comment": CommentWithUserSerializer(),
+                },
+            )
+        },
+    )
+    def post(self, request, pk, format=None):
+        """Create a new comment for this entity.
+
+        The Comment model uses a generic relation (content_type + object_id),
+        so the comment has to be written with those two fields instead of a
+        <entity>_id - the latter does not exist on the model and silently
+        produced no comment at all.
+        """
+        data = request.data
+        obj = get_object_or_404(Task, pk=pk, org=request.profile.org)
+
+        comment_text = (data.get("comment") or "").strip()
+        if not comment_text:
+            return Response(
+                {"error": True, "errors": "Comment cannot be empty"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        entity_content_type = ContentType.objects.get_for_model(Task)
+        comment_obj = Comment.objects.create(
+            content_type=entity_content_type,
+            object_id=obj.id,
+            comment=comment_text,
+            commented_by=request.profile,
+            org=request.profile.org,
+        )
+
+        return Response(
+            {
+                "error": False,
+                "message": "Comment Created Successfully",
+                "comment": CommentWithUserSerializer(comment_obj).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @extend_schema(
         tags=["Tasks"],

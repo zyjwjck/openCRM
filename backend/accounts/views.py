@@ -3,14 +3,25 @@ import json
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
-from rest_framework import status
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import serializers, status
 from rest_framework.generics import GenericAPIView
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from common.permissions import HasOrgContext
+from common.prefetch import (
+    accounts_queryset,
+    comments_cache,
+    leads_queryset,
+    teams_queryset,
+)
 from rest_framework.views import APIView
 
 from accounts import swagger_params
@@ -25,11 +36,18 @@ from accounts.serializer import (
     EmailWriteSerializer,
     TagsSerializer,
 )
-from common.utils import create_attachment, get_or_create_tags, handle_m2m_assignment
+from common.utils import (
+    create_attachment,
+    get_or_create_tags,
+    handle_m2m_assignment,
+    to_id_list,
+)
+from contacts.utils import sync_contact_account_fks
 from accounts.tasks import send_email, send_email_to_assigned_user
 from cases.serializer import CaseSerializer
 from common.models import Attachments, Comment, Profile, Tags, Teams
 from common.serializer import (
+    CommentWithUserSerializer,
     AttachmentsSerializer,
     CommentSerializer,
     ProfileSerializer,
@@ -60,8 +78,8 @@ class AccountsListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = accounts_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         # Public/private pool filter (org scoping above always applies).
         # Private pool = records with a direct assignee; public pool = records
@@ -127,7 +145,11 @@ class AccountsListView(APIView, LimitOffsetPagination):
                 offset = None
         else:
             offset = 0
-        accounts_active = AccountSerializer(results_accounts_active, many=True).data
+        accounts_active = AccountSerializer(
+            results_accounts_active,
+            many=True,
+            context={"comments_cache": comments_cache(results_accounts_active)},
+        ).data
         context["per_page"] = 10
         page_number = (int(self.offset / 10) + 1,)
         context["page_number"] = page_number
@@ -150,7 +172,11 @@ class AccountsListView(APIView, LimitOffsetPagination):
                 offset = None
         else:
             offset = 0
-        accounts_inactive = AccountSerializer(results_accounts_inactive, many=True).data
+        accounts_inactive = AccountSerializer(
+            results_accounts_inactive,
+            many=True,
+            context={"comments_cache": comments_cache(results_accounts_inactive)},
+        ).data
 
         contacts = Contact.objects.filter(org=self.request.profile.org).values(
             "id", "first_name"
@@ -162,7 +188,7 @@ class AccountsListView(APIView, LimitOffsetPagination):
             "close_accounts_count": queryset_inactive.count(),
         }
         context["teams"] = TeamsSerializer(
-            Teams.objects.filter(org=self.request.profile.org), many=True
+            teams_queryset(Teams.objects.filter(org=self.request.profile.org)), many=True
         ).data
         context["countries"] = COUNTRIES
         context["industries"] = INDCHOICES
@@ -175,11 +201,19 @@ class AccountsListView(APIView, LimitOffsetPagination):
             is_active=True, org=self.request.profile.org
         ).values("id", "user__email")
         context["users"] = users
-        leads = Lead.objects.filter(org=self.request.profile.org).exclude(
-            Q(status="converted") | Q(status="closed")
+        leads = list(
+            leads_queryset(
+                Lead.objects.filter(org=self.request.profile.org).exclude(
+                    Q(status="converted") | Q(status="closed")
+                )
+            )
         )
         context["users"] = users
-        context["leads"] = LeadSerializer(leads, many=True).data
+        context["leads"] = LeadSerializer(
+            leads,
+            many=True,
+            context={"comments_cache": comments_cache(leads)},
+        ).data
         context["status"] = ["active", "inactive"]  # Maps to is_active field
         return context
 
@@ -208,6 +242,7 @@ class AccountsListView(APIView, LimitOffsetPagination):
             account_object = serializer.save(org=request.profile.org)
 
             # Handle M2M relationships using utilities
+            contact_ids = to_id_list(data.get("contacts"))
             handle_m2m_assignment(
                 account_object,
                 "contacts",
@@ -215,6 +250,7 @@ class AccountsListView(APIView, LimitOffsetPagination):
                 Contact,
                 request.profile.org,
             )
+            sync_contact_account_fks(account_object, [], contact_ids)
             tags = get_or_create_tags(data.get("tags"), request.profile.org)
             if tags:
                 account_object.tags.add(*tags)
@@ -302,21 +338,18 @@ class AccountDetailView(APIView):
                 account_object.assigned_to.all().values_list("id", flat=True)
             )
 
+            previous_contact_ids = list(
+                account_object.contacts.values_list("id", flat=True)
+            )
+            contact_ids = to_id_list(data.get("contacts"))
             account_object.contacts.clear()
-            if data.get("contacts"):
-                contacts_list = data.get("contacts")
-                if isinstance(contacts_list, str):
-                    contacts_list = json.loads(contacts_list)
-                # Extract IDs if contacts_list contains objects with 'id' field
-                contact_ids = [
-                    item.get("id") if isinstance(item, dict) else item
-                    for item in contacts_list
-                ]
+            if contact_ids:
                 contacts = Contact.objects.filter(
                     id__in=contact_ids, org=request.profile.org
                 )
                 if contacts:
                     account_object.contacts.add(*contacts)
+            sync_contact_account_fks(account_object, previous_contact_ids, contact_ids)
 
             account_object.tags.clear()
             if data.get("tags"):
@@ -581,13 +614,19 @@ class AccountDetailView(APIView):
                     },
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        comment_serializer = CommentSerializer(data=data)
-        if comment_serializer.is_valid():
-            if data.get("comment"):
-                comment_serializer.save(
-                    account_id=self.account_obj.id,
-                    commented_by=self.request.profile,
-                )
+        # The Comment model uses a generic relation (content_type + object_id).
+        # CommentSerializer requires object_id/org, so validating the bare
+        # {"comment": ...} payload always failed and no comment was written
+        # (the endpoint still answered 200). Write the comment directly.
+        if data.get("comment"):
+            account_content_type = ContentType.objects.get_for_model(Account)
+            Comment.objects.create(
+                content_type=account_content_type,
+                object_id=self.account_obj.id,
+                comment=data.get("comment"),
+                commented_by=self.request.profile,
+                org=self.request.profile.org,
+            )
 
         if self.request.FILES.get("account_attachment"):
             attachment = Attachments()
@@ -662,20 +701,17 @@ class AccountDetailView(APIView):
 
             # Handle M2M fields if present in request
             if "contacts" in data:
+                previous_contact_ids = list(
+                    account_object.contacts.values_list("id", flat=True)
+                )
+                contact_ids = to_id_list(data.get("contacts"))
                 account_object.contacts.clear()
-                contacts_list = data.get("contacts")
-                if contacts_list:
-                    if isinstance(contacts_list, str):
-                        contacts_list = json.loads(contacts_list)
-                    # Extract IDs if contacts_list contains objects with 'id' field
-                    contact_ids = [
-                        item.get("id") if isinstance(item, dict) else item
-                        for item in contacts_list
-                    ]
+                if contact_ids:
                     contacts = Contact.objects.filter(
                         id__in=contact_ids, org=request.profile.org
                     )
                     account_object.contacts.add(*contacts)
+                sync_contact_account_fks(account_object, previous_contact_ids, contact_ids)
 
             if "tags" in data:
                 account_object.tags.clear()
@@ -742,6 +778,57 @@ class AccountCommentView(APIView):
 
     def get_object(self, pk):
         return self.model.objects.get(pk=pk, org=self.request.profile.org)
+
+    @extend_schema(
+        tags=["Accounts"],
+        parameters=swagger_params.organization_params,
+        request=AccountCommentEditSwaggerSerializer,
+        responses={
+            200: inline_serializer(
+                name="AccountCommentCreateResponse",
+                fields={
+                    "error": serializers.BooleanField(),
+                    "message": serializers.CharField(),
+                    "comment": CommentWithUserSerializer(),
+                },
+            )
+        },
+    )
+    def post(self, request, pk, format=None):
+        """Create a new comment for an account.
+
+        The Comment model uses a generic relation (content_type + object_id),
+        so the comment has to be written with those two fields instead of an
+        account_id - the latter does not exist on the model and silently
+        produced no comment at all.
+        """
+        data = request.data
+        account_obj = get_object_or_404(Account, pk=pk, org=request.profile.org)
+
+        comment_text = (data.get("comment") or "").strip()
+        if not comment_text:
+            return Response(
+                {"error": True, "errors": "Comment cannot be empty"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        account_content_type = ContentType.objects.get_for_model(Account)
+        comment_obj = Comment.objects.create(
+            content_type=account_content_type,
+            object_id=account_obj.id,
+            comment=comment_text,
+            commented_by=request.profile,
+            org=request.profile.org,
+        )
+
+        return Response(
+            {
+                "error": False,
+                "message": "Comment Created Successfully",
+                "comment": CommentWithUserSerializer(comment_obj).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @extend_schema(
         tags=["Accounts"],

@@ -154,6 +154,14 @@ class TaskSerializer(serializers.ModelSerializer):
     tags = TagsSerializer(read_only=True, many=True)
     task_attachment = AttachmentsSerializer(read_only=True, many=True)
     task_comments = CommentSerializer(read_only=True, many=True)
+    comments = serializers.SerializerMethodField()
+
+    @extend_schema_field(list)
+    def get_comments(self, obj):
+        """Return the comments attached to this task (generic relation)."""
+        from common.serializer import comments_for
+
+        return comments_for(obj, cache=self.context.get("comments_cache"))
 
     class Meta:
         model = Task
@@ -176,6 +184,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "tags",
             "task_attachment",
             "task_comments",
+            "comments",
         )
 
 

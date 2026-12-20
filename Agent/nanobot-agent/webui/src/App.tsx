@@ -199,7 +199,7 @@ function fallbackRestartHash(hash: string): boolean {
 }
 
 function rememberRestartRoute(): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isHosted()) return;
   try {
     window.localStorage.setItem(RESTART_ROUTE_KEY, window.location.hash || "#/new");
   } catch {
@@ -229,12 +229,7 @@ function maybeRestoreRestartHash(hash: string): string {
   }
 }
 
-function readShellRoute(): ShellRoute {
-  if (typeof window === "undefined") return defaultShellRoute();
-  const currentHash = window.location.hash.startsWith("#")
-    ? window.location.hash.slice(1)
-    : window.location.hash;
-  const hash = maybeRestoreRestartHash(currentHash);
+function parseShellRouteFromHash(hash: string): ShellRoute {
   if (!hash || hash === "/" || hash === "/new") return defaultShellRoute();
 
   const [path, query = ""] = hash.split("?", 2);
@@ -291,6 +286,25 @@ function readShellRoute(): ShellRoute {
   return defaultShellRoute();
 }
 
+function readShellRoute(): ShellRoute {
+  if (typeof window === "undefined") return defaultShellRoute();
+  const currentHash = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hash = maybeRestoreRestartHash(currentHash);
+  return parseShellRouteFromHash(hash);
+}
+
+/** Hosted mount: seed the route synchronously from the hash supplied by the
+ *  host, so the component never needs to write window.location.hash (that is
+ *  the HOST page's URL and must stay untouched). */
+function hostedSeededRoute(): ShellRoute {
+  const initial = hostedInitialSessionHash();
+  if (!initial) return defaultShellRoute();
+  const bare = initial.startsWith("#") ? initial.slice(1) : initial;
+  return parseShellRouteFromHash(bare);
+}
+
 function shellRouteHash(route: ShellRoute): string {
   if (route.view === "chat") {
     if (route.temporary && route.activeKey?.startsWith("websocket:")) {
@@ -313,6 +327,12 @@ function shellRouteHash(route: ShellRoute): string {
 function writeShellRoute(route: ShellRoute, replace = false): void {
   if (typeof window === "undefined") return;
   const nextHash = shellRouteHash(route);
+  if (isHosted()) {
+    // Hosted mount: the host page owns window.location.hash. Publish the route
+    // to the host callback only; never rewrite the host's URL.
+    notifyHostedRoute(nextHash);
+    return;
+  }
   if (window.location.hash === nextHash) return;
   if (replace) {
     window.history.replaceState(
@@ -968,10 +988,10 @@ export default function App() {
   useEffect(() => {
     const hostCredential = hostedCredential();
     if (hostCredential) {
-      const initialHash = hostedInitialSessionHash();
-      if (initialHash && typeof window !== "undefined" && window.location.hash !== initialHash) {
-        window.location.hash = initialHash;
-      }
+      // Hosted mount: the route was seeded synchronously from the host's
+      // initialSessionHash (see hostedSeededRoute). Never touch
+      // window.location.hash here — it belongs to the host page.
+      notifyHostedRoute(shellRouteHash(hostedSeededRoute()));
       return bootstrapWithSecret(hostCredential);
     }
     const saved = consumeUrlBootstrapSecret() || loadSavedSecret();
@@ -1101,7 +1121,7 @@ function Shell({
   } =
     useSidebarState(sessions, !loading);
   const initialRouteRef = useRef<ShellRoute | null>(null);
-  if (!initialRouteRef.current) initialRouteRef.current = readShellRoute();
+  if (!initialRouteRef.current) initialRouteRef.current = isHosted() ? hostedSeededRoute() : readShellRoute();
   const [activeKey, setActiveKey] = useState<string | null>(
     initialRouteRef.current.activeKey,
   );
@@ -1224,6 +1244,10 @@ function Shell({
   );
 
   useEffect(() => {
+    // Hosted mounts drive routing from React state (navigate() → writeShellRoute
+    // publishes via onRouteChange), and window.location.hash belongs to the
+    // host page — never observe or rewrite it here.
+    if (isHosted()) return;
     const applyRoute = () => {
       const route = readShellRoute();
       setActiveKey(route.activeKey);
@@ -2673,7 +2697,7 @@ function Shell({
             onSidebarPreviewLeave={scheduleHostSidebarPreviewClose}
             sidebarOpen={hostSidebarOpen}
             rightAction={
-              view === "chat" ? undefined : (
+              view === "chat" || embeddedHosted ? undefined : (
                 <Button
                   type="button"
                   variant="ghost"

@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from common import swagger_params
 from common.models import Profile, Teams
+from common.prefetch import teams_queryset
 from common.serializer import (
     TeamCreateSerializer,
     TeamsSerializer,
@@ -22,8 +23,8 @@ class TeamsListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = self.model.objects.filter(org=self.request.profile.org).order_by(
-            "-id"
+        queryset = teams_queryset(
+            self.model.objects.filter(org=self.request.profile.org).order_by("-id")
         )
         if params:
             if params.get("team_name"):

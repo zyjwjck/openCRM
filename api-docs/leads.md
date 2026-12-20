@@ -7,27 +7,27 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/leads/` | 🔒 | 列表查询 |
-| POST | `/api/leads/` | 🔒 | Leads Create |
-| DELETE | `/api/leads/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/leads/comment/{id}/` | 🔒 | 删除评论 |
+| GET | `/api/leads/` | 🔒 | 列出线索（分页） |
+| POST | `/api/leads/` | 🔒 | 新建线索 |
+| DELETE | `/api/leads/attachment/{id}/` | 🔒 | 删除线索附件 |
+| DELETE | `/api/leads/comment/{id}/` | 🔒 | 删除线索评论 |
 | PATCH | `/api/leads/comment/{id}/` | 🔒 | 部分更新评论 |
-| POST | `/api/leads/comment/{id}/` | 🔒 | Create a new comment for a lead |
+| POST | `/api/leads/comment/{id}/` | 🔒 | 新建线索评论 |
 | PUT | `/api/leads/comment/{id}/` | 🔒 | 新建/编辑线索评论 |
-| POST | `/api/leads/create-from-site/` | 🔒 | 新建 |
+| POST | `/api/leads/create-from-site/` | 🔒 | 从官网表单创建线索 |
 | GET | `/api/leads/kanban/` | 🔒 | 获取看板数据 . |
 | GET | `/api/leads/pipelines/` | 🔒 | 列出组织的所有管道 . |
 | POST | `/api/leads/pipelines/` | 🔒 | 新建管道 . |
-| DELETE | `/api/leads/pipelines/{id}/` | 🔒 | Delete pipeline (soft delete by setting is_active=False). |
-| GET | `/api/leads/pipelines/{id}/` | 🔒 | Get pipeline details with all stages. |
-| PUT | `/api/leads/pipelines/{id}/` | 🔒 | Update pipeline. |
-| POST | `/api/leads/pipelines/{pipeline_pk}/stages/` | 🔒 | Add a new stage to pipeline. |
-| POST | `/api/leads/pipelines/{pipeline_pk}/stages/reorder/` | 🔒 | Reorder stages by providing ordered list of stage IDs. |
-| DELETE | `/api/leads/stages/{id}/` | 🔒 | Delete stage. |
-| PUT | `/api/leads/stages/{id}/` | 🔒 | Update stage. |
-| POST | `/api/leads/upload/` | 🔒 | 新建 |
-| DELETE | `/api/leads/{id}/` | 🔒 | Lead Delete |
-| GET | `/api/leads/{id}/` | 🔒 | Lead Detail |
+| DELETE | `/api/leads/pipelines/{id}/` | 🔒 | 删除管道（软删除，设置 is_active=False） |
+| GET | `/api/leads/pipelines/{id}/` | 🔒 | 获取管道详情（含所有阶段） |
+| PUT | `/api/leads/pipelines/{id}/` | 🔒 | 更新管道 |
+| POST | `/api/leads/pipelines/{pipeline_pk}/stages/` | 🔒 | 在管道中新建阶段 |
+| POST | `/api/leads/pipelines/{pipeline_pk}/stages/reorder/` | 🔒 | 重排阶段（提供有序的阶段 ID 列表） |
+| DELETE | `/api/leads/stages/{id}/` | 🔒 | 删除阶段 |
+| PUT | `/api/leads/stages/{id}/` | 🔒 | 更新阶段 |
+| POST | `/api/leads/upload/` | 🔒 | CSV 批量导入线索 |
+| DELETE | `/api/leads/{id}/` | 🔒 | 删除线索 |
+| GET | `/api/leads/{id}/` | 🔒 | 获取线索详情 |
 | PATCH | `/api/leads/{id}/` | 🔒 | 部分更新线索 |
 | POST | `/api/leads/{id}/` | 🔒 | 编辑线索详情（含附件/评论） |
 | PUT | `/api/leads/{id}/` | 🔒 | 新建线索 |
@@ -37,7 +37,7 @@
 
 ### GET `/api/leads/` 🔒
 
-列表查询
+列出线索（分页）
 
 **参数**
 
@@ -79,7 +79,7 @@
 ---
 ### POST `/api/leads/` 🔒
 
-Leads Create
+新建线索
 
 **参数**
 
@@ -146,7 +146,7 @@ Leads Create
 ---
 ### DELETE `/api/leads/attachment/{id}/` 🔒
 
-删除
+删除线索附件
 
 **参数**
 
@@ -174,7 +174,7 @@ Leads Create
 ---
 ### DELETE `/api/leads/comment/{id}/` 🔒
 
-删除评论
+删除线索评论
 
 **参数**
 
@@ -238,7 +238,7 @@ Leads Create
 ---
 ### POST `/api/leads/comment/{id}/` 🔒
 
-Create a new comment for a lead
+新建线索评论
 
 **参数**
 
@@ -319,7 +319,7 @@ Create a new comment for a lead
 ---
 ### POST `/api/leads/create-from-site/` 🔒
 
-新建
+从官网表单创建线索
 
 **参数**
 
@@ -473,7 +473,7 @@ Create a new comment for a lead
 ---
 ### DELETE `/api/leads/pipelines/{id}/` 🔒
 
-Delete pipeline (soft delete by setting is_active=False).
+删除管道（软删除，设置 is_active=False）
 
 **参数**
 
@@ -493,7 +493,7 @@ Delete pipeline (soft delete by setting is_active=False).
 ---
 ### GET `/api/leads/pipelines/{id}/` 🔒
 
-Get pipeline details with all stages.
+获取管道详情（含所有阶段）
 
 **参数**
 
@@ -545,7 +545,7 @@ Get pipeline details with all stages.
 ---
 ### PUT `/api/leads/pipelines/{id}/` 🔒
 
-Update pipeline.
+更新管道
 
 **参数**
 
@@ -610,7 +610,7 @@ Update pipeline.
 ---
 ### POST `/api/leads/pipelines/{pipeline_pk}/stages/` 🔒
 
-Add a new stage to pipeline.
+在管道中新建阶段
 
 **参数**
 
@@ -674,7 +674,7 @@ Add a new stage to pipeline.
 ---
 ### POST `/api/leads/pipelines/{pipeline_pk}/stages/reorder/` 🔒
 
-Reorder stages by providing ordered list of stage IDs.
+重排阶段（提供有序的阶段 ID 列表）
 
 **参数**
 
@@ -704,7 +704,7 @@ Reorder stages by providing ordered list of stage IDs.
 ---
 ### DELETE `/api/leads/stages/{id}/` 🔒
 
-Delete stage.
+删除阶段
 
 **参数**
 
@@ -724,7 +724,7 @@ Delete stage.
 ---
 ### PUT `/api/leads/stages/{id}/` 🔒
 
-Update stage.
+更新阶段
 
 **参数**
 
@@ -788,7 +788,7 @@ Update stage.
 ---
 ### POST `/api/leads/upload/` 🔒
 
-新建
+CSV 批量导入线索。上传 `.csv` 文件（表单字段 `leads_file`），按表头映射批量创建线索。必填表头为 `title`；文件按 iso-8859-1 编码解析，校验失败的行会被记录并跳过。导入通过 Celery 任务异步处理。
 
 **参数**
 
@@ -796,13 +796,13 @@ Update stage.
 |------|------|------|------|------|
 | `org` | header | string | — | — |
 
-**请求体** `application/json`
+**请求体** `multipart/form-data`
 
 **Schema: `LeadUploadSwaggerRequest`**
 
 | 字段 | 类型 | 必填 | 说明 | 约束 |
 |------|------|------|------|------|
-| `leads_file` | string(binary) | ✅ | — | — |
+| `leads_file` | string(binary) | ✅ | CSV 文件（`.csv`） | 必填表头：`title` |
 
 **200** → `LeadUploadResponse`
 
@@ -850,7 +850,7 @@ Lead Delete
 ---
 ### GET `/api/leads/{id}/` 🔒
 
-Lead Detail
+获取线索详情
 
 **参数**
 

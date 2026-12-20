@@ -7,15 +7,15 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/invoices/reports/aging/` | 🔒 | Accounts receivable aging report |
-| GET | `/api/invoices/reports/dashboard/` | 🔒 | Dashboard summary for invoices |
-| GET | `/api/invoices/reports/revenue/` | 🔒 | Revenue report with date range and grouping |
+| GET | `/api/invoices/reports/aging/` | 🔒 | 应收账款账龄报表 |
+| GET | `/api/invoices/reports/dashboard/` | 🔒 | 发票仪表盘概览 |
+| GET | `/api/invoices/reports/revenue/` | 🔒 | 营收报表（按日期范围与分组） |
 
 ## 端点详情
 
 ### GET `/api/invoices/reports/aging/` 🔒
 
-Accounts receivable aging report
+应收账款账龄报表
 
 **200** → `aging`
 
@@ -40,7 +40,7 @@ Accounts receivable aging report
 ---
 ### GET `/api/invoices/reports/dashboard/` 🔒
 
-Dashboard summary for invoices
+发票仪表盘概览
 
 **200** → `dashboard`
 
@@ -64,7 +64,7 @@ Dashboard summary for invoices
 ---
 ### GET `/api/invoices/reports/revenue/` 🔒
 
-Revenue report with date range and grouping
+营收报表（按日期范围与分组）
 
 **200** → `revenue`
 

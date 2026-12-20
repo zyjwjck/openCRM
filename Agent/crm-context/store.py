@@ -59,11 +59,111 @@ def append_operation(store_root: Path, uid: Any, org: Any, entry: dict[str, Any]
                 uid=str(validate_identifier(uid, "uid")),
                 org=str(validate_identifier(org, "org")),
                 updated_at=_now(),
+                language="bilingual",
             )
             path.write_text(rendered, encoding="utf-8")
         return True
     except Exception:
         return False
+
+
+def amend_operation(
+    store_root: Path,
+    uid: Any,
+    org: Any,
+    entity_id: Any,
+    changes: list[dict[str, Any]],
+) -> bool:
+    """Merge field changes into the most recent operation line for `entity_id`.
+
+    Used when multi-valued relations (M2M) are written after the post_save
+    signal already emitted the operation: those values are only known once
+    the relation setters have run, so the changes are appended afterwards.
+
+    Returns True if a matching line was found and rewritten.
+    """
+    try:
+        path, _ = doc_paths(store_root, uid, org)
+        if not path.exists():
+            return False
+        with _lock_for(path):
+            text = path.read_text(encoding="utf-8")
+            lines = text.splitlines(keepends=True)
+            target = str(entity_id)
+            idx = None
+            for i, line in enumerate(lines):
+                if target and target in line and "（ID " in line:
+                    idx = i
+                    break
+            if idx is None:
+                return False
+            import re
+
+            def _render(raw_line: str) -> str | None:
+                raw = raw_line.strip()
+                if raw.startswith("* "):
+                    raw = raw[2:]
+                m = re.match(r"^\[([^\]]+)\]\s+(.*?)（ID [^）]+）(.*)$", raw)
+                if not m:
+                    return None
+                timestamp, head, tail = m.group(1), m.group(2), m.group(3)
+                suffix = ""
+                if tail.lstrip().startswith("—"):
+                    suffix = tail.split("—", 1)[1]
+                entry = {
+                    "_raw": f"[{timestamp}] {head}（ID {target}）",
+                    "changes": changes,
+                    "_force_changes": True,
+                }
+                return format_entry_with_changes(entry, "bilingual", suffix)
+
+            # Update every rendered line for this entity: the "Recent
+            # Operations" line AND the deduplicated "Entity Quick Reference"
+            # line must stay in sync, otherwise the quick reference shows a
+            # stale (M2M-less) entry while the recent list is already amended.
+            rewritten = 0
+            for i, line in enumerate(lines):
+                if "（ID " in line and target in line:
+                    rendered = _render(line)
+                    if rendered is None:
+                        continue
+                    lines[i] = f"  * {rendered}\n" if line.endswith("\n") else f"  * {rendered}"
+                    rewritten += 1
+            if rewritten == 0:
+                return False
+            path.write_text("".join(lines), encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
+def format_entry_with_changes(entry: dict[str, Any], language: str, prior_suffix: str) -> str:
+    """Render an amended operation line purely from the authoritative changes list.
+
+    The changes list passed by the caller mirrors Activity.changes verbatim,
+    which is the single source of truth for this operation line. Prior
+    rendered parts are deliberately NOT kept: a change removed from the list
+    (e.g. an M2M clear+re-add that was reverted to its original value) must
+    disappear from the document, and a change re-specified must replace its
+    old rendering instead of duplicating it.
+    """
+    base = str(entry.get("_raw") or "")
+    parts: list[str] = []
+    for change in entry.get("changes") or []:
+        raw_field = change.get("field") or ""
+        if isinstance(raw_field, (tuple, list)) and len(raw_field) >= 2:
+            field = f"{raw_field[0]}/{raw_field[1]}"
+        else:
+            field = str(raw_field)
+        old = str(change.get("old") or "")
+        new = str(change.get("new") or "")
+        part = f"{field}：{old}→{new}"
+        # Do not duplicate an identical change rendered from post_save.
+        if part not in parts:
+            parts.append(part)
+    if parts:
+        return f"{base} — {'；'.join(parts)}"
+    return base
 
 
 def consolidate(store_root: Path, uid: Any, org: Any, hot_n: int) -> bool:
@@ -97,6 +197,7 @@ def consolidate(store_root: Path, uid: Any, org: Any, hot_n: int) -> bool:
                 uid=str(validate_identifier(uid, "uid")),
                 org=str(validate_identifier(org, "org")),
                 updated_at=_now(),
+                language="bilingual",
                 archived_count=len(old),
             )
             path.write_text(rendered, encoding="utf-8")

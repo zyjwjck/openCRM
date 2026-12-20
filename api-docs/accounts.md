@@ -7,16 +7,16 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/accounts/` | 🔒 | 列表查询 |
-| POST | `/api/accounts/` | 🔒 | 新建 |
-| DELETE | `/api/accounts/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/accounts/comment/{id}/` | 🔒 | 删除评论 |
+| GET | `/api/accounts/` | 🔒 | 列出账户（open/closed 分组 + 下拉选项） |
+| POST | `/api/accounts/` | 🔒 | 新建账户 |
+| DELETE | `/api/accounts/attachment/{id}/` | 🔒 | 删除账户附件 |
+| DELETE | `/api/accounts/comment/{id}/` | 🔒 | 删除账户评论 |
 | PATCH | `/api/accounts/comment/{id}/` | 🔒 | 部分更新评论 |
-| PUT | `/api/accounts/comment/{id}/` | 🔒 | 全量更新 |
-| DELETE | `/api/accounts/{id}/` | 🔒 | 删除 |
-| GET | `/api/accounts/{id}/` | 🔒 | 获取详情 |
+| PUT | `/api/accounts/comment/{id}/` | 🔒 | 更新账户评论 |
+| DELETE | `/api/accounts/{id}/` | 🔒 | 删除账户 |
+| GET | `/api/accounts/{id}/` | 🔒 | 获取账户详情 |
 | PATCH | `/api/accounts/{id}/` | 🔒 | 部分更新账户 |
-| POST | `/api/accounts/{id}/` | 🔒 | 新建 |
+| POST | `/api/accounts/{id}/` | 🔒 | 新建账户（兼容旧路由） |
 | PUT | `/api/accounts/{id}/` | 🔒 | 新建/编辑账户（公司/客户） |
 | POST | `/api/accounts/{id}/create_mail/` | 🔒 | 起草邮件 |
 
@@ -24,7 +24,7 @@
 
 ### GET `/api/accounts/` 🔒
 
-列表查询
+列出账户（open/closed 分组 + 下拉选项）
 
 **参数**
 
@@ -65,7 +65,7 @@
 ---
 ### POST `/api/accounts/` 🔒
 
-新建
+新建账户
 
 **参数**
 
@@ -254,7 +254,7 @@
 ---
 ### DELETE `/api/accounts/attachment/{id}/` 🔒
 
-删除
+删除账户附件
 
 **参数**
 
@@ -275,7 +275,7 @@
 ---
 ### DELETE `/api/accounts/comment/{id}/` 🔒
 
-删除评论
+删除账户评论
 
 **参数**
 
@@ -331,7 +331,7 @@
 ---
 ### PUT `/api/accounts/comment/{id}/` 🔒
 
-全量更新
+更新账户评论
 
 **参数**
 
@@ -366,7 +366,7 @@
 ---
 ### DELETE `/api/accounts/{id}/` 🔒
 
-删除
+删除账户
 
 **参数**
 
@@ -387,7 +387,7 @@
 ---
 ### GET `/api/accounts/{id}/` 🔒
 
-获取详情
+获取账户详情
 
 **参数**
 
@@ -745,7 +745,7 @@
 ---
 ### POST `/api/accounts/{id}/` 🔒
 
-新建
+新建账户（兼容旧路由）
 
 **参数**
 

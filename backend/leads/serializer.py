@@ -26,16 +26,9 @@ class LeadSerializer(serializers.ModelSerializer):
 
     def get_lead_comments(self, obj):
         """Get comments for this lead using ContentType"""
-        from django.contrib.contenttypes.models import ContentType
-        from common.models import Comment
-        
-        lead_content_type = ContentType.objects.get_for_model(Lead)
-        comments = Comment.objects.filter(
-            content_type=lead_content_type,
-            object_id=obj.id,
-            org=obj.org
-        ).order_by('-created_at')
-        return LeadCommentSerializer(comments, many=True).data
+        from common.serializer import comments_for
+
+        return comments_for(obj, cache=self.context.get("comments_cache"))
 
     class Meta:
         model = Lead

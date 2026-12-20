@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 
 from common.models import Attachments, Comment, Profile, Tags, Teams, User
 from common.permissions import HasOrgContext
+from common.prefetch import comments_cache, leads_queryset, teams_queryset
 from common.serializer import (
     AttachmentsSerializer,
     CommentSerializer,
@@ -37,13 +38,9 @@ class LeadListView(APIView, LimitOffsetPagination):
 
     def get_context_data(self, **kwargs):
         params = self.request.query_params
-        queryset = (
-            self.model.objects.filter(org=self.request.profile.org)
-            .exclude(status="converted")
-            .select_related("created_by")
-            .prefetch_related(
-                "tags",
-                "assigned_to",
+        queryset = leads_queryset(
+            self.model.objects.filter(org=self.request.profile.org).exclude(
+                status="converted"
             )
         ).order_by("-id")
         # Public/private pool filter (org scoping above always applies).
@@ -125,7 +122,11 @@ class LeadListView(APIView, LimitOffsetPagination):
         results_leads_open = self.paginate_queryset(
             queryset_open.distinct(), self.request, view=self
         )
-        open_leads = LeadSerializer(results_leads_open, many=True).data
+        open_leads = LeadSerializer(
+            results_leads_open,
+            many=True,
+            context={"comments_cache": comments_cache(results_leads_open)},
+        ).data
         if results_leads_open:
             offset = queryset_open.filter(id__gte=results_leads_open[-1].id).count()
             if offset == queryset_open.count():
@@ -145,7 +146,11 @@ class LeadListView(APIView, LimitOffsetPagination):
         results_leads_close = self.paginate_queryset(
             queryset_close.distinct(), self.request, view=self
         )
-        close_leads = LeadSerializer(results_leads_close, many=True).data
+        close_leads = LeadSerializer(
+            results_leads_close,
+            many=True,
+            context={"comments_cache": comments_cache(results_leads_close)},
+        ).data
         if results_leads_close:
             offset = queryset_close.filter(id__gte=results_leads_close[-1].id).count()
             if offset == queryset_close.count():
@@ -432,7 +437,7 @@ class LeadDetailView(APIView):
         context["source"] = LEAD_SOURCE
         context["status"] = LEAD_STATUS
         context["teams"] = TeamsSerializer(
-            Teams.objects.filter(org=self.request.profile.org), many=True
+            teams_queryset(Teams.objects.filter(org=self.request.profile.org)), many=True
         ).data
         context["countries"] = COUNTRIES
 
@@ -589,7 +594,12 @@ class LeadDetailView(APIView):
             previous_assigned_to_users = list(
                 lead_obj.assigned_to.all().values_list("id", flat=True)
             )
-            lead_obj.tags.clear()
+            # Only replace a relation when the payload explicitly provides it.
+            # A missing key (or an empty list from a partial UI snapshot) must
+            # NOT wipe the existing relation -- clearing unconditionally makes
+            # any field-only update silently drop owner/team assignments.
+            if "tags" in params:
+                lead_obj.tags.clear()
             if params.get("tags"):
                 tags = params.get("tags")
                 tag_objs = Tags.objects.filter(
@@ -620,7 +630,8 @@ class LeadDetailView(APIView):
                 attachment.org = request.profile.org
                 attachment.save()
 
-            lead_obj.contacts.clear()
+            if "contacts" in params:
+                lead_obj.contacts.clear()
             if params.get("contacts"):
                 contacts_list = params.get("contacts")
                 if isinstance(contacts_list, str):
@@ -635,7 +646,8 @@ class LeadDetailView(APIView):
                 )
                 lead_obj.contacts.add(*obj_contact)
 
-            lead_obj.teams.clear()
+            if "teams" in params:
+                lead_obj.teams.clear()
             if params.get("teams"):
                 teams_list = params.get("teams")
                 if isinstance(teams_list, str):
@@ -648,7 +660,8 @@ class LeadDetailView(APIView):
                 teams = Teams.objects.filter(id__in=team_ids, org=request.profile.org)
                 lead_obj.teams.add(*teams)
 
-            lead_obj.assigned_to.clear()
+            if "assigned_to" in params:
+                lead_obj.assigned_to.clear()
             if params.get("assigned_to"):
                 assinged_to_list = params.get("assigned_to")
                 if isinstance(assinged_to_list, str):

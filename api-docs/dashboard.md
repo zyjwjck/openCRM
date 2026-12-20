@@ -7,14 +7,14 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/activities/` | 🔒 | 获取组织最近活动动态 Returns the last 10 activities by default |
-| GET | `/api/dashboard/` | 🔒 | 列表查询 |
+| GET | `/api/activities/` | 🔒 | 获取组织最近活动动态（默认返回最近 10 条） |
+| GET | `/api/dashboard/` | 🔒 | 获取仪表盘汇总数据 |
 
 ## 端点详情
 
 ### GET `/api/activities/` 🔒
 
-获取组织最近活动动态 Returns the last 10 activities by default
+获取组织最近活动动态（默认返回最近 10 条）
 
 **参数**
 
@@ -45,7 +45,7 @@
 ---
 ### GET `/api/dashboard/` 🔒
 
-列表查询
+获取仪表盘汇总数据
 
 **参数**
 

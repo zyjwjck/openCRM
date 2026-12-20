@@ -13,6 +13,7 @@ from common.views.auth_views import (
     OrgSwitchView,
     RegisterView,
 )
+from common.views.analytics_views import ChartDataQueryView
 from common.views.dashboard_views import ActivityListView, ApiHomeView
 from common.views.document_views import DocumentDetailView, DocumentListView
 from common.views.organization_views import (
@@ -23,6 +24,7 @@ from common.views.organization_views import (
 )
 from common.views.settings_views import DomainDetailView, DomainList
 from common.views.org_settings_views import OrgSettingsView
+from common.views.options_views import OptionsView
 from common.views.tags_views import TagsDetailView, TagsListView, TagsRestoreView
 from common.views.team_views import TeamsDetailView, TeamsListView
 from common.views.user_views import (
@@ -38,6 +40,8 @@ app_name = "api_common"
 
 urlpatterns = [
     path("dashboard/", ApiHomeView.as_view()),
+    # 通用图表数据查询 (ChatBI)
+    path("analytics/chart-data/", ChartDataQueryView.as_view(), name="chart_data_query"),
     # JWT Authentication endpoints for SvelteKit integration
     path("auth/login/", LoginView.as_view(), name="login"),
     path("auth/register/", RegisterView.as_view(), name="register"),
@@ -72,6 +76,8 @@ urlpatterns = [
     path("api-settings/<str:pk>/", DomainDetailView.as_view()),
     # Activities (for dashboard recent activities)
     path("activities/", ActivityListView.as_view(), name="activities"),
+    # Lightweight dropdown options (ids + names) for the list pages
+    path("options/", OptionsView.as_view(), name="options"),
     # Teams (merged from teams app)
     path("teams/", TeamsListView.as_view()),
     path("teams/<str:pk>/", TeamsDetailView.as_view()),

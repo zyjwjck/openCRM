@@ -231,6 +231,54 @@ class LeadCommentSerializer(serializers.ModelSerializer):
         )
 
 
+# The Comment model is generic, so the "comment + commenter" serializer above is
+# shared by every entity that renders a comment thread (leads, contacts,
+# accounts, cases, tasks, opportunities). The generic alias documents that.
+CommentWithUserSerializer = LeadCommentSerializer
+
+
+def comments_for(obj, serializer_class=CommentWithUserSerializer, cache=None):
+    """Return the comments attached to `obj` through the generic relation.
+
+    The Comment model stores its target as (content_type, object_id), so every
+    entity resolves its own thread the same way. The comments are returned
+    newest first, with the commenter profile embedded.
+
+    `cache` is the bulk map built by `common.prefetch.comments_cache`; it lets
+    a whole page of rows share one query instead of one query per row.
+    """
+    from django.contrib.contenttypes.models import ContentType
+
+    if cache is not None:
+        cached = cache.get((obj.__class__, obj.id))
+        if cached is not None:
+            return serializer_class(cached, many=True).data
+
+    content_type = ContentType.objects.get_for_model(obj.__class__)
+    comments = Comment.objects.filter(
+        content_type=content_type,
+        object_id=obj.id,
+        org=obj.org,
+    ).select_related("commented_by__user").order_by("-created_at")
+    return serializer_class(comments, many=True).data
+
+
+class AccountOptionSerializer(serializers.Serializer):
+    """An `accounts_list` entry: only the fields the option consumers read."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class ContactOptionSerializer(serializers.Serializer):
+    """A `contacts_list` entry: only the fields the option consumers read."""
+
+    id = serializers.UUIDField()
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    email = serializers.EmailField(allow_null=True, allow_blank=True)
+
+
 class OrgProfileCreateSerializer(serializers.ModelSerializer):
     """
     It is for creating organization
@@ -725,6 +773,9 @@ class ActivitySerializer(serializers.ModelSerializer):
             "description",
             "timestamp",
             "humanized_time",
+            # Field-level changes for UPDATE actions:
+            # [{"field": "名称/Name", "old": "...", "new": "..."}]
+            "changes",
         ]
 
 

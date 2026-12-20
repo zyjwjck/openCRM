@@ -9,9 +9,9 @@
 |------|------|------|------|
 | GET | `/api/invoices/estimates/` | 🔒 | 列表查询 + 新建 estimates |
 | POST | `/api/invoices/estimates/` | 🔒 | 列表查询 + 新建 estimates |
-| DELETE | `/api/invoices/estimates/{id}/` | 🔒 | Retrieve, update, and delete an estimate |
-| GET | `/api/invoices/estimates/{id}/` | 🔒 | Retrieve, update, and delete an estimate |
-| PUT | `/api/invoices/estimates/{id}/` | 🔒 | Retrieve, update, and delete an estimate |
+| DELETE | `/api/invoices/estimates/{id}/` | 🔒 | 获取/更新/删除报价单 |
+| GET | `/api/invoices/estimates/{id}/` | 🔒 | 获取/更新/删除报价单 |
+| PUT | `/api/invoices/estimates/{id}/` | 🔒 | 获取/更新/删除报价单 |
 | POST | `/api/invoices/estimates/{id}/convert/` | 🔒 | 将报价单转换为发票 |
 | GET | `/api/invoices/estimates/{id}/pdf/` | 🔒 | 生成并下载报价单 PDF |
 | POST | `/api/invoices/estimates/{id}/send/` | 🔒 | 通过邮件发送报价单给客户 |
@@ -160,9 +160,33 @@
 
 列表查询 + 新建 estimates
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；创建成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `EstimateCreateSerializer`。注意：报价单请求体**不接受 line_items**。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID（属于当前组织） | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID（属于当前组织） | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `title` | string | ✅ | 报价单标题 | ≤100字符 |
+| `status` | enum | — | 状态 | 默认 Draft |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `client_phone` | string | — | 客户电话 | ≤25字符 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `issue_date` | string(date) | — | 开具日期 | 默认今天 |
+| `expiry_date` | string(date) | — | 过期日期 | 可空 |
+| `public_link_enabled` | boolean | — | 是否启用公开链接 | 默认 true |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
 
 **可能的错误响应（DRF 标准）**
 
@@ -173,7 +197,7 @@
 ---
 ### DELETE `/api/invoices/estimates/{id}/` 🔒
 
-Retrieve, update, and delete an estimate
+获取/更新/删除报价单
 
 **参数**
 
@@ -193,7 +217,7 @@ Retrieve, update, and delete an estimate
 ---
 ### GET `/api/invoices/estimates/{id}/` 🔒
 
-Retrieve, update, and delete an estimate
+获取/更新/删除报价单
 
 **参数**
 
@@ -201,9 +225,9 @@ Retrieve, update, and delete an estimate
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
 
 **可能的错误响应（DRF 标准）**
 
@@ -215,7 +239,7 @@ Retrieve, update, and delete an estimate
 ---
 ### PUT `/api/invoices/estimates/{id}/` 🔒
 
-Retrieve, update, and delete an estimate
+获取/更新/删除报价单
 
 **参数**
 
@@ -223,9 +247,33 @@ Retrieve, update, and delete an estimate
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**200** → `object(Invoice)`
 
-> OpenAPI 未标注；操作成功推断返回 `Invoice`
+> ⚠ 代码直读：响应为 `InvoiceSerializer` 序列化的完整发票实体；字段定义见同模块请求体表 / Schema。
+
+**请求体** `application/json`
+
+> ⚠ 代码直读：依据 `EstimateCreateSerializer`。注意：报价单请求体**不接受 line_items**。PUT 使用 `partial=True`，字段均可选。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `account_id` | string(uuid) | ✅ | 客户账户 ID（属于当前组织） | write_only |
+| `contact_id` | string(uuid) | ✅ | 联系人 ID（属于当前组织） | write_only |
+| `opportunity_id` | string(uuid) | — | 关联商机 ID | write_only; 可空 |
+| `title` | string | ✅ | 报价单标题 | ≤100字符 |
+| `status` | enum | — | 状态 | 默认 Draft |
+| `client_name` | string | — | 客户名称 | ≤255字符 |
+| `client_email` | string(email) | — | 客户邮箱 | — |
+| `client_phone` | string | — | 客户电话 | ≤25字符 |
+| `discount_type` | enum | — | 折扣类型 | — |
+| `discount_value` | string(decimal) | — | 折扣值 | 默认 0 |
+| `tax_rate` | string(decimal) | — | 税率 | 默认 0 |
+| `currency` | enum | — | 币种 | 默认 USD |
+| `issue_date` | string(date) | — | 开具日期 | 默认今天 |
+| `expiry_date` | string(date) | — | 过期日期 | 可空 |
+| `public_link_enabled` | boolean | — | 是否启用公开链接 | 默认 true |
+| `notes` | string | — | 备注 | — |
+| `terms` | string | — | 条款 | — |
 
 **可能的错误响应（DRF 标准）**
 
@@ -245,9 +293,18 @@ Retrieve, update, and delete an estimate
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**请求体**：无。无需请求体（从报价单数据直接转换生成发票，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `convert` 推断返回 `Invoice`
+**201** → `{error, message, invoice}`
+
+> ⚠ 代码直读：转换成功返回新建发票实体。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+| `invoice` | object(Invoice) | ✅ | 转换生成的新发票实体 | InvoiceSerializer |
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -267,9 +324,10 @@ Retrieve, update, and delete an estimate
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: application/pdf
+**200** → `application/pdf`
 
-> OpenAPI 未标注；根据命名推断返回 PDF 二进制流
+> ⚠ 代码直读：成功路径返回二进制 PDF 流；失败时返回 JSON `{error, message}`。
+
 
 **可能的错误响应（DRF 标准）**
 
@@ -289,9 +347,17 @@ Retrieve, update, and delete an estimate
 |------|------|------|------|------|
 | `id` | path | string(uuid) | ✅ | — |
 
-**200** → 推断: Invoice
+**请求体**：无。无需请求体（发送动作，ID 从路径传入）。
 
-> OpenAPI 未标注；动作 `send` 推断返回 `Invoice`
+**200** → `{error, message}`
+
+> ⚠ 代码直读：依据视图成功返回，仅含状态与消息。
+
+| 字段 | 类型 | 必填 | 说明 | 约束 |
+|------|------|------|------|------|
+| `error` | boolean | ✅ | 是否出错（成功 false） | — |
+| `message` | string | ✅ | 结果消息 | — |
+
 
 **可能的错误响应（DRF 标准）**
 

@@ -7,23 +7,23 @@
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |------|------|------|------|
-| GET | `/api/contacts/` | 🔒 | 列表查询 |
-| POST | `/api/contacts/` | 🔒 | 新建 |
-| DELETE | `/api/contacts/attachment/{id}/` | 🔒 | 删除 |
-| DELETE | `/api/contacts/comment/{id}/` | 🔒 | 删除评论 |
+| GET | `/api/contacts/` | 🔒 | 列出联系人（分页） |
+| POST | `/api/contacts/` | 🔒 | 新建联系人 |
+| DELETE | `/api/contacts/attachment/{id}/` | 🔒 | 删除联系人附件 |
+| DELETE | `/api/contacts/comment/{id}/` | 🔒 | 删除联系人评论 |
 | PATCH | `/api/contacts/comment/{id}/` | 🔒 | 部分更新评论 |
-| PUT | `/api/contacts/comment/{id}/` | 🔒 | 全量更新 |
-| DELETE | `/api/contacts/{id}/` | 🔒 | 删除 |
-| GET | `/api/contacts/{id}/` | 🔒 | 获取详情 |
+| PUT | `/api/contacts/comment/{id}/` | 🔒 | 更新联系人评论 |
+| DELETE | `/api/contacts/{id}/` | 🔒 | 删除联系人 |
+| GET | `/api/contacts/{id}/` | 🔒 | 获取联系人详情 |
 | PATCH | `/api/contacts/{id}/` | 🔒 | 部分更新联系人 |
-| POST | `/api/contacts/{id}/` | 🔒 | 新建 |
-| PUT | `/api/contacts/{id}/` | 🔒 | 全量更新 |
+| POST | `/api/contacts/{id}/` | 🔒 | 新建联系人（兼容旧路由） |
+| PUT | `/api/contacts/{id}/` | 🔒 | 全量更新联系人 |
 
 ## 端点详情
 
 ### GET `/api/contacts/` 🔒
 
-列表查询
+列出联系人（分页）
 
 **参数**
 
@@ -61,7 +61,7 @@
 ---
 ### POST `/api/contacts/` 🔒
 
-新建
+新建联系人
 
 **参数**
 
@@ -111,7 +111,7 @@
 ---
 ### DELETE `/api/contacts/attachment/{id}/` 🔒
 
-删除
+删除联系人附件
 
 **参数**
 
@@ -139,7 +139,7 @@
 ---
 ### DELETE `/api/contacts/comment/{id}/` 🔒
 
-删除评论
+删除联系人评论
 
 **参数**
 
@@ -203,7 +203,7 @@
 ---
 ### PUT `/api/contacts/comment/{id}/` 🔒
 
-全量更新
+更新联系人评论
 
 **参数**
 
@@ -239,7 +239,7 @@
 ---
 ### DELETE `/api/contacts/{id}/` 🔒
 
-删除
+删除联系人
 
 **参数**
 
@@ -267,7 +267,7 @@
 ---
 ### GET `/api/contacts/{id}/` 🔒
 
-获取详情
+获取联系人详情
 
 **参数**
 
@@ -569,7 +569,7 @@
 ---
 ### POST `/api/contacts/{id}/` 🔒
 
-新建
+新建联系人（兼容旧路由）
 
 **参数**
 
@@ -687,7 +687,7 @@
 ---
 ### PUT `/api/contacts/{id}/` 🔒
 
-全量更新
+全量更新联系人
 
 **参数**
 
