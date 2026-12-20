@@ -9,11 +9,11 @@
 ![MCP + Agent](https://img.shields.io/badge/MCP%20%2B%20Agent-integration-blue.svg)
 ![SaaS-ready](https://img.shields.io/badge/SaaS-ready-team%20collaboration-green.svg)
 
----
+***
 
 ## 项目概述
 
-openCRM 是面向初创团队、成长型团队和中小型企业的 **AI 原生 CRM**。它将完整易用的 CRM 工作空间——线索、客户、联系人、商机、工单、任务、产品与票据——与深度内嵌的 AI 智能体和 **模型上下文协议（MCP）** 工具层结合在一起。团队无需在 CRM 和通用聊天机器人之间来回切换，直接在 openCRM 中用自然语言让智能体查找、更新和整理客户信息。
+openCRM 是面向初创团队、成长型团队和中小型企业的 **AI 原生 CRM**。它将完整易用的 CRM 工作空间——线索、客户、联系人、商机、工单、任务、产品与票据——与深度内嵌的 AI 智能体和 **MCP ** 工具层结合在一起。团队无需在 CRM 和通用聊天机器人之间来回切换，直接在 openCRM 中用自然语言让智能体查找、更新和整理客户信息。
 
 借鉴业界 AI SaaS 产品的功能与交互设计，openCRM 更关注实际业务结果而非底层实现：智能体能够理解 CRM 上下文，生成跟进建议、总结客户历史、评估并排序线索、提示风险与下一步动作，并帮助保持记录完整、及时、干净。共享记录、评论、附件、任务和活动历史让团队保持一致，而智能体把这些上下文转化为摘要、跟进草稿和可执行的建议。通过 MCP，智能体还能在用户相同的身份、权限与组织范围内调用 openCRM 工具和外部系统，让 AI 真正参与日常 CRM 维护与团队协作，而不只是回答问题。
 
@@ -23,12 +23,12 @@ openCRM 是面向初创团队、成长型团队和中小型企业的 **AI 原生
 
 一睹 openCRM 的界面与其内置 AI 智能体的实际效果：
 
-| CRM 管理——线索、客户、联系人等 | 报价单、发票、产品等 |
-| :---: | :---: |
+|              CRM 管理——线索、客户、联系人等              |                 报价单、发票、产品等                 |
+| :------------------------------------------: | :----------------------------------------: |
 | ![CRM 管理](.screenshots/crm管理，线索、客户、联系人等.png) | ![报价单、发票、产品等](.screenshots/报价单、发票、产品等.png) |
 
-| 发票编辑预览 | 系统报表 |
-| :---: | :---: |
+|               发票编辑预览               |              系统报表              |
+| :--------------------------------: | :----------------------------: |
 | ![发票编辑预览](.screenshots/发票编辑预览.png) | ![系统报表](.screenshots/系统报表.png) |
 
 **AI 智能体问答（含 MCP 工具）**
@@ -119,6 +119,7 @@ Django 信号（pre_save / post_save）
 ## 功能特性
 
 ### 核心 CRM 模块
+
 - **线索管理** - 通过销售管道跟踪和管理销售线索
 - **客户管理** - 管理公司/组织记录
 - **联系人管理** - 存储和组织联系信息
@@ -128,6 +129,7 @@ Django 信号（pre_save / post_save）
 - **产品与票据** - 产品管理、发票/票据开具与报表分析
 
 ### AI 驱动的 CRM 助手（MCP + Agent）
+
 - **CRM 信息打理** - 通过自然语言查找、更新、去重和补全 CRM 记录
 - **MCP 工具编排** - 在用户权限范围内调用 MCP 工具读写 CRM 数据并连接外部系统
 - **智能线索评分** - AI 驱动的线索资格认证和优先级排序
@@ -138,6 +140,7 @@ Django 信号（pre_save / post_save）
 - **24/7 市场分析** - 实时洞察，为销售和营销策略提供信息
 
 ### 平台特性
+
 - **多租户架构** - PostgreSQL RLS 确保组织间的安全数据隔离
 - **JWT 认证** - 安全的基于令牌的认证
 - **团队管理** - 组织用户组成团队，具有基于角色的访问权限
@@ -150,6 +153,7 @@ Django 信号（pre_save / post_save）
 ## 技术栈
 
 ### 后端
+
 - **Django 5.x** 与 Django REST Framework
 - **PostgreSQL** 与行级安全性 (RLS)
 - **Redis** 用于缓存和 Celery 代理
@@ -159,6 +163,7 @@ Django 信号（pre_save / post_save）
 - **AWS SES** 用于电子邮件传递
 
 ### 前端
+
 - **Vue 3** 与 TypeScript、Vite 构建
 - **Vue Router** 路由与 **Pinia** 状态管理
 - **TailwindCSS 4** 样式设计
@@ -167,6 +172,7 @@ Django 信号（pre_save / post_save）
 - **Lucide** 图标
 
 ### AI 组件（nanobot）
+
 - **超轻量级 AI 框架** - 约 4,000 行代码，Python 原生
 - **原生 React + TypeScript WebUI** - 作为微前端挂载在 CRM 页面内（无 iframe）
 - **多 LLM 支持** - OpenAI、Anthropic、Google、vLLM 等
@@ -176,6 +182,7 @@ Django 信号（pre_save / post_save）
 ## 快速开始
 
 ### 先决条件
+
 - Python 3.12+
 - Node.js 18+
 - PostgreSQL 14+
@@ -184,12 +191,14 @@ Django 信号（pre_save / post_save）
 ### 安装
 
 #### 1. 克隆仓库
+
 ```bash
 git clone https://github.com/zyjwjck/openCRM.git
 cd openCRM
 ```
 
 #### 2. 后端设置
+
 ```bash
 # 创建并激活虚拟环境
 cd backend
@@ -225,6 +234,7 @@ python manage.py runserver
 ```
 
 #### 3. 前端设置
+
 ```bash
 # 在新终端中，从项目根目录
 cd frontend
@@ -284,12 +294,13 @@ nanobot gateway stop
 > **MCP 已预配置。** openCRM 自带 `openCRM-MCP` 服务（`Agent/mcp/opencrm_server.py`，以 streamable-HTTP 运行在 `:8101`）。它由 `python Agent/mcp/setup_mcp.py` 自动注册、并由 `start-all.bat` 为你启动。如果你手动启动 nanobot（例如 `nanobot webui`），请先确认 MCP 服务已启动，否则 nanobot 的 MCP 面板会显示 *Connection failed*。
 
 ### 访问应用
-- **前端**：http://localhost:5173
-- **AI 智能体**：http://localhost:5173/agent （nanobot WebUI 页面内挂载，无 iframe）
-- **API 文档**：http://localhost:8099/swagger-ui/
-- **管理面板**：http://localhost:8099/admin/
-- **nanobot WebUI（直接访问）**：http://127.0.0.1:8765
-- **nanobot OpenAI 兼容 API**：http://127.0.0.1:8765/v1/...
+
+- **前端**：<http://localhost:5173>
+- **AI 智能体**：<http://localhost:5173/agent> （nanobot WebUI 页面内挂载，无 iframe）
+- **API 文档**：<http://localhost:8099/swagger-ui/>
+- **管理面板**：<http://localhost:8099/admin/>
+- **nanobot WebUI（直接访问）**：<http://127.0.0.1:8765>
+- **nanobot OpenAI 兼容 API**：<http://127.0.0.1:8765/v1/>...
 
 ## AI 智能体配置
 
@@ -371,6 +382,7 @@ python manage.py manage_rls --test        # 测试数据隔离
 ## 开发
 
 ### 后端命令
+
 ```bash
 cd backend
 pytest                    # 运行测试
@@ -380,6 +392,7 @@ pip-check -H              # 检查过时依赖
 ```
 
 ### 前端命令
+
 ```bash
 cd frontend
 npm run dev                # 启动开发服务器
@@ -388,6 +401,7 @@ npm run check              # 类型检查
 ```
 
 ### AI 智能体命令
+
 ```bash
 cd Agent/nanobot-agent
 nanobot webui             # 启动网关 + WebUI
@@ -454,7 +468,7 @@ MIT 许可证 - 详情请参阅 [LICENSE](LICENSE) 文件。
 - [ ] 高级分析仪表板
 - [ ] 与更多业务工具集成
 
----
+***
 
 <p align="center">
   <em>openCRM: AI 智能体驱动的客户关系管理</em>

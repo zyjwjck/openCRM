@@ -13,7 +13,7 @@ An **AI-native CRM workspace** where an embedded intelligent agent and MCP tools
 
 ## Overview
 
-openCRM is an **AI-native CRM** for startups, growing teams and small-to-medium enterprises. It pairs a complete, familiar CRM workspace — leads, accounts, contacts, opportunities, cases, tasks, products and invoices — with a deeply embedded AI agent and a **Model Context Protocol (MCP)** tool layer. Instead of switching between a CRM and a generic chatbot, your team can ask the agent inside openCRM to find, update and organize CRM information in natural language.
+openCRM is an **AI-native CRM** for startups, growing teams and small-to-medium enterprises. It pairs a complete, familiar CRM workspace — leads, accounts, contacts, opportunities, cases, tasks, products and invoices — with a deeply embedded AI agent and a  **MCP ** tool layer. Instead of switching between a CRM and a generic chatbot, your team can ask the agent inside openCRM to find, update and organize CRM information in natural language.
 
 Designed after modern AI SaaS products, openCRM focuses on outcomes rather than infrastructure: the agent understands your CRM context, drafts follow-ups, summarizes customer history, qualifies and prioritizes leads, surfaces risks and next steps, and helps keep records clean and current. Shared records, comments, attachments, tasks and activity history keep everyone aligned, while the agent turns that context into summaries, follow-up drafts and actionable suggestions. Through MCP, the agent can use openCRM tools and connect external systems under the same identity, permissions and organization scope as your users — so AI can assist with daily CRM work and team collaboration, not just answer questions.
 
